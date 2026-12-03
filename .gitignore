@@ -1,0 +1,8 @@
+# Studio autosaves / lock files
+*.rbxl.lock
+*.rbxlx.lock
+*.rbxl-autosave
+# local tool caches
+/target/
+.DS_Store
+sourcemap.json

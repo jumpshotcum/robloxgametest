@@ -1,0 +1,84 @@
+THE SALVAGE M1 test run
+  PASS  config :: ServerConfig validates clean
+  PASS  config :: validator rejects maxPlayers ~= 10 and R15
+  PASS  config :: validator rejects unknown pool item and fractional price
+  PASS  config :: exactly five Zone 1 hidden loot IDs configured
+  PASS  rng :: seeded rng is deterministic and in range
+      common      observed 110118 expected 110000.0 (5sd=1112.4)
+      uncommon    observed  60229 expected  60000.0 (5sd=1024.7)
+      rare        observed  25702 expected  26000.0 (5sd=752.0)
+      epic        observed   3951 expected   4000.0 (5sd=313.0)
+      qty1        observed  60049 expected  60000.0 (5sd=1024.7)
+      qty2        observed  59843 expected  60000.0 (5sd=1024.7)
+      qty3        observed  50087 expected  50000.0 (5sd=968.2)
+      qty4        observed  30021 expected  30000.0 (5sd=798.4)
+      scrap_iron  observed  54989 expected  55000.0 (5sd=998.4)
+      copper      observed  55129 expected  55000.0 (5sd=998.4)
+  PASS  loot :: rarity + quantity frequencies match Bible Z1 (200k draws, seed 2026)
+  PASS  loot :: empty rarity pool is renormalized, not rerolled into category
+  PASS  inventory :: stacking, slot accounting, all-or-nothing batch
+  PASS  ratelimit :: detect capped at 5/s with refill
+  PASS  ratelimit :: global 25/s cap across endpoints
+  PASS  public config :: sanitized: no loot pools, weights, sediment HP, drop chances
+  PASS  node spawn :: initial density = nodeMin (15) for 0 players, all separated >= 6
+  PASS  detection :: intensity rises when closer; no token outside 3 studs
+  PASS  detection :: detect result never contains item, rarity or node id
+  PASS  detection :: detector required (shovel cannot detect)
+  PASS  dig validation :: rejects too far, wrong tool, wrong zone, forged token, cooldown spam, dead, equip swap
+  PASS  dig validation :: token expires after 15 s without use
+  PASS  progressive reveal :: progress and stages increase; identity only private and at stage >= 3
+  PASS  progressive reveal :: completion grants exactly the pre-rolled loot to the bag once
+  PASS  contention :: second player cannot see/claim a node owned by first; sees no signal from it
+  PASS  contention :: simultaneous final hits from both players complete exactly once
+  PASS  contention :: one active claim per player
+  PASS  abandon / despawn (fake clock) :: 30 s inactivity releases claim, progress preserved, other player continues
+  PASS  abandon / despawn (fake clock) :: 60 s without valid hit despawns; replacement after 5-10 s at a different valid point
+  PASS  abandon / despawn (fake clock) :: disconnect releases claim immediately; same 60 s timer applies
+  PASS  abandon / despawn (fake clock) :: death releases claim and grants no partial reward
+  PASS  full bag / pending :: full bag -> pending; next final hit blocked; claim pending restores
+  PASS  full bag / pending :: pending survives rejoin within the same server (in-memory adapter)
+  PASS  economy / Finn sale :: sale uses server price, requires merchant proximity, credits integer
+  PASS  economy / Finn sale :: repeated request id is idempotent (no double sale, no double credit)
+  PASS  economy / Finn sale :: rejects bad payloads: unknown item, negative/fractional/NaN/huge qty, not owned
+  PASS  economy / Finn sale :: economy endpoint rate limited at 2/s
+  PASS  economy / Finn sale :: death penalty: 5% of expedition earnings, floor, cap 500 and balance
+  PASS  combat / urchin + knife :: validated knife attack: range, cone, cooldown, safe zone, wrong tool
+  PASS  combat / urchin + knife :: kill grants personal drops to eligible contributors only; respawn 15-25 s
+  PASS  combat / urchin + knife :: drop distribution sane over 20k kills (seeded)
+  PASS  combat / urchin + knife :: urchin contact damage: in radius only, 1 s cooldown, no damage in station
+  PASS  vitals / O2 :: O2 drains 1/s underwater only; refill after 3 s in station without combat
+  PASS  vitals / O2 :: O2 = 0 kills; respawn restores; death releases claim
+  PASS  vitals / O2 :: snapshot is private and contains no node data
+      A dug scrap_iron x1 (common) -> sold for 8 CR; B dug scrap_iron x3
+  PASS  integration: full loop x2 players :: spawn -> detect -> dig -> bag -> sell at Finn; second player concurrent elsewhere
+  PASS  integration: full loop x2 players :: security counters record rejected payloads and rate limits
+      real clock: released after 0.303 s, despawned after 0.607 s
+  PASS  realtime (scaled 0.3 s / 0.6 s) :: claim release then despawn on the real clock
+  PASS  syntax (luau compile) :: src/character/Health.server.luau
+  PASS  syntax (luau compile) :: src/client/Effects.luau
+  PASS  syntax (luau compile) :: src/client/Hud.luau
+  PASS  syntax (luau compile) :: src/client/Main.client.luau
+  PASS  syntax (luau compile) :: src/server/Core/Clock.luau
+  PASS  syntax (luau compile) :: src/server/Core/Combat.luau
+  PASS  syntax (luau compile) :: src/server/Core/ConfigValidator.luau
+  PASS  syntax (luau compile) :: src/server/Core/Detection.luau
+  PASS  syntax (luau compile) :: src/server/Core/Digging.luau
+  PASS  syntax (luau compile) :: src/server/Core/Economy.luau
+  PASS  syntax (luau compile) :: src/server/Core/GameCore.luau
+  PASS  syntax (luau compile) :: src/server/Core/Inventory.luau
+  PASS  syntax (luau compile) :: src/server/Core/LootTable.luau
+  PASS  syntax (luau compile) :: src/server/Core/NodeWorld.luau
+  PASS  syntax (luau compile) :: src/server/Core/ProfileStore.luau
+  PASS  syntax (luau compile) :: src/server/Core/PublicConfig.luau
+  PASS  syntax (luau compile) :: src/server/Core/RateLimiter.luau
+  PASS  syntax (luau compile) :: src/server/Core/Rng.luau
+  PASS  syntax (luau compile) :: src/server/Core/ServerConfig.luau
+  PASS  syntax (luau compile) :: src/server/Core/Validate.luau
+  PASS  syntax (luau compile) :: src/server/Core/Vec.luau
+  PASS  syntax (luau compile) :: src/server/Core/Vitals.luau
+  PASS  syntax (luau compile) :: src/server/Main.server.luau
+  PASS  syntax (luau compile) :: src/server/World.luau
+  PASS  syntax (luau compile) :: src/shared/NetContract.luau
+
+68 passed, 0 failed (1.02 s)
+exit 0

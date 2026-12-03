@@ -1,0 +1,3703 @@
+<roblox version="4">
+  <Item class="Players" referent="0">
+    <Properties>
+      <string name="Name">Players</string>
+      <bool name="CharacterAutoLoads">false</bool>
+    </Properties>
+  </Item>
+  <Item class="ReplicatedStorage" referent="1">
+    <Properties>
+      <string name="Name">ReplicatedStorage</string>
+    </Properties>
+    <Item class="Folder" referent="2">
+      <Properties>
+        <string name="Name">Shared</string>
+      </Properties>
+      <Item class="ModuleScript" referent="3">
+        <Properties>
+          <string name="Name">NetContract</string>
+          <string name="Source"><![CDATA[--!strict
+-- Remote names shared by client and server. Contains no gameplay data.
+-- Client -> server requests are RemoteFunctions (server validates and returns a result code).
+-- Server -> client pushes are RemoteEvents.
+
+return {
+	FolderName = "SalvageNet",
+	Functions = {
+		"GetPublicConfig",
+		"RequestDetect",
+		"RequestDig",
+		"RequestAttack",
+		"RequestSell",
+		"RequestClaimPending",
+	},
+	Events = {
+		"StateUpdate", -- private snapshot to one player
+		"DigFx", -- public: someone is digging (userId + digger position only, never loot)
+		"Notify", -- private toast
+		"OpenMerchant", -- private: Finn prompt accepted
+	},
+}
+]]></string>
+        </Properties>
+      </Item>
+    </Item>
+  </Item>
+  <Item class="ServerScriptService" referent="4">
+    <Properties>
+      <string name="Name">ServerScriptService</string>
+    </Properties>
+    <Item class="Folder" referent="5">
+      <Properties>
+        <string name="Name">Server</string>
+      </Properties>
+      <Item class="Folder" referent="6">
+        <Properties>
+          <string name="Name">Core</string>
+        </Properties>
+        <Item class="ModuleScript" referent="7">
+          <Properties>
+            <string name="Name">Clock</string>
+            <string name="Source"><![CDATA[--!strict
+-- Clock adapter: monotonic server seconds. Production wraps Roblox time();
+-- tests use a fake clock that only moves when advanced.
+
+export type Clock = {
+	now: (self: Clock) -> number,
+}
+
+local Clock = {}
+
+function Clock.fromFunction(fn: () -> number): Clock
+	local self = {}
+	function self.now(_self: Clock): number
+		return fn()
+	end
+	return (self :: any) :: Clock
+end
+
+export type FakeClock = Clock & { advance: (self: FakeClock, dt: number) -> (), set: (self: FakeClock, t: number) -> () }
+
+function Clock.fake(start: number?): FakeClock
+	local t = start or 1000
+	local self = {}
+	function self.now(_self): number
+		return t
+	end
+	function self.advance(_self, dt: number)
+		assert(dt >= 0, "fake clock cannot go backwards")
+		t += dt
+	end
+	function self.set(_self, newT: number)
+		assert(newT >= t, "fake clock cannot go backwards")
+		t = newT
+	end
+	return (self :: any) :: FakeClock
+end
+
+return Clock
+]]></string>
+          </Properties>
+        </Item>
+        <Item class="ModuleScript" referent="8">
+          <Properties>
+            <string name="Name">Combat</string>
+            <string name="Source"><![CDATA[--!strict
+-- Bible §8 (M1 subset): server-authoritative melee hit, cooldown, range, cone, safe zone,
+-- contribution-based personal drops, stationary contact damage, mob respawn.
+
+local Vec = require("./Vec")
+local Rng = require("./Rng")
+local Inventory = require("./Inventory")
+
+local Combat = {}
+Combat.__index = Combat
+
+export type Mob = {
+	id: string,
+	mobType: string,
+	zoneId: string,
+	pos: Vec.Pos,
+	hp: number,
+	maxHp: number,
+	alive: boolean,
+	respawnAt: number?,
+	contrib: { [number]: { damage: number, lastAt: number } },
+	lastContact: { [number]: number },
+}
+
+function Combat.new(config: any, clock: any, rng: Rng.Rng)
+	local self = setmetatable({}, Combat)
+	self.config = config
+	self.clock = clock
+	self.rng = rng
+	self.mobs = {} :: { [string]: Mob }
+	self.lastAttackAt = {} :: { [number]: number }
+	self.seq = 0
+	return self
+end
+
+function Combat:addMob(mobType: string, zoneId: string, pos: Vec.Pos): Mob
+	local cfg = self.config.mobs[mobType]
+	assert(cfg, "unknown mob " .. mobType)
+	self.seq += 1
+	local mob: Mob = {
+		id = mobType .. "_" .. tostring(self.seq),
+		mobType = mobType,
+		zoneId = zoneId,
+		pos = pos,
+		hp = cfg.hp,
+		maxHp = cfg.hp,
+		alive = true,
+		respawnAt = nil,
+		contrib = {},
+		lastContact = {},
+	}
+	self.mobs[mob.id] = mob
+	return mob
+end
+
+function Combat:rollDrops(mobType: string): { { itemId: string, qty: number } }
+	local drop = self.config.mobs[mobType].drop
+	local counts: { [string]: number } = {}
+	local function add(id: string, n: number)
+		counts[id] = (counts[id] or 0) + n
+	end
+	local entries = {}
+	for i, w in drop.countWeights do
+		table.insert(entries, { key = i, weight = w })
+	end
+	add(drop.primary, Rng.weighted(self.rng, entries))
+	if self.rng:nextNumber() < drop.secondaryChance then
+		add(drop.secondary, 1)
+	end
+	if self.rng:nextNumber() < drop.rareBonusChance then
+		add(drop.primary, 1)
+	end
+	if self.rng:nextNumber() < drop.specialBonusChance then
+		add(drop.primary, 1)
+	end
+	local ids = {}
+	for id in counts do
+		table.insert(ids, id)
+	end
+	table.sort(ids)
+	local batch = {}
+	for _, id in ids do
+		table.insert(batch, { itemId = id, qty = counts[id] })
+	end
+	return batch
+end
+
+export type AttackContext = {
+	userId: number,
+	mobId: string,
+	playerPos: Vec.Pos,
+	lookDir: Vec.Pos, -- server-observed character facing
+	weaponId: string?,
+	equipReady: boolean,
+	alive: boolean,
+	inSafeZone: boolean,
+	losClear: boolean,
+	profile: any,
+	getProfile: (userId: number) -> any,
+}
+
+local function fail(code: string)
+	return { ok = false, code = code }
+end
+
+function Combat:attack(ctx: AttackContext)
+	local config = self.config
+	local now = self.clock:now()
+	if not ctx.alive then
+		return fail("DEAD")
+	end
+	local weapon = ctx.weaponId and config.weapons[ctx.weaponId]
+	if not weapon or not ctx.profile.ownedEquipment[ctx.weaponId :: string] then
+		return fail("WRONG_TOOL")
+	end
+	if not ctx.equipReady then
+		return fail("EQUIP_SWAP")
+	end
+	local last = self.lastAttackAt[ctx.userId]
+	if last and now - last < weapon.interval - config.combat.intervalToleranceSec then
+		return fail("COOLDOWN")
+	end
+	if ctx.inSafeZone then
+		return fail("IN_SAFE_ZONE")
+	end
+	local mob = self.mobs[ctx.mobId]
+	if not mob or not mob.alive then
+		return fail("NO_TARGET")
+	end
+	local mobCfg = config.mobs[mob.mobType]
+	local dist = Vec.dist(ctx.playerPos, mob.pos)
+	if dist - mobCfg.hitRadius > weapon.range then
+		return fail("TOO_FAR")
+	end
+	local dx, dz = mob.pos.X - ctx.playerPos.X, mob.pos.Z - ctx.playerPos.Z
+	local flat = math.sqrt(dx * dx + dz * dz)
+	local lx, lz = ctx.lookDir.X, ctx.lookDir.Z
+	local lflat = math.sqrt(lx * lx + lz * lz)
+	if flat > mobCfg.hitRadius and lflat > 1e-6 then
+		local cosAngle = (dx * lx + dz * lz) / (flat * lflat)
+		if cosAngle < math.cos(math.rad(config.combat.meleeConeDegrees)) then
+			return fail("OUT_OF_CONE")
+		end
+	end
+	if not ctx.losClear then
+		return fail("OBSTRUCTED")
+	end
+
+	-- commit
+	self.lastAttackAt[ctx.userId] = now
+	local critChance = math.min(config.combat.critChance, config.combat.critChanceCap)
+	local crit = self.rng:nextNumber() < critChance
+	local damage = weapon.baseHit * weapon.gradeMultiplier * (if crit then config.combat.critMultiplier else 1)
+	local dealt = math.min(damage, mob.hp)
+	mob.hp -= dealt
+	local c = mob.contrib[ctx.userId]
+	if not c then
+		c = { damage = 0, lastAt = now }
+		mob.contrib[ctx.userId] = c
+	end
+	c.damage += dealt
+	c.lastAt = now
+	local result: { [string]: any } = { ok = true, code = "HIT", damage = damage, crit = crit, mobHp = mob.hp, mobMaxHp = mob.maxHp }
+	if mob.hp <= 0 then
+		result.code = "KILL"
+		result.rewards = self:_kill(mob, now, ctx.getProfile)
+	end
+	return result
+end
+
+function Combat:_kill(mob: Mob, now: number, getProfile: (number) -> any)
+	local config = self.config
+	local cfg = config.mobs[mob.mobType]
+	mob.alive = false
+	mob.hp = 0
+	mob.respawnAt = now + self.rng:nextInteger(cfg.respawnMin * 1000, cfg.respawnMax * 1000) / 1000
+	local contributors = {}
+	for userId in mob.contrib do
+		table.insert(contributors, userId)
+	end
+	table.sort(contributors)
+	local rewards = {}
+	local solo = #contributors == 1
+	for _, userId in contributors do
+		local c = mob.contrib[userId]
+		local recent = now - c.lastAt <= config.combat.contributionWindowSec
+		local enough = c.damage >= config.combat.contributionMinFraction * mob.maxHp
+		local profile = getProfile(userId)
+		if profile and recent and (solo or enough) then
+			local batch = self:rollDrops(mob.mobType)
+			local destination
+			if Inventory.canAddBatch(config, profile.bag, batch) then
+				Inventory.addBatch(config, profile.bag, batch)
+				destination = "bag"
+			elseif profile.pendingDig == nil then
+				profile.pendingDig = batch
+				destination = "pending"
+			else
+				destination = "forfeited" -- M1 limitation, see DECISIONS D-009
+			end
+			profile.stats.mobKills += 1
+			rewards[userId] = { batch = batch, destination = destination }
+		end
+	end
+	mob.contrib = {}
+	return rewards
+end
+
+-- Stationary contact damage (urchin). Returns raw damage (0 if none this tick).
+function Combat:contact(mob: Mob, userId: number, playerPos: Vec.Pos, inSafeZone: boolean): number
+	if not mob.alive or inSafeZone then
+		return 0
+	end
+	local cfg = self.config.mobs[mob.mobType]
+	if Vec.dist(playerPos, mob.pos) > cfg.contactRadius then
+		return 0
+	end
+	local now = self.clock:now()
+	local last = mob.lastContact[userId]
+	if last and now - last < cfg.contactCooldownSec then
+		return 0
+	end
+	mob.lastContact[userId] = now
+	return cfg.contactDamage
+end
+
+function Combat:tick()
+	local now = self.clock:now()
+	for _, mob in self.mobs do
+		if not mob.alive and mob.respawnAt and now >= mob.respawnAt then
+			mob.alive = true
+			mob.hp = mob.maxHp
+			mob.respawnAt = nil
+			mob.contrib = {}
+			mob.lastContact = {}
+		end
+	end
+end
+
+return Combat
+]]></string>
+          </Properties>
+        </Item>
+        <Item class="ModuleScript" referent="9">
+          <Properties>
+            <string name="Name">ConfigValidator</string>
+            <string name="Source"><![CDATA[--!strict
+-- Bible §14 config validation: IDs exist, weights positive, prices integer, pools populated,
+-- thresholds sane, max players 10, R6 only. Returns list of error strings (empty = valid).
+
+local ConfigValidator = {}
+
+local function isInt(v: any): boolean
+	return type(v) == "number" and v == math.floor(v)
+end
+
+function ConfigValidator.validate(c: any): { string }
+	local errs = {}
+	local function check(cond: boolean, msg: string)
+		if not cond then
+			table.insert(errs, msg)
+		end
+	end
+	check(c.server.maxPlayers == 10, "server.maxPlayers must be 10 (LOCKED)")
+	check(c.server.rigType == "R6", "server.rigType must be R6 (LOCKED)")
+	local rarities = {}
+	for _, r in c.rarities do
+		rarities[r] = true
+	end
+	for id, item in c.items do
+		check(string.find(id, "^[a-z0-9_]+$") ~= nil, "item id not snake_case: " .. id)
+		check(isInt(item.sell) and item.sell >= 0, "item sell not non-negative integer: " .. id)
+		check(isInt(item.stackMax) and item.stackMax >= 1, "item stackMax invalid: " .. id)
+		check(rarities[item.rarity] == true, "item rarity unknown: " .. id)
+		check(type(item.quality) == "number" and item.quality >= 0 and item.quality <= 100, "item quality out of range: " .. id)
+	end
+	for zoneId, z in c.zones do
+		check(z.nodeMin >= 1 and z.nodeMax >= z.nodeMin, "zone node budget invalid: " .. zoneId)
+		check(z.replaceDelayMax >= z.replaceDelayMin and z.replaceDelayMin >= 0, "zone replace delay invalid: " .. zoneId)
+		local sedTotal = 0
+		for sedId, w in z.sedimentWeights do
+			check(c.sediments[sedId] ~= nil, "zone sediment unknown: " .. sedId)
+			sedTotal += w
+		end
+		check(sedTotal > 0, "zone sediment weights empty: " .. zoneId)
+		local qTotal = 0
+		for _, w in z.quantityWeights do
+			check(w >= 0, "negative quantity weight: " .. zoneId)
+			qTotal += w
+		end
+		check(qTotal > 0, "zone quantity weights empty: " .. zoneId)
+		local pools = c.lootPools[zoneId]
+		check(pools ~= nil, "zone has no loot pools: " .. zoneId)
+		if pools then
+			for category, w in z.categoryWeights do
+				local byRarity = pools[category]
+				check(byRarity ~= nil, "category has no pools: " .. category)
+				if byRarity and w > 0 then
+					local populatedWeight = 0
+					for rarity, rw in z.rarityWeights do
+						check(rarities[rarity] == true, "zone rarity unknown: " .. rarity)
+						local pool = byRarity[rarity]
+						if pool and #pool > 0 then
+							populatedWeight += rw
+						end
+					end
+					check(populatedWeight > 0, "no populated rarity pool for " .. zoneId .. "/" .. category)
+					for rarity, pool in byRarity do
+						for _, itemId in pool do
+							local item = c.items[itemId]
+							check(item ~= nil, "pool item unknown: " .. tostring(itemId))
+							if item then
+								check(item.rarity == rarity, "pool rarity mismatch: " .. itemId)
+								check(item.source == "excavation", "non-excavation item in dig pool: " .. itemId)
+							end
+						end
+					end
+				end
+			end
+		end
+	end
+	for id, s in c.sediments do
+		check(isInt(s.hpMin) and isInt(s.hpMax) and s.hpMax >= s.hpMin and s.hpMin > 0, "sediment hp invalid: " .. id)
+	end
+	for id, s in c.shovels do
+		check(s.power > 0 and s.interval > 0, "shovel invalid: " .. id)
+	end
+	for id, d in c.detectors do
+		check(d.range > 0 and d.precisionSteps >= 1, "detector invalid: " .. id)
+	end
+	for id, m in c.mobs do
+		check(c.items[m.drop.primary] ~= nil, "mob drop unknown: " .. id)
+		check(c.items[m.drop.secondary] ~= nil, "mob secondary drop unknown: " .. id)
+		check(m.respawnMax >= m.respawnMin, "mob respawn invalid: " .. id)
+	end
+	local lo = c.starterLoadout
+	check(c.detectors[lo.detector] ~= nil, "starter detector unknown")
+	check(c.shovels[lo.shovel] ~= nil, "starter shovel unknown")
+	check(c.weapons[lo.weapon] ~= nil, "starter weapon unknown")
+	check(c.diveSets[lo.diveSet] ~= nil, "starter dive set unknown")
+	check(c.backpacks[lo.backpack] ~= nil, "starter backpack unknown")
+	check(isInt(c.economy.startingCredits), "starting credits not integer")
+	for k, v in c.rateLimits do
+		check(v > 0, "rate limit invalid: " .. k)
+	end
+	return errs
+end
+
+return ConfigValidator
+]]></string>
+          </Properties>
+        </Item>
+        <Item class="ModuleScript" referent="10">
+          <Properties>
+            <string name="Name">Detection</string>
+            <string name="Source"><![CDATA[--!strict
+-- Bible §5: filtered nearest-signal query. Returns quantized intensity and a tone hint only.
+-- Never returns node lists, item IDs, rarity or exact positions beyond the <=3 stud approximate marker.
+
+local Vec = require("./Vec")
+
+local Detection = {}
+
+local HEX = "0123456789abcdef"
+
+local function newTokenId(rng: any): string
+	local parts = table.create(20)
+	for i = 1, 20 do
+		local k = rng:nextInteger(1, 16)
+		parts[i] = string.sub(HEX, k, k)
+	end
+	return table.concat(parts)
+end
+
+-- A node is visible to userId if unowned (HIDDEN/ABANDONED) and within detector penetration,
+-- or if it is userId's own active dig.
+function Detection.isVisibleTo(world: any, node: any, userId: number, detectorCfg: any): boolean
+	if node.state == "DIGGING" then
+		return node.ownerUserId == userId
+	end
+	local sed = world.config.sediments[node.sedimentId]
+	return sed.penetration <= detectorCfg.penetration
+end
+
+export type DetectResult = {
+	ok: boolean,
+	code: string,
+	intensity: number,
+	tone: string?,
+	marker: Vec.Pos?,
+	token: string?,
+	ownClaim: boolean?,
+}
+
+function Detection.detect(world: any, userId: number, playerPos: Vec.Pos, detectorId: string?, inZone: boolean): DetectResult
+	local config = world.config
+	local detectorCfg = detectorId and config.detectors[detectorId]
+	if not detectorCfg then
+		return { ok = false, code = "WRONG_TOOL", intensity = 0 }
+	end
+	if not inZone then
+		return { ok = true, code = "NO_SIGNAL", intensity = 0 }
+	end
+	local best, bestDist = nil, math.huge
+	for _, node in world.nodes do
+		if Detection.isVisibleTo(world, node, userId, detectorCfg) then
+			local d = Vec.dist(playerPos, node.pos)
+			if d <= detectorCfg.range and d < bestDist then
+				best, bestDist = node, d
+			end
+		end
+	end
+	if not best then
+		return { ok = true, code = "NO_SIGNAL", intensity = 0 }
+	end
+	local raw = 1 - bestDist / detectorCfg.range
+	local steps = detectorCfg.precisionSteps
+	local intensity = math.clamp(math.ceil(raw * steps) / steps, 1 / steps, 1)
+	local tone = config.sediments[best.sedimentId].tone
+	local result: DetectResult = { ok = true, code = "SIGNAL", intensity = intensity, tone = tone, ownClaim = best.ownerUserId == userId }
+	if bestDist <= config.detection.markerDistance then
+		local now = world.clock:now()
+		local existing = world.tokens[userId]
+		local token
+		if existing and existing.nodeId == best.id and existing.revision == best.revision and existing.expiresAt >= now then
+			token = existing
+			token.expiresAt = now + config.detection.tokenTtlSec
+		else
+			token = { id = newTokenId(world.rng), nodeId = best.id, revision = best.revision, expiresAt = now + config.detection.tokenTtlSec }
+			world.tokens[userId] = token
+		end
+		local j = config.detection.markerJitter
+		local jx = (world.rng:nextNumber() * 2 - 1) * j
+		local jz = (world.rng:nextNumber() * 2 - 1) * j
+		result.code = "MARKER"
+		result.marker = Vec.new(best.pos.X + jx, best.pos.Y, best.pos.Z + jz)
+		result.token = token.id
+	end
+	return result
+end
+
+return Detection
+]]></string>
+          </Properties>
+        </Item>
+        <Item class="ModuleScript" referent="11">
+          <Properties>
+            <string name="Name">Digging</string>
+            <string name="Source"><![CDATA[--!strict
+-- Bible §6: server-validated shovel hit, first-hit claim, progressive private reveal,
+-- atomic final reward (bag or pending pickup), exactly-once completion.
+-- No yields anywhere in dig(): the whole validation + mutation is one atomic step.
+
+local Vec = require("./Vec")
+local Inventory = require("./Inventory")
+
+local Digging = {}
+
+export type DigContext = {
+	userId: number,
+	tokenId: string,
+	playerPos: Vec.Pos,
+	shovelId: string?, -- server-observed equipped shovel, nil if none
+	equipReady: boolean, -- equip swap delay elapsed
+	inZone: boolean,
+	alive: boolean,
+	losClear: boolean,
+	profile: any,
+}
+
+local function fail(code: string)
+	return { ok = false, code = code }
+end
+
+local function revealFor(node: any, stage: number)
+	-- Private to the digger only. Stage 1: shape, 2: rarity tint, 3: item identity.
+	local reveal: { [string]: any } = {}
+	if stage >= 2 then
+		reveal.rarity = node.loot.rarity
+	end
+	if stage >= 3 then
+		reveal.itemId = node.loot.itemId
+	end
+	return reveal
+end
+
+function Digging.dig(world: any, ctx: DigContext)
+	local config = world.config
+	local now = world.clock:now()
+	local userId = ctx.userId
+	local profile = ctx.profile
+	if not ctx.alive then
+		return fail("DEAD")
+	end
+	local shovel = ctx.shovelId and config.shovels[ctx.shovelId]
+	if not shovel or not profile.ownedEquipment[ctx.shovelId :: string] then
+		return fail("WRONG_TOOL")
+	end
+	if not ctx.equipReady then
+		return fail("EQUIP_SWAP")
+	end
+	if not ctx.inZone then
+		return fail("WRONG_ZONE")
+	end
+	local last = world.lastDigAt[userId]
+	if last and now - last < shovel.interval - config.digging.intervalToleranceSec then
+		return fail("COOLDOWN")
+	end
+	local token = world.tokens[userId]
+	if not token or token.id ~= ctx.tokenId then
+		return fail("BAD_TOKEN")
+	end
+	if now > token.expiresAt then
+		world.tokens[userId] = nil
+		return fail("TOKEN_EXPIRED")
+	end
+	local node = world.nodes[token.nodeId]
+	if not node then
+		return fail("NODE_GONE")
+	end
+	if node.revision ~= token.revision then
+		return fail("STALE_TOKEN")
+	end
+	if node.state == "DIGGING" and node.ownerUserId ~= userId then
+		return fail("CLAIMED_BY_OTHER")
+	end
+	local claimed = world.activeClaims[userId]
+	if node.state ~= "DIGGING" and claimed ~= nil and claimed ~= node.id then
+		return fail("ALREADY_CLAIMING")
+	end
+	if Vec.dist(ctx.playerPos, node.pos) > config.digging.maxDigDistance then
+		return fail("TOO_FAR")
+	end
+	if not ctx.losClear then
+		return fail("OBSTRUCTED")
+	end
+
+	local newHp = node.hp - shovel.power
+	local isFinal = newHp <= 0
+	local batch = { { itemId = node.loot.itemId, qty = node.loot.quantity } }
+	local destination = nil
+	if isFinal then
+		if Inventory.canAddBatch(config, profile.bag, batch) then
+			destination = "bag"
+		elseif profile.pendingDig == nil then
+			destination = "pending"
+		else
+			-- Bible §6: block further final hits until pending is collected; nothing mutated.
+			return fail("PENDING_FULL")
+		end
+	end
+
+	-- === commit (no yields below) ===
+	world.lastDigAt[userId] = now
+	if node.state ~= "DIGGING" then
+		node.state = "DIGGING"
+		node.ownerUserId = userId
+		node.revision += 1
+		world.activeClaims[userId] = node.id
+		-- revoke every other player's token for this node; keep the claimant's
+		for otherId, t in world.tokens do
+			if otherId ~= userId and t.nodeId == node.id then
+				world.tokens[otherId] = nil
+			end
+		end
+		token.revision = node.revision
+		world:log("claim " .. node.id .. " by " .. tostring(userId))
+	end
+	node.hp = math.max(0, newHp)
+	node.lastHitAt = now
+	token.expiresAt = now + config.detection.tokenTtlSec
+
+	local stages = config.digging.revealStages
+	if isFinal then
+		if destination == "bag" then
+			local added = Inventory.addBatch(config, profile.bag, batch)
+			assert(added, "bag add failed after capacity check")
+		else
+			profile.pendingDig = batch
+		end
+		profile.stats.digs += 1
+		world.stats.completed += 1
+		world:removeNode(node, "complete", true)
+		world.tokens[userId] = nil
+		return {
+			ok = true,
+			code = "COMPLETE",
+			progress = 1,
+			stage = stages,
+			destination = destination,
+			reward = { itemId = node.loot.itemId, qty = node.loot.quantity, rarity = node.loot.rarity },
+		}
+	end
+	local progress = 1 - node.hp / node.hpMax
+	local stage = math.floor(progress * stages)
+	return { ok = true, code = "HIT", progress = progress, stage = stage, reveal = revealFor(node, stage), nodePos = node.pos }
+end
+
+-- Collect pending pickup into the bag (whole batch or nothing).
+function Digging.claimPending(config: any, profile: any)
+	if profile.pendingDig == nil then
+		return { ok = false, code = "NO_PENDING" }
+	end
+	if not Inventory.canAddBatch(config, profile.bag, profile.pendingDig) then
+		return { ok = false, code = "BAG_FULL" }
+	end
+	local added = Inventory.addBatch(config, profile.bag, profile.pendingDig)
+	assert(added, "pending add failed after capacity check")
+	profile.pendingDig = nil
+	return { ok = true, code = "OK" }
+end
+
+return Digging
+]]></string>
+          </Properties>
+        </Item>
+        <Item class="ModuleScript" referent="12">
+          <Properties>
+            <string name="Name">Economy</string>
+            <string name="Source"><![CDATA[--!strict
+-- Server-authoritative credits and NPC sale. Prices come only from ServerConfig.
+-- Idempotent by (player, requestId); remove+credit is a single non-yielding step.
+
+local Inventory = require("./Inventory")
+
+local Economy = {}
+
+local function rememberTransaction(config: any, profile: any, requestId: string, result: any)
+	table.insert(profile.recentTransactionIds, requestId)
+	profile.recentTransactionResults[requestId] = result
+	while #profile.recentTransactionIds > config.economy.recentTransactionMemory do
+		local old = table.remove(profile.recentTransactionIds, 1)
+		profile.recentTransactionResults[old] = nil
+	end
+end
+
+function Economy.grantCredits(config: any, profile: any, amount: number, isExpeditionReward: boolean): boolean
+	assert(amount >= 0 and amount == math.floor(amount), "credits must be non-negative integer")
+	if profile.credits + amount > config.economy.maxCredits then
+		return false
+	end
+	profile.credits += amount
+	profile.stats.earnedCredits += amount
+	if isExpeditionReward then
+		profile.expeditionEarned += amount
+	end
+	return true
+end
+
+function Economy.unitSellPrice(config: any, itemId: string): number?
+	local item = config.items[itemId]
+	if not item or type(item.sell) ~= "number" then
+		return nil
+	end
+	return item.sell
+end
+
+-- Sale at Finn (hub). Hub sales do not count toward expedition earnings (Bible §4).
+function Economy.sell(config: any, profile: any, requestId: string, itemId: string, qty: number)
+	local cached = profile.recentTransactionResults[requestId]
+	if cached ~= nil then
+		return cached
+	end
+	local function finish(result)
+		rememberTransaction(config, profile, requestId, result)
+		return result
+	end
+	if qty < 1 or qty ~= math.floor(qty) or qty > config.economy.maxSellQuantity then
+		return finish({ ok = false, code = "BAD_QUANTITY" })
+	end
+	local unit = Economy.unitSellPrice(config, itemId)
+	if unit == nil then
+		return finish({ ok = false, code = "NOT_SELLABLE" })
+	end
+	if Inventory.count(profile.bag, itemId) < qty then
+		return finish({ ok = false, code = "NOT_OWNED" })
+	end
+	local total = unit * qty
+	if profile.credits + total > config.economy.maxCredits then
+		return finish({ ok = false, code = "CREDIT_OVERFLOW" })
+	end
+	local removed = Inventory.remove(profile.bag, itemId, qty)
+	assert(removed, "remove failed after count check")
+	Economy.grantCredits(config, profile, total, false)
+	return finish({ ok = true, code = "OK", gained = total, credits = profile.credits })
+end
+
+-- Bible §4: 5% of currency earned since last expedition start, floor, max 500, max balance.
+function Economy.applyDeathPenalty(config: any, profile: any): number
+	local v = config.vitals
+	local penalty = math.floor(profile.expeditionEarned * v.deathPenaltyFraction)
+	penalty = math.min(penalty, v.deathPenaltyMax, profile.credits)
+	profile.credits -= penalty
+	profile.expeditionEarned = 0
+	return penalty
+end
+
+function Economy.resetExpedition(profile: any)
+	profile.expeditionEarned = 0
+end
+
+return Economy
+]]></string>
+          </Properties>
+        </Item>
+        <Item class="ModuleScript" referent="13">
+          <Properties>
+            <string name="Name">GameCore</string>
+            <string name="Source"><![CDATA[--!strict
+-- Composition root for one server's gameplay domain (M1). Roblox-free so the full loop is
+-- testable headless. Remote handlers take RAW client arguments plus a server-observed context
+-- (positions, equipped tool, zone) produced by the Roblox glue from server-side instances.
+-- The client-supplied player identity is never used: userId comes from the remote's Player.
+
+local Rng = require("./Rng")
+local Vec = require("./Vec")
+local ProfileStore = require("./ProfileStore")
+local NodeWorld = require("./NodeWorld")
+local Detection = require("./Detection")
+local Digging = require("./Digging")
+local Combat = require("./Combat")
+local Vitals = require("./Vitals")
+local Economy = require("./Economy")
+local Inventory = require("./Inventory")
+local RateLimiter = require("./RateLimiter")
+local Validate = require("./Validate")
+local PublicConfig = require("./PublicConfig")
+local ConfigValidator = require("./ConfigValidator")
+
+export type Observation = {
+	pos: Vec.Pos,
+	lookDir: Vec.Pos,
+	alive: boolean,
+	zoneId: string?,
+	inStation: boolean,
+	underwater: boolean,
+	equippedToolId: string?,
+	equipReady: boolean,
+	nearMerchant: boolean,
+	losClear: ((target: Vec.Pos) -> boolean)?,
+}
+
+local GameCore = {}
+GameCore.__index = GameCore
+
+export type Params = {
+	config: any,
+	clock: any,
+	rng: Rng.Rng,
+	zoneId: string,
+	spawnPoints: { Vec.Pos },
+}
+
+function GameCore.new(p: Params)
+	local errs = ConfigValidator.validate(p.config)
+	assert(#errs == 0, "invalid config: " .. table.concat(errs, "; "))
+	local self = setmetatable({}, GameCore)
+	self.config = p.config
+	self.clock = p.clock
+	self.rng = p.rng
+	self.zoneId = p.zoneId
+	self.profiles = ProfileStore.new(p.config)
+	self.world = NodeWorld.new({ config = p.config, clock = p.clock, rng = p.rng, zoneId = p.zoneId, spawnPoints = p.spawnPoints })
+	self.combat = Combat.new(p.config, p.clock, p.rng)
+	self.limiter = RateLimiter.new(p.config.rateLimits, p.clock)
+	self.vitals = {} :: { [number]: Vitals.State }
+	self.online = {} :: { [number]: boolean }
+	self.security = { rejectedPayloads = 0, rateLimited = 0 }
+	self.publicConfig = PublicConfig.build(p.config)
+	return self
+end
+
+function GameCore:playerJoined(userId: number)
+	local profile = self.profiles:load(userId)
+	self.online[userId] = true
+	local diveSet = self.config.diveSets[profile.equipped.diveSet]
+	self.vitals[userId] = Vitals.new(diveSet, self.clock:now())
+	return profile
+end
+
+function GameCore:playerLeft(userId: number)
+	self.world:releasePlayer(userId, "disconnect")
+	self.limiter:forget(userId)
+	self.online[userId] = nil
+	self.vitals[userId] = nil
+end
+
+function GameCore:_profile(userId: number)
+	if not self.online[userId] then
+		return nil
+	end
+	return self.profiles:get(userId)
+end
+
+local function reject(self, code: string)
+	if code == "RATE_LIMITED" then
+		self.security.rateLimited += 1
+	else
+		self.security.rejectedPayloads += 1
+	end
+	return { ok = false, code = code }
+end
+
+local function alive(self, userId: number, obs: Observation): boolean
+	local v = self.vitals[userId]
+	return obs.alive and v ~= nil and not v.dead
+end
+
+function GameCore:handleDetect(userId: number, obs: Observation)
+	local profile = self:_profile(userId)
+	if not profile then
+		return reject(self, "NOT_READY")
+	end
+	if not self.limiter:allow(userId, "detect") then
+		return reject(self, "RATE_LIMITED")
+	end
+	if not alive(self, userId, obs) then
+		return { ok = false, code = "DEAD", intensity = 0 }
+	end
+	local detectorId = obs.equippedToolId
+	if not (detectorId and self.config.detectors[detectorId] and profile.ownedEquipment[detectorId]) then
+		return { ok = false, code = "WRONG_TOOL", intensity = 0 }
+	end
+	if not obs.equipReady then
+		return { ok = false, code = "EQUIP_SWAP", intensity = 0 }
+	end
+	return Detection.detect(self.world, userId, obs.pos, detectorId, obs.zoneId == self.zoneId)
+end
+
+function GameCore:handleDig(userId: number, obs: Observation, tokenArg: any)
+	local profile = self:_profile(userId)
+	if not profile then
+		return reject(self, "NOT_READY")
+	end
+	if not self.limiter:allow(userId, "dig") then
+		return reject(self, "RATE_LIMITED")
+	end
+	if not Validate.shortString(tokenArg, 64) then
+		return reject(self, "BAD_PAYLOAD")
+	end
+	local los = true
+	local tok = self.world.tokens[userId]
+	local node = tok and self.world.nodes[tok.nodeId]
+	if node and obs.losClear then
+		los = obs.losClear(node.pos)
+	end
+	local shovelId = obs.equippedToolId
+	if shovelId and not self.config.shovels[shovelId] then
+		shovelId = nil
+	end
+	return Digging.dig(self.world, {
+		userId = userId,
+		tokenId = tokenArg,
+		playerPos = obs.pos,
+		shovelId = shovelId,
+		equipReady = obs.equipReady,
+		inZone = obs.zoneId == self.zoneId,
+		alive = alive(self, userId, obs),
+		losClear = los,
+		profile = profile,
+	})
+end
+
+function GameCore:handleAttack(userId: number, obs: Observation, mobIdArg: any)
+	local profile = self:_profile(userId)
+	if not profile then
+		return reject(self, "NOT_READY")
+	end
+	if not self.limiter:allow(userId, "combat") then
+		return reject(self, "RATE_LIMITED")
+	end
+	if not Validate.shortString(mobIdArg, 64) then
+		return reject(self, "BAD_PAYLOAD")
+	end
+	local mob = self.combat.mobs[mobIdArg]
+	local los = true
+	if mob and obs.losClear then
+		los = obs.losClear(mob.pos)
+	end
+	local weaponId = obs.equippedToolId
+	if weaponId and not self.config.weapons[weaponId] then
+		weaponId = nil
+	end
+	local result = self.combat:attack({
+		userId = userId,
+		mobId = mobIdArg,
+		playerPos = obs.pos,
+		lookDir = obs.lookDir,
+		weaponId = weaponId,
+		equipReady = obs.equipReady,
+		alive = alive(self, userId, obs),
+		inSafeZone = obs.inStation,
+		losClear = los,
+		profile = profile,
+		getProfile = function(id: number)
+			return self:_profile(id)
+		end,
+	})
+	if result.ok then
+		local v = self.vitals[userId]
+		if v then
+			v.lastCombatAt = self.clock:now()
+		end
+	end
+	return result
+end
+
+function GameCore:handleSell(userId: number, obs: Observation, requestIdArg: any, itemIdArg: any, qtyArg: any)
+	local profile = self:_profile(userId)
+	if not profile then
+		return reject(self, "NOT_READY")
+	end
+	if not self.limiter:allow(userId, "economy") then
+		return reject(self, "RATE_LIMITED")
+	end
+	if not Validate.shortString(requestIdArg, 40) or not Validate.knownId(itemIdArg, self.config.items) then
+		return reject(self, "BAD_PAYLOAD")
+	end
+	if not Validate.integerInRange(qtyArg, 1, self.config.economy.maxSellQuantity) then
+		return reject(self, "BAD_QUANTITY")
+	end
+	if not obs.nearMerchant then
+		return { ok = false, code = "NOT_AT_MERCHANT" }
+	end
+	return Economy.sell(self.config, profile, requestIdArg, itemIdArg, qtyArg)
+end
+
+function GameCore:handleClaimPending(userId: number, _obs: Observation)
+	local profile = self:_profile(userId)
+	if not profile then
+		return reject(self, "NOT_READY")
+	end
+	if not self.limiter:allow(userId, "interact") then
+		return reject(self, "RATE_LIMITED")
+	end
+	return Digging.claimPending(self.config, profile)
+end
+
+-- Called by glue when the character dies for any reason (O2, HP, reset, fall).
+function GameCore:onDeath(userId: number)
+	local profile = self:_profile(userId)
+	self.world:releasePlayer(userId, "death")
+	local v = self.vitals[userId]
+	if v then
+		v.dead = true
+	end
+	if profile then
+		profile.stats.deaths += 1
+		return Economy.applyDeathPenalty(self.config, profile)
+	end
+	return 0
+end
+
+function GameCore:onRespawn(userId: number)
+	local v = self.vitals[userId]
+	if v then
+		Vitals.respawn(v)
+	end
+	local profile = self:_profile(userId)
+	if profile then
+		Economy.resetExpedition(profile) -- back at station/hub
+	end
+end
+
+-- observations: userId -> Observation for online players with a character.
+-- Returns list of userIds that died this tick (glue kills their humanoid).
+function GameCore:tick(dt: number, observations: { [number]: Observation }): { number }
+	local now = self.clock:now()
+	local died = {}
+	local inZonePositions = {}
+	for _, obs in observations do
+		if obs.zoneId == self.zoneId and obs.alive then
+			table.insert(inZonePositions, obs.pos)
+		end
+	end
+	self.world:tick(inZonePositions)
+	self.combat:tick()
+	for userId, obs in observations do
+		local v = self.vitals[userId]
+		if v and not v.dead and obs.alive then
+			for _, mob in self.combat.mobs do
+				local raw = self.combat:contact(mob, userId, obs.pos, obs.inStation)
+				if raw > 0 and Vitals.damage(v, raw, now) then
+					table.insert(died, userId)
+					break
+				end
+			end
+			if not v.dead and Vitals.tick(self.config, v, dt, now, obs.underwater, obs.inStation) then
+				table.insert(died, userId)
+			end
+		end
+	end
+	return died
+end
+
+-- Private snapshot for one player only. Contains no hidden node data.
+function GameCore:snapshot(userId: number)
+	local profile = self:_profile(userId)
+	local v = self.vitals[userId]
+	if not profile or not v then
+		return nil
+	end
+	local pending = nil
+	if profile.pendingDig then
+		pending = {}
+		for _, s in profile.pendingDig do
+			table.insert(pending, { itemId = s.itemId, qty = s.qty })
+		end
+	end
+	return {
+		credits = profile.credits,
+		bag = Inventory.snapshot(profile.bag),
+		pending = pending,
+		hp = v.hp,
+		maxHp = v.maxHp,
+		o2 = v.o2,
+		maxO2 = v.maxO2,
+		equipped = table.clone(profile.equipped),
+		stats = table.clone(profile.stats),
+		activeDig = self.world.activeClaims[userId] ~= nil,
+	}
+end
+
+return GameCore
+]]></string>
+          </Properties>
+        </Item>
+        <Item class="ModuleScript" referent="14">
+          <Properties>
+            <string name="Name">Inventory</string>
+            <string name="Source"><![CDATA[--!strict
+-- Bag with slot capacity. Materials stack up to item.stackMax per slot.
+-- All functions are non-yielding; add/remove are all-or-nothing.
+
+export type Stack = { itemId: string, qty: number }
+export type Bag = { slots: number, stacks: { Stack } }
+
+local Inventory = {}
+
+function Inventory.newBag(slots: number): Bag
+	return { slots = slots, stacks = {} }
+end
+
+local function stackMaxOf(config: any, itemId: string): number
+	local item = config.items[itemId]
+	assert(item, "unknown item " .. tostring(itemId))
+	return item.stackMax or 1
+end
+
+function Inventory.count(bag: Bag, itemId: string): number
+	local n = 0
+	for _, s in bag.stacks do
+		if s.itemId == itemId then
+			n += s.qty
+		end
+	end
+	return n
+end
+
+function Inventory.usedSlots(bag: Bag): number
+	return #bag.stacks
+end
+
+-- Number of new slots required to add qty of itemId.
+function Inventory.slotsNeeded(config: any, bag: Bag, itemId: string, qty: number): number
+	local maxStack = stackMaxOf(config, itemId)
+	local remaining = qty
+	for _, s in bag.stacks do
+		if s.itemId == itemId and s.qty < maxStack then
+			remaining -= math.min(remaining, maxStack - s.qty)
+		end
+	end
+	if remaining <= 0 then
+		return 0
+	end
+	return math.ceil(remaining / maxStack)
+end
+
+function Inventory.canAdd(config: any, bag: Bag, itemId: string, qty: number): boolean
+	return #bag.stacks + Inventory.slotsNeeded(config, bag, itemId, qty) <= bag.slots
+end
+
+-- Batch: { {itemId, qty} }. True only if the whole batch fits.
+function Inventory.canAddBatch(config: any, bag: Bag, batch: { Stack }): boolean
+	local sim: Bag = { slots = bag.slots, stacks = table.clone(bag.stacks) }
+	for i, s in sim.stacks do
+		sim.stacks[i] = { itemId = s.itemId, qty = s.qty }
+	end
+	for _, entry in batch do
+		if not Inventory.canAdd(config, sim, entry.itemId, entry.qty) then
+			return false
+		end
+		Inventory.add(config, sim, entry.itemId, entry.qty)
+	end
+	return true
+end
+
+function Inventory.add(config: any, bag: Bag, itemId: string, qty: number): boolean
+	assert(qty > 0 and qty == math.floor(qty), "qty must be positive integer")
+	if not Inventory.canAdd(config, bag, itemId, qty) then
+		return false
+	end
+	local maxStack = stackMaxOf(config, itemId)
+	local remaining = qty
+	for _, s in bag.stacks do
+		if remaining <= 0 then
+			break
+		end
+		if s.itemId == itemId and s.qty < maxStack then
+			local take = math.min(remaining, maxStack - s.qty)
+			s.qty += take
+			remaining -= take
+		end
+	end
+	while remaining > 0 do
+		local take = math.min(remaining, maxStack)
+		table.insert(bag.stacks, { itemId = itemId, qty = take })
+		remaining -= take
+	end
+	return true
+end
+
+function Inventory.addBatch(config: any, bag: Bag, batch: { Stack }): boolean
+	if not Inventory.canAddBatch(config, bag, batch) then
+		return false
+	end
+	for _, entry in batch do
+		Inventory.add(config, bag, entry.itemId, entry.qty)
+	end
+	return true
+end
+
+function Inventory.remove(bag: Bag, itemId: string, qty: number): boolean
+	assert(qty > 0 and qty == math.floor(qty), "qty must be positive integer")
+	if Inventory.count(bag, itemId) < qty then
+		return false
+	end
+	local remaining = qty
+	-- take from the smallest stacks first (from the end)
+	for i = #bag.stacks, 1, -1 do
+		local s = bag.stacks[i]
+		if remaining <= 0 then
+			break
+		end
+		if s.itemId == itemId then
+			local take = math.min(remaining, s.qty)
+			s.qty -= take
+			remaining -= take
+			if s.qty == 0 then
+				table.remove(bag.stacks, i)
+			end
+		end
+	end
+	return true
+end
+
+function Inventory.snapshot(bag: Bag): { slots: number, used: number, stacks: { Stack } }
+	local stacks = {}
+	for _, s in bag.stacks do
+		table.insert(stacks, { itemId = s.itemId, qty = s.qty })
+	end
+	return { slots = bag.slots, used = #bag.stacks, stacks = stacks }
+end
+
+return Inventory
+]]></string>
+          </Properties>
+        </Item>
+        <Item class="ModuleScript" referent="15">
+          <Properties>
+            <string name="Name">LootTable</string>
+            <string name="Source"><![CDATA[--!strict
+-- Bible §7 loot selection. Pre-rolled by the server at node spawn time.
+-- category -> rarity (renormalized over rarities with non-empty pools; no category reroll)
+-- -> uniform item inside pool -> quantity by zone weights.
+
+local Rng = require("./Rng")
+
+export type Loot = { itemId: string, quantity: number, category: string, rarity: string }
+
+local LootTable = {}
+
+function LootTable.rollCategory(rng: Rng.Rng, zoneCfg: any): string
+	local entries = {}
+	-- deterministic iteration order
+	local keys = {}
+	for k in zoneCfg.categoryWeights do
+		table.insert(keys, k)
+	end
+	table.sort(keys)
+	for _, k in keys do
+		table.insert(entries, { key = k, weight = zoneCfg.categoryWeights[k] })
+	end
+	return Rng.weighted(rng, entries)
+end
+
+function LootTable.rollRarity(rng: Rng.Rng, config: any, zoneCfg: any, pools: any): string
+	local entries = {}
+	for _, rarity in config.rarities do
+		local pool = pools[rarity]
+		local w = zoneCfg.rarityWeights[rarity] or 0
+		if pool and #pool > 0 and w > 0 then
+			table.insert(entries, { key = rarity, weight = w })
+		end
+	end
+	assert(#entries > 0, "no populated rarity pool")
+	return Rng.weighted(rng, entries)
+end
+
+function LootTable.rollQuantity(rng: Rng.Rng, zoneCfg: any): number
+	local entries = {}
+	for i, w in zoneCfg.quantityWeights do
+		table.insert(entries, { key = i, weight = w })
+	end
+	return Rng.weighted(rng, entries)
+end
+
+function LootTable.roll(rng: Rng.Rng, config: any, zoneId: string): Loot
+	local zoneCfg = config.zones[zoneId]
+	assert(zoneCfg, "unknown zone " .. zoneId)
+	local category = LootTable.rollCategory(rng, zoneCfg)
+	local pools = config.lootPools[zoneId][category]
+	assert(pools, "no pools for category " .. category)
+	local rarity = LootTable.rollRarity(rng, config, zoneCfg, pools)
+	local pool = pools[rarity]
+	local itemId = pool[rng:nextInteger(1, #pool)]
+	local quantity = if category == "material" then LootTable.rollQuantity(rng, zoneCfg) else 1
+	return { itemId = itemId, quantity = quantity, category = category, rarity = rarity }
+end
+
+return LootTable
+]]></string>
+          </Properties>
+        </Item>
+        <Item class="ModuleScript" referent="16">
+          <Properties>
+            <string name="Name">NodeWorld</string>
+            <string name="Source"><![CDATA[--!strict
+-- Hidden loot node lifecycle for one zone (Bible §6). Server memory only; never replicated.
+--
+-- States (mapping to Bible state machine, see docs/DECISIONS.md D-006):
+--   HIDDEN     no owner, untouched                    (Bible HIDDEN)
+--   DIGGING    owner set by first valid shovel hit    (Bible CLAIMED + DIGGING)
+--   ABANDONED  owner released after 30 s / disconnect / death, progress kept (Bible ABANDONED)
+--   complete   final hit commits reward to bag or pending in the same non-yielding step,
+--              node is removed and a replacement is scheduled (Bible COMPLETE/RESERVED -> CLAIMED_REWARD -> RESPAWN)
+--   despawn    60 s without valid hit: removed, replacement scheduled at a different point (Bible DESPAWN -> RESPAWN)
+--
+-- Every mutation here is synchronous (no yields), so Roblox's single Lua thread makes it atomic.
+
+local Vec = require("./Vec")
+local Rng = require("./Rng")
+local LootTable = require("./LootTable")
+
+export type NodeState = "HIDDEN" | "DIGGING" | "ABANDONED"
+
+export type Node = {
+	id: string,
+	revision: number,
+	zoneId: string,
+	pos: Vec.Pos,
+	spawnIndex: number,
+	sedimentId: string,
+	hpMax: number,
+	hp: number,
+	loot: LootTable.Loot,
+	state: NodeState,
+	ownerUserId: number?,
+	createdAt: number,
+	lastHitAt: number?,
+}
+
+export type Token = { id: string, nodeId: string, revision: number, expiresAt: number }
+
+local NodeWorld = {}
+NodeWorld.__index = NodeWorld
+
+export type NodeWorldParams = {
+	config: any,
+	clock: any,
+	rng: Rng.Rng,
+	zoneId: string,
+	spawnPoints: { Vec.Pos },
+}
+
+function NodeWorld.new(params: NodeWorldParams)
+	local self = setmetatable({}, NodeWorld)
+	self.config = params.config
+	self.clock = params.clock
+	self.rng = params.rng
+	self.zoneId = params.zoneId
+	self.zoneCfg = params.config.zones[params.zoneId]
+	assert(self.zoneCfg, "unknown zone")
+	self.spawnPoints = params.spawnPoints
+	assert(#self.spawnPoints > 0, "no spawn points")
+	self.nodes = {} :: { [string]: Node }
+	self.nodeCount = 0
+	self.nextSeq = 0
+	self.pendingReplacements = {} :: { { dueAt: number, oldPos: Vec.Pos } }
+	self.tokens = {} :: { [number]: Token }
+	self.activeClaims = {} :: { [number]: string }
+	self.lastDigAt = {} :: { [number]: number }
+	self.lastDensityAt = -math.huge
+	self.audit = {} :: { string }
+	self.stats = { spawned = 0, completed = 0, despawned = 0, abandoned = 0 }
+	return self
+end
+
+function NodeWorld:log(msg: string)
+	table.insert(self.audit, "[" .. tostring(math.floor(self.clock:now() * 100) / 100) .. "] " .. msg)
+	if #self.audit > 500 then
+		table.remove(self.audit, 1)
+	end
+end
+
+function NodeWorld:targetCount(playersInZone: number): number
+	local z = self.zoneCfg
+	local maxP = self.config.server.maxPlayers
+	local p = math.clamp(playersInZone, 0, maxP)
+	return z.nodeMin + math.floor((z.nodeMax - z.nodeMin) * p / maxP + 0.5)
+end
+
+function NodeWorld:_pointValid(p: Vec.Pos, oldPos: Vec.Pos?, playerPositions: { Vec.Pos }): boolean
+	local d = self.config.digging
+	for _, n in self.nodes do
+		if Vec.dist(n.pos, p) < d.minNodeSeparation then
+			return false
+		end
+	end
+	if oldPos and Vec.dist(oldPos, p) < d.replacementMinDistanceFromOld then
+		return false
+	end
+	for _, pp in playerPositions do
+		if Vec.distXZ(pp, p) < d.replacementMinDistanceFromPlayer then
+			return false
+		end
+	end
+	return true
+end
+
+function NodeWorld:_choosePoint(oldPos: Vec.Pos?, playerPositions: { Vec.Pos }): (Vec.Pos?, number?)
+	local n = #self.spawnPoints
+	for _ = 1, 24 do
+		local i = self.rng:nextInteger(1, n)
+		local p = self.spawnPoints[i]
+		if self:_pointValid(p, oldPos, playerPositions) then
+			return p, i
+		end
+	end
+	local start = self.rng:nextInteger(1, n)
+	for k = 0, n - 1 do
+		local i = ((start - 1 + k) % n) + 1
+		local p = self.spawnPoints[i]
+		if self:_pointValid(p, oldPos, playerPositions) then
+			return p, i
+		end
+	end
+	return nil, nil
+end
+
+function NodeWorld:spawnNode(oldPos: Vec.Pos?, playerPositions: { Vec.Pos }?): Node?
+	local pos, index = self:_choosePoint(oldPos, playerPositions or {})
+	if not pos then
+		return nil
+	end
+	local keys = {}
+	for k in self.zoneCfg.sedimentWeights do
+		table.insert(keys, k)
+	end
+	table.sort(keys)
+	local sedEntries = {}
+	for _, k in keys do
+		table.insert(sedEntries, { key = k, weight = self.zoneCfg.sedimentWeights[k] })
+	end
+	local sedimentId = Rng.weighted(self.rng, sedEntries)
+	local sed = self.config.sediments[sedimentId]
+	local hp = self.rng:nextInteger(sed.hpMin, sed.hpMax)
+	self.nextSeq += 1
+	local node: Node = {
+		id = self.zoneId .. "_n" .. tostring(self.nextSeq),
+		revision = 1,
+		zoneId = self.zoneId,
+		pos = pos,
+		spawnIndex = index :: number,
+		sedimentId = sedimentId,
+		hpMax = hp,
+		hp = hp,
+		loot = LootTable.roll(self.rng, self.config, self.zoneId),
+		state = "HIDDEN",
+		ownerUserId = nil,
+		createdAt = self.clock:now(),
+		lastHitAt = nil,
+	}
+	self.nodes[node.id] = node
+	self.nodeCount += 1
+	self.stats.spawned += 1
+	self:log("spawn " .. node.id)
+	return node
+end
+
+function NodeWorld:_invalidateTokensFor(nodeId: string)
+	for userId, t in self.tokens do
+		if t.nodeId == nodeId then
+			self.tokens[userId] = nil
+		end
+	end
+end
+
+function NodeWorld:_scheduleReplacement(oldPos: Vec.Pos)
+	local z = self.zoneCfg
+	local delay = self.rng:nextInteger(z.replaceDelayMin * 1000, z.replaceDelayMax * 1000) / 1000
+	table.insert(self.pendingReplacements, { dueAt = self.clock:now() + delay, oldPos = oldPos })
+end
+
+-- Removes node; optionally schedules a replacement elsewhere.
+function NodeWorld:removeNode(node: Node, reason: string, replace: boolean)
+	if self.nodes[node.id] == nil then
+		return
+	end
+	self.nodes[node.id] = nil
+	self.nodeCount -= 1
+	if node.ownerUserId and self.activeClaims[node.ownerUserId] == node.id then
+		self.activeClaims[node.ownerUserId] = nil
+	end
+	self:_invalidateTokensFor(node.id)
+	node.revision += 1
+	if replace then
+		self:_scheduleReplacement(node.pos)
+	end
+	self:log(reason .. " " .. node.id)
+end
+
+function NodeWorld:abandon(node: Node, reason: string)
+	if node.state ~= "DIGGING" then
+		return
+	end
+	local owner = node.ownerUserId
+	node.state = "ABANDONED"
+	node.ownerUserId = nil
+	node.revision += 1
+	if owner and self.activeClaims[owner] == node.id then
+		self.activeClaims[owner] = nil
+	end
+	self:_invalidateTokensFor(node.id)
+	self.stats.abandoned += 1
+	self:log("abandon(" .. reason .. ") " .. node.id)
+end
+
+-- Disconnect/death: release claim immediately; the same 60 s despawn timer keeps running.
+function NodeWorld:releasePlayer(userId: number, reason: string)
+	local nodeId = self.activeClaims[userId]
+	if nodeId then
+		local node = self.nodes[nodeId]
+		if node and node.ownerUserId == userId then
+			self:abandon(node, reason)
+		end
+		self.activeClaims[userId] = nil
+	end
+	self.tokens[userId] = nil
+end
+
+-- playerPositions: positions of players currently inside this zone.
+function NodeWorld:tick(playerPositions: { Vec.Pos })
+	local now = self.clock:now()
+	local d = self.config.digging
+	local toRemove = {}
+	for _, node in self.nodes do
+		if node.lastHitAt then
+			local idle = now - node.lastHitAt
+			if node.state == "DIGGING" and idle >= d.claimReleaseSec then
+				self:abandon(node, "inactive")
+			end
+			if (node.state == "DIGGING" or node.state == "ABANDONED") and idle >= d.despawnSec then
+				table.insert(toRemove, node)
+			end
+		end
+	end
+	for _, node in toRemove do
+		self.stats.despawned += 1
+		self:removeNode(node, "despawn", true)
+	end
+	local remaining = {}
+	for _, r in self.pendingReplacements do
+		if r.dueAt <= now then
+			if not self:spawnNode(r.oldPos, playerPositions) then
+				table.insert(remaining, r) -- no valid point right now; retry next tick
+			end
+		else
+			table.insert(remaining, r)
+		end
+	end
+	self.pendingReplacements = remaining
+	if now - self.lastDensityAt >= d.densityRecomputeSec then
+		self.lastDensityAt = now
+		local target = self:targetCount(#playerPositions)
+		local current = self.nodeCount + #self.pendingReplacements
+		if current < target then
+			for _ = 1, target - current do
+				if not self:spawnNode(nil, playerPositions) then
+					break
+				end
+			end
+		elseif current > target then
+			-- trim gradually; never remove nodes with progress or owners
+			local ids = {}
+			for id, node in self.nodes do
+				if node.state == "HIDDEN" and node.hp == node.hpMax then
+					table.insert(ids, id)
+				end
+			end
+			table.sort(ids)
+			local limit = math.min(d.maxIdleRemovalsPerRecompute, current - target)
+			for i = 1, math.min(limit, #ids) do
+				self:removeNode(self.nodes[ids[i]], "trim", false)
+			end
+		end
+	end
+end
+
+function NodeWorld:countByState(): { [string]: number }
+	local c = { HIDDEN = 0, DIGGING = 0, ABANDONED = 0 }
+	for _, n in self.nodes do
+		c[n.state] += 1
+	end
+	return c
+end
+
+return NodeWorld
+]]></string>
+          </Properties>
+        </Item>
+        <Item class="ModuleScript" referent="17">
+          <Properties>
+            <string name="Name">ProfileStore</string>
+            <string name="Source"><![CDATA[--!strict
+-- M1 ISOLATED IN-MEMORY PROFILE ADAPTER. NOT RELEASE-GRADE PERSISTENCE.
+-- Data lives only for the server's lifetime. No DataStore, no session lock, no durability.
+-- Shape follows Bible §14 profile fields so the M2 DataStore adapter can replace it.
+
+local Inventory = require("./Inventory")
+
+local ProfileStore = {}
+ProfileStore.__index = ProfileStore
+
+export type Profile = {
+	schemaVersion: number,
+	userId: number,
+	credits: number,
+	expeditionEarned: number,
+	ownedEquipment: { [string]: boolean },
+	equipped: { detector: string, shovel: string, weapon: string, diveSet: string, backpack: string },
+	bag: Inventory.Bag,
+	pendingDig: { { itemId: string, qty: number } }?,
+	recentTransactionIds: { string },
+	recentTransactionResults: { [string]: any },
+	stats: { digs: number, mobKills: number, earnedCredits: number, deaths: number },
+	lastStation: string,
+}
+
+function ProfileStore.new(config: any)
+	local self = setmetatable({}, ProfileStore)
+	self.config = config
+	self.profiles = {} :: { [number]: Profile }
+	self.adapterName = "InMemory(M1-test-only)"
+	return self
+end
+
+function ProfileStore.newProfile(config: any, userId: number): Profile
+	local lo = config.starterLoadout
+	local owned = {}
+	for _, id in { lo.detector, lo.shovel, lo.weapon, lo.diveSet, lo.backpack } do
+		owned[id] = true
+	end
+	return {
+		schemaVersion = config.schemaVersion,
+		userId = userId,
+		credits = config.economy.startingCredits,
+		expeditionEarned = 0,
+		ownedEquipment = owned,
+		equipped = { detector = lo.detector, shovel = lo.shovel, weapon = lo.weapon, diveSet = lo.diveSet, backpack = lo.backpack },
+		bag = Inventory.newBag(config.backpacks[lo.backpack].slots),
+		pendingDig = nil,
+		recentTransactionIds = {},
+		recentTransactionResults = {},
+		stats = { digs = 0, mobKills = 0, earnedCredits = 0, deaths = 0 },
+		lastStation = "station_main",
+	}
+end
+
+-- In-memory: a profile persists across rejoin within the same server instance only.
+function ProfileStore:load(userId: number): Profile
+	assert(type(userId) == "number", "userId must be number")
+	local p = self.profiles[userId]
+	if not p then
+		p = ProfileStore.newProfile(self.config, userId)
+		self.profiles[userId] = p
+	end
+	return p
+end
+
+function ProfileStore:get(userId: number): Profile?
+	return self.profiles[userId]
+end
+
+return ProfileStore
+]]></string>
+          </Properties>
+        </Item>
+        <Item class="ModuleScript" referent="18">
+          <Properties>
+            <string name="Name">PublicConfig</string>
+            <string name="Source"><![CDATA[--!strict
+-- Builds the sanitized client view from ServerConfig. Contains only what the UI needs:
+-- display names, rarity labels for owned items, sell prices, tool timing and HUD maxima.
+-- Excludes loot pools, weights, quantities, sediment HP, drop chances and node data.
+
+local PublicConfig = {}
+
+function PublicConfig.build(config: any)
+	local items = {}
+	for id, item in config.items do
+		items[id] = { displayName = item.displayName, rarity = item.rarity, sell = item.sell, kind = item.kind }
+	end
+	local detectors = {}
+	for id, d in config.detectors do
+		detectors[id] = { displayName = d.displayName, precisionSteps = d.precisionSteps }
+	end
+	local shovels = {}
+	for id, s in config.shovels do
+		shovels[id] = { displayName = s.displayName, interval = s.interval }
+	end
+	local weapons = {}
+	for id, w in config.weapons do
+		weapons[id] = { displayName = w.displayName, interval = w.interval, range = w.range }
+	end
+	return {
+		balanceVersion = config.balanceVersion,
+		items = items,
+		detectors = detectors,
+		shovels = shovels,
+		weapons = weapons,
+		detectHz = config.detection.maxHz - 1, -- client polls below the server cap
+		revealStages = config.digging.revealStages,
+		movement = {
+			baseSwimSpeed = config.movement.baseSwimSpeed,
+			verticalSwimFactor = config.movement.verticalSwimFactor,
+		},
+	}
+end
+
+return PublicConfig
+]]></string>
+          </Properties>
+        </Item>
+        <Item class="ModuleScript" referent="19">
+          <Properties>
+            <string name="Name">RateLimiter</string>
+            <string name="Source"><![CDATA[--!strict
+-- Token buckets per (user, endpoint) plus a global per-user bucket. Burst = 1 second of rate.
+
+local RateLimiter = {}
+RateLimiter.__index = RateLimiter
+
+function RateLimiter.new(limits: { [string]: number }, clock: any)
+	local self = setmetatable({}, RateLimiter)
+	self.limits = limits
+	self.clock = clock
+	self.buckets = {} :: { [string]: { tokens: number, at: number } }
+	self.rejections = 0
+	return self
+end
+
+function RateLimiter:_take(key: string, rate: number): boolean
+	local now = self.clock:now()
+	local b = self.buckets[key]
+	if not b then
+		b = { tokens = rate, at = now }
+		self.buckets[key] = b
+	end
+	b.tokens = math.min(rate, b.tokens + (now - b.at) * rate)
+	b.at = now
+	if b.tokens >= 1 then
+		b.tokens -= 1
+		return true
+	end
+	return false
+end
+
+function RateLimiter:allow(userId: number, endpoint: string): boolean
+	local rate = self.limits[endpoint]
+	assert(rate, "no rate limit configured for " .. endpoint)
+	local okGlobal = self:_take(userId .. ":global", self.limits.global)
+	local okEndpoint = okGlobal and self:_take(userId .. ":" .. endpoint, rate)
+	if not okEndpoint then
+		self.rejections += 1
+	end
+	return okEndpoint
+end
+
+function RateLimiter:forget(userId: number)
+	local prefix = userId .. ":"
+	for key in self.buckets do
+		if string.sub(key, 1, #prefix) == prefix then
+			self.buckets[key] = nil
+		end
+	end
+end
+
+return RateLimiter
+]]></string>
+          </Properties>
+        </Item>
+        <Item class="ModuleScript" referent="20">
+          <Properties>
+            <string name="Name">Rng</string>
+            <string name="Source"><![CDATA[--!strict
+-- RNG adapter. Production uses Roblox Random (entropy-seeded, server only).
+-- Tests use a deterministic Park-Miller generator (exact in IEEE doubles).
+
+export type Rng = {
+	nextNumber: (self: Rng) -> number, -- [0, 1)
+	nextInteger: (self: Rng, min: number, max: number) -> number, -- inclusive
+}
+
+local Rng = {}
+
+local MOD = 2147483647
+local MUL = 48271
+
+function Rng.seeded(seed: number): Rng
+	local state = math.floor(math.abs(seed)) % MOD
+	if state == 0 then
+		state = 1
+	end
+	local self = {}
+	function self.nextNumber(_self: Rng): number
+		state = (state * MUL) % MOD
+		return (state - 1) / (MOD - 1)
+	end
+	function self.nextInteger(s: Rng, min: number, max: number): number
+		return min + math.floor(s:nextNumber() * (max - min + 1))
+	end
+	return (self :: any) :: Rng
+end
+
+-- Wraps a Roblox Random object (or any object with NextNumber/NextInteger).
+function Rng.fromRandom(random: any): Rng
+	local self = {}
+	function self.nextNumber(_self: Rng): number
+		return random:NextNumber()
+	end
+	function self.nextInteger(_self: Rng, min: number, max: number): number
+		return random:NextInteger(min, max)
+	end
+	return (self :: any) :: Rng
+end
+
+-- Weighted pick over an array of {key, weight}. Weights need not sum to 100.
+function Rng.weighted(rng: Rng, entries: { { key: any, weight: number } }): any
+	local total = 0
+	for _, e in entries do
+		if e.weight > 0 then
+			total += e.weight
+		end
+	end
+	assert(total > 0, "weighted pick with zero total weight")
+	local r = rng:nextNumber() * total
+	local acc = 0
+	local last = nil
+	for _, e in entries do
+		if e.weight > 0 then
+			acc += e.weight
+			last = e.key
+			if r < acc then
+				return e.key
+			end
+		end
+	end
+	return last
+end
+
+return Rng
+]]></string>
+          </Properties>
+        </Item>
+        <Item class="ModuleScript" referent="21">
+          <Properties>
+            <string name="Name">ServerConfig</string>
+            <string name="Source"><![CDATA[--!strict
+-- THE SALVAGE — server-only centralized configuration (M1 prototype scope).
+-- Values are Bible [BASELINE]/[DERIVED] defaults. Never replicate this module to clients:
+-- it lives under ServerScriptService. Clients get a sanitized view from PublicConfig.build().
+-- Stable IDs are snake_case and independent of display names.
+
+local ServerConfig = {}
+
+ServerConfig.schemaVersion = 1
+ServerConfig.balanceVersion = "m1-0.1.0"
+
+-- Bible §1 LOCKED
+ServerConfig.server = {
+	maxPlayers = 10,
+	rigType = "R6",
+}
+
+-- Bible §4 [DERIVED]
+ServerConfig.movement = {
+	baseSwimSpeed = 16,
+	landWalkSpeed = 16,
+	verticalSwimFactor = 0.6, -- fraction of swim speed for Space/Ctrl ascend/descend (M1 feel default, tune in playtest)
+	equipSwapSec = 0.35,
+}
+
+ServerConfig.diveSets = {
+	dive_set_1 = { displayName = "Diving Set I", hp = 100, oxygen = 180, damageReduction = 0, swimMult = 1.0, price = 0, zoneAccess = 1 },
+}
+
+ServerConfig.vitals = {
+	oxygenDrainPerSec = 1,
+	refillNoCombatSec = 3,
+	deathPenaltyFraction = 0.05,
+	deathPenaltyMax = 500,
+	respawnDelaySec = 3,
+}
+
+-- Bible §5
+ServerConfig.detectors = {
+	detector_starter = { displayName = "Starter Detector", range = 8, penetration = 1, precisionSteps = 5, price = 0 },
+}
+
+ServerConfig.detection = {
+	maxHz = 5,
+	markerDistance = 3, -- at or below: approximate marker + dig token
+	markerJitter = 0.75, -- studs, marker is an approximation
+	tokenTtlSec = 15,
+}
+
+-- Bible §6
+ServerConfig.shovels = {
+	shovel_basic = { displayName = "Basic Shovel", power = 20, interval = 1.0, price = 0 },
+}
+
+ServerConfig.sediments = {
+	soft_sand = { displayName = "Soft Sand", hpMin = 60, hpMax = 100, penetration = 1, tone = "low" },
+	dense_sand = { displayName = "Dense Sand", hpMin = 120, hpMax = 200, penetration = 1, tone = "medium" },
+}
+
+ServerConfig.digging = {
+	maxDigDistance = 5,
+	intervalToleranceSec = 0.05, -- network jitter allowance below shovel interval
+	claimReleaseSec = 30,
+	despawnSec = 60,
+	minNodeSeparation = 6,
+	replacementMinDistanceFromOld = 12,
+	replacementMinDistanceFromPlayer = 8,
+	densityRecomputeSec = 30,
+	maxIdleRemovalsPerRecompute = 2,
+	revealStages = 4, -- client renders 25/50/75/100%
+}
+
+-- Bible §7. M1 scope: material category only (collectibles/cache arrive in M2, see DECISIONS D-005).
+ServerConfig.rarities = { "common", "uncommon", "rare", "epic", "legendary" }
+
+ServerConfig.zones = {
+	zone_1 = {
+		displayName = "Sunlight Coast",
+		depthLabel = "0-15 m",
+		accessSet = 1,
+		nodeMin = 15,
+		nodeMax = 75,
+		replaceDelayMin = 5,
+		replaceDelayMax = 10,
+		sedimentWeights = { soft_sand = 70, dense_sand = 30 },
+		categoryWeights = { material = 100 },
+		rarityWeights = { common = 55, uncommon = 30, rare = 13, epic = 2, legendary = 0 },
+		quantityWeights = { 30, 30, 25, 15 }, -- 1/2/3/4 units
+		mobDefensePercent = 0,
+	},
+}
+
+-- Bible §7 (materials) and §8 (monster materials). Only M1 items are configured.
+ServerConfig.items = {
+	scrap_iron = { displayName = "Scrap Iron", kind = "material", source = "excavation", zone = 1, rarity = "common", quality = 10, sell = 8, stackMax = 50 },
+	copper = { displayName = "Copper", kind = "material", source = "excavation", zone = 1, rarity = "common", quality = 15, sell = 15, stackMax = 50 },
+	tin = { displayName = "Tin", kind = "material", source = "excavation", zone = 1, rarity = "uncommon", quality = 18, sell = 20, stackMax = 50 },
+	bronze = { displayName = "Bronze", kind = "material", source = "excavation", zone = 1, rarity = "rare", quality = 25, sell = 35, stackMax = 50 },
+	zinc = { displayName = "Zinc", kind = "material", source = "excavation", zone = 1, rarity = "epic", quality = 28, sell = 45, stackMax = 50 },
+	urchin_spine = { displayName = "Urchin Spine", kind = "material", source = "monster", zone = 1, rarity = "common", quality = 20, sell = 12, stackMax = 50, trait = "bleeding" },
+}
+
+-- Loot pools: category -> rarity -> list of item IDs (uniform inside a pool). Server only.
+ServerConfig.lootPools = {
+	zone_1 = {
+		material = {
+			common = { "scrap_iron", "copper" },
+			uncommon = { "tin" },
+			rare = { "bronze" },
+			epic = { "zinc" },
+			legendary = {},
+		},
+	},
+}
+
+-- Bible §9: Diving Knife (low class). M1 placeholder grade D (multiplier 1.0).
+ServerConfig.weapons = {
+	diving_knife = { displayName = "Diving Knife", class = "low", baseHit = 18, interval = 0.45, range = 4, gradeMultiplier = 1.0, sellable = false },
+}
+
+ServerConfig.combat = {
+	critChance = 0.05,
+	critMultiplier = 1.5,
+	critChanceCap = 0.10,
+	meleeConeDegrees = 45,
+	intervalToleranceSec = 0.05,
+	contributionWindowSec = 15,
+	contributionMinFraction = 0.10,
+}
+
+-- Bible §8
+ServerConfig.mobs = {
+	sea_urchin = {
+		displayName = "Sea Urchin",
+		zone = 1,
+		hp = 40,
+		contactDamage = 8,
+		contactRadius = 2.5, -- studs from urchin center (hit radius + body allowance)
+		contactCooldownSec = 1.0, -- no stacking contact damage per frame
+		hitRadius = 1.5,
+		respawnMin = 15,
+		respawnMax = 25,
+		drop = {
+			primary = "urchin_spine",
+			countWeights = { 70, 30 }, -- 1 or 2
+			secondaryChance = 0.50,
+			secondary = "urchin_spine",
+			rareBonusChance = 0.15,
+			specialBonusChance = 0.02,
+		},
+	},
+}
+
+-- Bible §12
+ServerConfig.economy = {
+	startingCredits = 250,
+	maxCredits = 2 ^ 40, -- integer-safe overflow guard
+	maxSellQuantity = 1000,
+	recentTransactionMemory = 64,
+}
+
+ServerConfig.backpacks = {
+	backpack_starter = { displayName = "Starter Backpack", slots = 20, price = 0 },
+}
+
+-- Bible §14 [DERIVED] network limits (events per second, burst = rate).
+ServerConfig.rateLimits = {
+	detect = 5,
+	dig = 4,
+	combat = 8,
+	economy = 2,
+	interact = 3,
+	global = 25,
+}
+
+ServerConfig.interact = {
+	merchantRange = 12,
+}
+
+-- Starter loadout granted once on new profile.
+ServerConfig.starterLoadout = {
+	detector = "detector_starter",
+	shovel = "shovel_basic",
+	weapon = "diving_knife",
+	diveSet = "dive_set_1",
+	backpack = "backpack_starter",
+}
+
+return ServerConfig
+]]></string>
+          </Properties>
+        </Item>
+        <Item class="ModuleScript" referent="22">
+          <Properties>
+            <string name="Name">Validate</string>
+            <string name="Source"><![CDATA[--!strict
+-- Payload validation for remote arguments. Never trust client types or values.
+
+local Validate = {}
+
+function Validate.finiteNumber(v: any): boolean
+	return type(v) == "number" and v == v and v ~= math.huge and v ~= -math.huge
+end
+
+function Validate.integerInRange(v: any, min: number, max: number): boolean
+	return Validate.finiteNumber(v) and v == math.floor(v) and v >= min and v <= max
+end
+
+function Validate.shortString(v: any, maxLen: number): boolean
+	return type(v) == "string" and #v > 0 and #v <= maxLen and string.find(v, "^[%w_%-]+$") ~= nil
+end
+
+function Validate.knownId(v: any, registry: { [string]: any }): boolean
+	return Validate.shortString(v, 64) and registry[v] ~= nil
+end
+
+return Validate
+]]></string>
+          </Properties>
+        </Item>
+        <Item class="ModuleScript" referent="23">
+          <Properties>
+            <string name="Name">Vec</string>
+            <string name="Source"><![CDATA[--!strict
+-- Plain position math so the domain never depends on Roblox datatypes.
+
+export type Pos = { X: number, Y: number, Z: number }
+
+local Vec = {}
+
+function Vec.new(x: number, y: number, z: number): Pos
+	return { X = x, Y = y, Z = z }
+end
+
+function Vec.from(v: any): Pos
+	return { X = v.X, Y = v.Y, Z = v.Z }
+end
+
+function Vec.dist(a: Pos, b: Pos): number
+	local dx, dy, dz = a.X - b.X, a.Y - b.Y, a.Z - b.Z
+	return math.sqrt(dx * dx + dy * dy + dz * dz)
+end
+
+function Vec.distXZ(a: Pos, b: Pos): number
+	local dx, dz = a.X - b.X, a.Z - b.Z
+	return math.sqrt(dx * dx + dz * dz)
+end
+
+function Vec.isFinite(v: Pos): boolean
+	for _, c in { v.X, v.Y, v.Z } do
+		if c ~= c or c == math.huge or c == -math.huge then
+			return false
+		end
+	end
+	return true
+end
+
+-- Axis-aligned box: { min = Pos, max = Pos }
+export type Box = { min: Pos, max: Pos }
+
+function Vec.inBox(p: Pos, box: Box): boolean
+	return p.X >= box.min.X and p.X <= box.max.X and p.Y >= box.min.Y and p.Y <= box.max.Y and p.Z >= box.min.Z and p.Z <= box.max.Z
+end
+
+return Vec
+]]></string>
+          </Properties>
+        </Item>
+        <Item class="ModuleScript" referent="24">
+          <Properties>
+            <string name="Name">Vitals</string>
+            <string name="Source"><![CDATA[--!strict
+-- Bible §4: server-authoritative HP and oxygen. O2 drains 1/s underwater (not by attacks).
+-- Refill HP+O2 in a safe station after 3 s without combat. O2=0 or HP=0 -> death.
+
+local Vitals = {}
+
+export type State = {
+	hp: number,
+	maxHp: number,
+	o2: number,
+	maxO2: number,
+	damageReduction: number,
+	lastCombatAt: number,
+	stationSince: number?,
+	dead: boolean,
+	deathCause: string?,
+}
+
+function Vitals.new(diveSetCfg: any, _now: number): State
+	return {
+		hp = diveSetCfg.hp,
+		maxHp = diveSetCfg.hp,
+		o2 = diveSetCfg.oxygen,
+		maxO2 = diveSetCfg.oxygen,
+		damageReduction = diveSetCfg.damageReduction,
+		lastCombatAt = -math.huge,
+		stationSince = nil,
+		dead = false,
+		deathCause = nil,
+	}
+end
+
+function Vitals.damage(s: State, raw: number, now: number): boolean
+	if s.dead or raw <= 0 then
+		return false
+	end
+	s.lastCombatAt = now
+	s.hp = math.max(0, s.hp - raw * (1 - s.damageReduction))
+	if s.hp <= 0 then
+		s.dead = true
+		s.deathCause = "HP"
+		return true
+	end
+	return false
+end
+
+-- Returns true if the player died during this tick.
+function Vitals.tick(config: any, s: State, dt: number, now: number, underwater: boolean, inStation: boolean): boolean
+	if s.dead then
+		return false
+	end
+	if inStation then
+		if s.stationSince == nil then
+			s.stationSince = now
+		end
+		local since = math.max(s.lastCombatAt, s.stationSince :: number)
+		if now - since >= config.vitals.refillNoCombatSec then
+			s.o2 = s.maxO2
+			s.hp = s.maxHp
+		end
+	else
+		s.stationSince = nil
+	end
+	if underwater and not inStation then
+		s.o2 = math.max(0, s.o2 - config.vitals.oxygenDrainPerSec * dt)
+		if s.o2 <= 0 then
+			s.dead = true
+			s.deathCause = "O2"
+			return true
+		end
+	end
+	return false
+end
+
+function Vitals.respawn(s: State)
+	s.hp = s.maxHp
+	s.o2 = s.maxO2
+	s.dead = false
+	s.deathCause = nil
+	s.lastCombatAt = -math.huge
+	s.stationSince = nil
+end
+
+return Vitals
+]]></string>
+          </Properties>
+        </Item>
+      </Item>
+      <Item class="Script" referent="25">
+        <Properties>
+          <string name="Name">Main</string>
+          <token name="RunContext">0</token>
+          <string name="Source"><![CDATA[--!strict
+-- THE SALVAGE M1 server bootstrap (Roblox glue). All gameplay rules live in Core/ (pure Luau,
+-- unit-tested headless). This script only: builds the blockout, enforces R6 spawning, creates
+-- remotes, observes server-side character state, forwards requests to GameCore, syncs HP.
+
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
+local StarterPlayer = game:GetService("StarterPlayer")
+local Workspace = game:GetService("Workspace")
+
+local Core = script.Parent:WaitForChild("Core")
+local GameCore = require(Core:WaitForChild("GameCore"))
+local ServerConfig = require(Core:WaitForChild("ServerConfig"))
+local RngModule = require(Core:WaitForChild("Rng"))
+local ClockModule = require(Core:WaitForChild("Clock"))
+local World = require(script.Parent:WaitForChild("World"))
+local NetContract = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("NetContract"))
+
+local LOG = "[Salvage]"
+
+-- ===== R6 enforcement (Bible §1 LOCKED) =====
+Players.CharacterAutoLoads = false
+do
+	local ok, rig = pcall(function()
+		return Players:CreateHumanoidModelFromDescription(Instance.new("HumanoidDescription"), Enum.HumanoidRigType.R6)
+	end)
+	if ok and rig then
+		local old = StarterPlayer:FindFirstChild("StarterCharacter")
+		if old then
+			old:Destroy()
+		end
+		rig.Name = "StarterCharacter"
+		rig.Parent = StarterPlayer
+		print(LOG, "StarterCharacter R6 rig installed")
+	else
+		warn(LOG, "could not create R6 StarterCharacter:", rig)
+	end
+end
+
+-- ===== Max players check (Bible §1: 10). Players.MaxPlayers is a place setting, not scriptable. =====
+if Players.MaxPlayers ~= ServerConfig.server.maxPlayers then
+	warn(LOG, ("Players.MaxPlayers is %d, expected %d. Set it in Creator Dashboard/Game Settings (see docs/SETUP.md)."):format(Players.MaxPlayers, ServerConfig.server.maxPlayers))
+else
+	print(LOG, "MaxPlayers =", Players.MaxPlayers)
+end
+
+-- ===== World =====
+local worldFolder = World.build()
+local spawnPoints = World.spawnPoints()
+print(LOG, "spawn points:", #spawnPoints)
+
+local core = GameCore.new({
+	config = ServerConfig,
+	clock = ClockModule.fromFunction(time),
+	rng = RngModule.fromRandom(Random.new()),
+	zoneId = "zone_1",
+	spawnPoints = spawnPoints,
+})
+
+-- Finn (merchant) with a ProximityPrompt (E on PC, tap on mobile)
+local finn = World.makeNpc("Finn", World.finnPosition, Color3.fromRGB(230, 140, 40))
+finn.Parent = worldFolder
+local prompt = Instance.new("ProximityPrompt")
+prompt.ActionText = "Sell salvage"
+prompt.ObjectText = "Finn - Salvage Merchant"
+prompt.KeyboardKeyCode = Enum.KeyCode.E
+prompt.MaxActivationDistance = 10
+prompt.RequiresLineOfSight = false
+prompt.Parent = finn:FindFirstChild("HumanoidRootPart")
+
+-- Mobs (public instances; HP is public information)
+local mobsFolder = Instance.new("Folder")
+mobsFolder.Name = "SalvageMobs"
+mobsFolder.Parent = Workspace
+local mobParts: { [string]: BasePart } = {}
+do
+	local p = World.urchinPosition
+	local mob = core.combat:addMob("sea_urchin", "zone_1", { X = p.X, Y = p.Y, Z = p.Z })
+	local body = World.makeUrchin(p)
+	body:SetAttribute("MobId", mob.id)
+	body.Parent = mobsFolder
+	mobParts[mob.id] = body
+end
+
+local function syncMob(mob: any)
+	local body = mobParts[mob.id]
+	if not body then
+		return
+	end
+	local transparency = if mob.alive then 0 else 1
+	body.Transparency = transparency
+	for _, c in body:GetChildren() do
+		if c:IsA("BasePart") then
+			c.Transparency = transparency
+		end
+	end
+	body:SetAttribute("Alive", mob.alive)
+	body:SetAttribute("Hp", math.ceil(mob.hp))
+	local gui = body:FindFirstChild("HpGui")
+	if gui then
+		gui.Enabled = mob.alive
+		local label = gui:FindFirstChild("Label") :: TextLabel?
+		if label then
+			label.Text = ("Sea Urchin  %d/%d"):format(math.ceil(mob.hp), mob.maxHp)
+		end
+	end
+end
+for _, mob in core.combat.mobs do
+	syncMob(mob)
+end
+
+-- ===== Remotes =====
+local net = Instance.new("Folder")
+net.Name = NetContract.FolderName
+local fns: { [string]: RemoteFunction } = {}
+local evs: { [string]: RemoteEvent } = {}
+for _, name in NetContract.Functions do
+	local f = Instance.new("RemoteFunction")
+	f.Name = name
+	f.Parent = net
+	fns[name] = f
+end
+for _, name in NetContract.Events do
+	local e = Instance.new("RemoteEvent")
+	e.Name = name
+	e.Parent = net
+	evs[name] = e
+end
+net.Parent = ReplicatedStorage
+
+-- ===== Server-side observation =====
+local equippedAt: { [Player]: number } = {}
+local charState: { [Player]: { dead: boolean } } = {}
+
+local losParams = RaycastParams.new()
+losParams.FilterType = Enum.RaycastFilterType.Exclude
+losParams.IgnoreWater = true
+
+local function losClear(from: Vector3, target: { X: number, Y: number, Z: number }): boolean
+	local to = Vector3.new(target.X, target.Y, target.Z)
+	local exclude: { Instance } = { mobsFolder }
+	for _, plr in Players:GetPlayers() do
+		if plr.Character then
+			table.insert(exclude, plr.Character)
+		end
+	end
+	losParams.FilterDescendantsInstances = exclude
+	local dir = to - from
+	if dir.Magnitude < 0.5 then
+		return true
+	end
+	local hit = Workspace:Raycast(from, dir, losParams)
+	return hit == nil or (hit.Position - from).Magnitude >= dir.Magnitude - 0.75
+end
+
+local function observe(player: Player): any?
+	local char = player.Character
+	if not char then
+		return nil
+	end
+	local hrp = char:FindFirstChild("HumanoidRootPart") :: BasePart?
+	local head = char:FindFirstChild("Head") :: BasePart?
+	local hum = char:FindFirstChildOfClass("Humanoid")
+	if not (hrp and head and hum) then
+		return nil
+	end
+	local p = hrp.Position
+	local tool = char:FindFirstChildOfClass("Tool")
+	local toolId = nil
+	if tool and tool:GetAttribute("IssuedTo") == player.UserId then
+		toolId = tool:GetAttribute("SalvageToolId")
+	end
+	local at = equippedAt[player]
+	local zoneId = nil
+	for id, box in World.zoneBoxes do
+		if World.inBox(p, box) then
+			zoneId = id
+		end
+	end
+	local look = hrp.CFrame.LookVector
+	local st = charState[player]
+	return {
+		pos = { X = p.X, Y = p.Y, Z = p.Z },
+		lookDir = { X = look.X, Y = look.Y, Z = look.Z },
+		alive = hum.Health > 0 and st ~= nil and not st.dead,
+		zoneId = zoneId,
+		inStation = World.inBox(p, World.stationBox),
+		underwater = head.Position.Y < World.waterTopY - 0.3 and World.inBox(head.Position, World.waterBox),
+		equippedToolId = toolId,
+		equipReady = at ~= nil and time() - at >= ServerConfig.movement.equipSwapSec,
+		nearMerchant = (p - World.finnPosition).Magnitude <= ServerConfig.interact.merchantRange,
+		losClear = function(target)
+			return losClear(p, target)
+		end,
+	}
+end
+
+local function pushState(player: Player)
+	local snap = core:snapshot(player.UserId)
+	if snap then
+		evs.StateUpdate:FireClient(player, snap)
+	end
+end
+
+local function notify(player: Player, text: string)
+	evs.Notify:FireClient(player, text)
+end
+
+-- ===== Tools (primitive placeholders; classic round-coil detector, spade shovel, knife) =====
+local function weld(a: BasePart, b: BasePart)
+	local w = Instance.new("WeldConstraint")
+	w.Part0 = a
+	w.Part1 = b
+	w.Parent = a
+end
+
+local function makeTool(player: Player, toolId: string, displayName: string, build: (Tool, BasePart) -> ()): Tool
+	local tool = Instance.new("Tool")
+	tool.Name = displayName
+	tool.CanBeDropped = false
+	tool.RequiresHandle = true
+	tool:SetAttribute("SalvageToolId", toolId)
+	tool:SetAttribute("IssuedTo", player.UserId)
+	local handle = Instance.new("Part")
+	handle.Name = "Handle"
+	handle.CanCollide = false
+	handle.Massless = true
+	handle.Parent = tool
+	build(tool, handle)
+	return tool
+end
+
+local function giveTools(player: Player)
+	local backpack = player:FindFirstChildOfClass("Backpack")
+	if not backpack then
+		return
+	end
+	backpack:ClearAllChildren()
+	local detector = makeTool(player, "detector_starter", "Detector", function(tool, h)
+		h.Size = Vector3.new(0.25, 0.25, 4)
+		h.Color = Color3.fromRGB(60, 60, 60)
+		tool.Grip = CFrame.new(0, 0, 1.4)
+		local coil = Instance.new("Part")
+		coil.Name = "Coil"
+		coil.Shape = Enum.PartType.Cylinder
+		coil.Size = Vector3.new(0.2, 1.8, 1.8)
+		coil.Color = Color3.fromRGB(30, 140, 200)
+		coil.CanCollide = false
+		coil.Massless = true
+		coil.CFrame = h.CFrame * CFrame.new(0, -0.8, -2.1) * CFrame.Angles(0, 0, math.rad(90))
+		weld(h, coil)
+		coil.Parent = tool
+	end)
+	local shovel = makeTool(player, "shovel_basic", "Shovel", function(tool, h)
+		h.Size = Vector3.new(0.25, 0.25, 3.4)
+		h.Color = Color3.fromRGB(120, 85, 50)
+		h.Material = Enum.Material.Wood
+		tool.Grip = CFrame.new(0, 0, 1.0)
+		local blade = Instance.new("Part")
+		blade.Name = "Blade"
+		blade.Size = Vector3.new(1.1, 0.15, 1.3)
+		blade.Color = Color3.fromRGB(150, 150, 155)
+		blade.Material = Enum.Material.Metal
+		blade.CanCollide = false
+		blade.Massless = true
+		blade.CFrame = h.CFrame * CFrame.new(0, 0, -2.3)
+		weld(h, blade)
+		blade.Parent = tool
+	end)
+	local knife = makeTool(player, "diving_knife", "Diving Knife", function(tool, h)
+		h.Size = Vector3.new(0.25, 0.25, 0.9)
+		h.Color = Color3.fromRGB(20, 20, 20)
+		tool.Grip = CFrame.new(0, 0, 0.2)
+		local blade = Instance.new("Part")
+		blade.Name = "Blade"
+		blade.Size = Vector3.new(0.08, 0.3, 1.2)
+		blade.Color = Color3.fromRGB(200, 200, 210)
+		blade.Material = Enum.Material.Metal
+		blade.CanCollide = false
+		blade.Massless = true
+		blade.CFrame = h.CFrame * CFrame.new(0, 0, -1.05)
+		weld(h, blade)
+		blade.Parent = tool
+	end)
+	detector.Parent = backpack
+	shovel.Parent = backpack
+	knife.Parent = backpack
+end
+
+-- ===== Character lifecycle =====
+local function onDied(player: Player)
+	local st = charState[player]
+	if not st or st.dead then
+		return
+	end
+	st.dead = true
+	local penalty = core:onDeath(player.UserId)
+	notify(player, if penalty > 0 then ("You blacked out. Lost %d CR (expedition penalty)."):format(penalty) else "You blacked out. Respawning at the station...")
+	pushState(player)
+	task.delay(ServerConfig.vitals.respawnDelaySec, function()
+		if player.Parent == Players then
+			core:onRespawn(player.UserId)
+			player:LoadCharacter()
+		end
+	end)
+end
+
+local function onCharacterAdded(player: Player, char: Model)
+	charState[player] = { dead = false }
+	equippedAt[player] = nil
+	local hum = char:WaitForChild("Humanoid") :: Humanoid
+	if hum.RigType ~= Enum.HumanoidRigType.R6 then
+		warn(LOG, player.Name, "spawned with non-R6 rig:", hum.RigType)
+	end
+	local profile = core.profiles:get(player.UserId)
+	local set = ServerConfig.diveSets[profile and profile.equipped.diveSet or "dive_set_1"]
+	hum.MaxHealth = set.hp
+	hum.Health = set.hp
+	hum.WalkSpeed = ServerConfig.movement.baseSwimSpeed * set.swimMult
+	hum.BreakJointsOnDeath = false
+	hum.Died:Connect(function()
+		onDied(player)
+	end)
+	char.ChildAdded:Connect(function(c)
+		if c:IsA("Tool") then
+			equippedAt[player] = time()
+		end
+	end)
+	char.ChildRemoved:Connect(function(c)
+		if c:IsA("Tool") then
+			equippedAt[player] = nil
+		end
+	end)
+	giveTools(player)
+	if player.UserId > 0 then
+		task.spawn(function()
+			local ok, desc = pcall(function()
+				return Players:GetHumanoidDescriptionFromUserId(player.UserId)
+			end)
+			if ok and desc and hum.Parent then
+				pcall(function()
+					hum:ApplyDescription(desc)
+				end)
+			end
+		end)
+	end
+	pushState(player)
+end
+
+local function onPlayerAdded(player: Player)
+	core:playerJoined(player.UserId)
+	player.CharacterAdded:Connect(function(char)
+		onCharacterAdded(player, char)
+	end)
+	player:LoadCharacter()
+end
+
+Players.PlayerAdded:Connect(onPlayerAdded)
+for _, p in Players:GetPlayers() do
+	task.spawn(onPlayerAdded, p)
+end
+Players.PlayerRemoving:Connect(function(player)
+	core:playerLeft(player.UserId)
+	equippedAt[player] = nil
+	charState[player] = nil
+end)
+
+-- ===== Remote handlers (player argument is authoritative; client never supplies identity) =====
+local function withObs(player: Player, fn: (any) -> any): any
+	local obs = observe(player)
+	if not obs then
+		return { ok = false, code = "NO_CHARACTER" }
+	end
+	local ok, result = pcall(fn, obs)
+	if not ok then
+		warn(LOG, "handler error:", result)
+		return { ok = false, code = "SERVER_ERROR" }
+	end
+	return result
+end
+
+fns.GetPublicConfig.OnServerInvoke = function(_player)
+	local pub = table.clone(core.publicConfig)
+	pub.nodeHeightOffset = World.nodeHeightOffset
+	return pub
+end
+
+fns.RequestDetect.OnServerInvoke = function(player)
+	return withObs(player, function(obs)
+		return core:handleDetect(player.UserId, obs)
+	end)
+end
+
+fns.RequestDig.OnServerInvoke = function(player, token)
+	return withObs(player, function(obs)
+		local r = core:handleDig(player.UserId, obs, token)
+		if r.ok then
+			-- public FX: digger identity + digger position only (no loot, no node data)
+			for _, other in Players:GetPlayers() do
+				if other ~= player then
+					evs.DigFx:FireClient(other, player.UserId)
+				end
+			end
+			if r.code == "COMPLETE" then
+				pushState(player)
+			end
+		end
+		return r
+	end)
+end
+
+fns.RequestAttack.OnServerInvoke = function(player, mobId)
+	return withObs(player, function(obs)
+		local r = core:handleAttack(player.UserId, obs, mobId)
+		local mob = core.combat.mobs[mobId]
+		if mob then
+			syncMob(mob)
+		end
+		if r.code == "KILL" and r.rewards then
+			for uid, reward in r.rewards do
+				local rp = Players:GetPlayerByUserId(uid)
+				if rp then
+					local parts = {}
+					for _, s in reward.batch do
+						table.insert(parts, ("%s x%d"):format(ServerConfig.items[s.itemId].displayName, s.qty))
+					end
+					notify(rp, "Urchin defeated: " .. table.concat(parts, ", ") .. (if reward.destination == "bag" then "" else " -> " .. reward.destination))
+					pushState(rp)
+				end
+			end
+			r.rewards = nil -- do not send other players' rewards to the attacker
+		end
+		return r
+	end)
+end
+
+fns.RequestSell.OnServerInvoke = function(player, requestId, itemId, qty)
+	return withObs(player, function(obs)
+		local r = core:handleSell(player.UserId, obs, requestId, itemId, qty)
+		pushState(player)
+		return r
+	end)
+end
+
+fns.RequestClaimPending.OnServerInvoke = function(player)
+	return withObs(player, function(obs)
+		local r = core:handleClaimPending(player.UserId, obs)
+		pushState(player)
+		return r
+	end)
+end
+
+prompt.Triggered:Connect(function(player)
+	if not core.limiter:allow(player.UserId, "interact") then
+		return
+	end
+	local obs = observe(player)
+	if obs and obs.nearMerchant then
+		pushState(player)
+		evs.OpenMerchant:FireClient(player)
+	end
+end)
+
+-- ===== Simulation tick (10 Hz) and state push (2 Hz) =====
+local accum, pushAccum = 0, 0
+RunService.Heartbeat:Connect(function(dt)
+	accum += dt
+	pushAccum += dt
+	if accum < 0.1 then
+		return
+	end
+	local step = accum
+	accum = 0
+	local observations = {}
+	for _, player in Players:GetPlayers() do
+		local obs = observe(player)
+		if obs then
+			observations[player.UserId] = obs
+		end
+	end
+	local died = core:tick(step, observations)
+	for _, mob in core.combat.mobs do
+		syncMob(mob)
+	end
+	-- mirror authoritative HP into Humanoid (server-owned property)
+	for _, player in Players:GetPlayers() do
+		local v = core.vitals[player.UserId]
+		local hum = player.Character and player.Character:FindFirstChildOfClass("Humanoid")
+		if v and hum and hum.Health > 0 then
+			hum.MaxHealth = v.maxHp
+			hum.Health = v.hp
+		end
+	end
+	for _, userId in died do
+		local player = Players:GetPlayerByUserId(userId)
+		local hum = player and player.Character and player.Character:FindFirstChildOfClass("Humanoid")
+		if hum then
+			hum.Health = 0 -- Died -> onDied
+		end
+	end
+	if pushAccum >= 0.5 then
+		pushAccum = 0
+		for _, player in Players:GetPlayers() do
+			pushState(player)
+		end
+	end
+end)
+
+print(LOG, "M1 server ready. balance", ServerConfig.balanceVersion, "nodes target", core.world:targetCount(0))
+]]></string>
+        </Properties>
+      </Item>
+      <Item class="ModuleScript" referent="26">
+        <Properties>
+          <string name="Name">World</string>
+          <string name="Source"><![CDATA[--!strict
+-- M1 primitive blockout: one compact shallow sand area (Zone 1 slice), a safe station island,
+-- Finn, one Sea Urchin. Built at runtime from code so the place is reproducible from Git.
+-- PLACEHOLDER geometry: not final art. Hidden loot nodes are NOT instances (server memory only).
+
+local Workspace = game:GetService("Workspace")
+local Players = game:GetService("Players")
+
+local World = {}
+
+World.waterTopY = 0
+World.seabedY = -40
+World.nodeHeightOffset = 2.5 -- node signal point above seabed (~HumanoidRootPart height)
+
+World.waterBox = { min = Vector3.new(-64, -40, -2), max = Vector3.new(64, 0, 124) }
+World.zoneBoxes = {
+	zone_1 = { min = Vector3.new(-62, -46, 0), max = Vector3.new(62, 1, 122) },
+}
+World.stationBox = { min = Vector3.new(-24, -6, -44), max = Vector3.new(24, 40, -1) }
+World.finnPosition = Vector3.new(12, 5, -16)
+World.urchinPosition = Vector3.new(8, -38.8, 34)
+
+local function part(props: { [string]: any }): Part
+	local p = Instance.new("Part")
+	p.Anchored = true
+	p.TopSurface = Enum.SurfaceType.Smooth
+	p.BottomSurface = Enum.SurfaceType.Smooth
+	for k, v in props do
+		(p :: any)[k] = v
+	end
+	return p
+end
+
+function World.inBox(p: Vector3, box: { min: Vector3, max: Vector3 }): boolean
+	return p.X >= box.min.X and p.X <= box.max.X and p.Y >= box.min.Y and p.Y <= box.max.Y and p.Z >= box.min.Z and p.Z <= box.max.Z
+end
+
+function World.build(): Folder
+	local terrain = Workspace.Terrain
+	local wb = World.waterBox
+	local size = wb.max - wb.min
+	local center = (wb.max + wb.min) / 2
+	-- seabed sand (8 studs thick, top at seabedY), then water above it
+	terrain:FillBlock(CFrame.new(center.X, World.seabedY - 4, center.Z), Vector3.new(size.X, 8, size.Z), Enum.Material.Sand)
+	terrain:FillBlock(CFrame.new(center.X, (World.seabedY + World.waterTopY) / 2, center.Z), Vector3.new(size.X, World.waterTopY - World.seabedY, size.Z), Enum.Material.Water)
+
+	local folder = Instance.new("Folder")
+	folder.Name = "SalvageWorld"
+
+	-- Safe station island (surface hub placeholder)
+	part({ Name = "StationIsland", Size = Vector3.new(48, 44, 42), Position = Vector3.new(0, -20, -23), Color = Color3.fromRGB(226, 205, 150), Material = Enum.Material.Sand, Parent = folder })
+	part({ Name = "StationDock", Size = Vector3.new(10, 1, 8), Position = Vector3.new(0, 1.5, 2), Color = Color3.fromRGB(140, 100, 60), Material = Enum.Material.WoodPlanks, Parent = folder })
+	part({ Name = "StationSign", Size = Vector3.new(8, 3, 0.4), Position = Vector3.new(-10, 5, -4), Color = Color3.fromRGB(40, 120, 160), Parent = folder })
+	local spawn = Instance.new("SpawnLocation")
+	spawn.Name = "StationSpawn"
+	spawn.Anchored = true
+	spawn.Size = Vector3.new(8, 1, 8)
+	spawn.Position = Vector3.new(0, 2.5, -30)
+	spawn.Duration = 0 -- no forcefield
+	spawn.Neutral = true
+	spawn.Color = Color3.fromRGB(60, 170, 200)
+	spawn.Parent = folder
+
+	-- Invisible boundary walls (keep the prototype area compact)
+	local walls = {
+		{ Vector3.new(-66, -18, 61), Vector3.new(2, 60, 130) },
+		{ Vector3.new(66, -18, 61), Vector3.new(2, 60, 130) },
+		{ Vector3.new(0, -18, 126), Vector3.new(134, 60, 2) },
+	}
+	for i, w in walls do
+		part({ Name = "Boundary" .. i, Position = w[1], Size = w[2], Transparency = 1, CanCollide = true, Parent = folder })
+	end
+	-- A few rock landmarks (also serve as line-of-sight blockers)
+	local rocks = { Vector3.new(-30, -37, 40), Vector3.new(28, -36, 80), Vector3.new(-12, -37, 100) }
+	for i, pos in rocks do
+		part({ Name = "Rock" .. i, Shape = Enum.PartType.Ball, Size = Vector3.new(9, 7, 9), Position = pos, Color = Color3.fromRGB(110, 110, 105), Material = Enum.Material.Slate, Parent = folder })
+	end
+
+	folder.Parent = Workspace
+	return folder
+end
+
+-- Seabed spawn points on a 6-stud grid, raycast to the terrain surface, away from rocks.
+function World.spawnPoints(): { { X: number, Y: number, Z: number } }
+	local params = RaycastParams.new()
+	params.FilterType = Enum.RaycastFilterType.Include
+	params.FilterDescendantsInstances = { Workspace.Terrain }
+	params.IgnoreWater = true
+	local rockParams = RaycastParams.new()
+	rockParams.FilterType = Enum.RaycastFilterType.Exclude
+	rockParams.FilterDescendantsInstances = { Workspace.Terrain }
+	rockParams.IgnoreWater = true
+	local pts = {}
+	for x = -54, 54, 6 do
+		for z = 12, 114, 6 do
+			local hit = Workspace:Raycast(Vector3.new(x, World.seabedY + 10, z), Vector3.new(0, -20, 0), params)
+			local y = if hit then hit.Position.Y else World.seabedY
+			local blocked = Workspace:Raycast(Vector3.new(x, World.seabedY + 12, z), Vector3.new(0, -11, 0), rockParams)
+			if not blocked then
+				table.insert(pts, { X = x, Y = y + World.nodeHeightOffset, Z = z })
+			end
+		end
+	end
+	return pts
+end
+
+-- R6 NPC placeholder
+function World.makeNpc(name: string, position: Vector3, shirtColor: Color3): Model
+	local desc = Instance.new("HumanoidDescription")
+	desc.TorsoColor = shirtColor
+	desc.HeadColor = Color3.fromRGB(234, 184, 146)
+	desc.LeftArmColor = desc.HeadColor
+	desc.RightArmColor = desc.HeadColor
+	desc.LeftLegColor = Color3.fromRGB(50, 60, 90)
+	desc.RightLegColor = desc.LeftLegColor
+	local model = Players:CreateHumanoidModelFromDescription(desc, Enum.HumanoidRigType.R6)
+	model.Name = name
+	local root = model:FindFirstChild("HumanoidRootPart") :: BasePart
+	root.Anchored = true
+	model:PivotTo(CFrame.new(position, position + Vector3.new(0, 0, 1)))
+	local hum = model:FindFirstChildOfClass("Humanoid") :: Humanoid
+	hum.DisplayName = name
+	return model
+end
+
+function World.makeUrchin(position: Vector3): BasePart
+	local body = part({ Name = "SeaUrchin", Shape = Enum.PartType.Ball, Size = Vector3.new(2.4, 2.4, 2.4), Position = position, Color = Color3.fromRGB(70, 30, 90), Material = Enum.Material.SmoothPlastic, CanCollide = false })
+	for i = 1, 10 do
+		local a = (i / 10) * math.pi * 2
+		local spike = part({ Name = "Spike", Size = Vector3.new(0.2, 0.2, 2.2), Color = Color3.fromRGB(40, 15, 60), CanCollide = false })
+		spike.CFrame = CFrame.new(position) * CFrame.Angles(math.rad(30 * ((i % 3) - 1)), a, 0) * CFrame.new(0, 0, -1.6)
+		spike.Parent = body
+	end
+	local gui = Instance.new("BillboardGui")
+	gui.Name = "HpGui"
+	gui.Size = UDim2.fromOffset(140, 34)
+	gui.StudsOffset = Vector3.new(0, 2.6, 0)
+	gui.AlwaysOnTop = false
+	gui.MaxDistance = 40
+	local label = Instance.new("TextLabel")
+	label.Name = "Label"
+	label.Size = UDim2.fromScale(1, 1)
+	label.BackgroundTransparency = 0.4
+	label.BackgroundColor3 = Color3.new(0, 0, 0)
+	label.TextColor3 = Color3.new(1, 1, 1)
+	label.TextScaled = true
+	label.Font = Enum.Font.GothamBold
+	label.Text = "Sea Urchin"
+	label.Parent = gui
+	gui.Parent = body
+	return body
+end
+
+return World
+]]></string>
+        </Properties>
+      </Item>
+    </Item>
+  </Item>
+  <Item class="StarterPlayer" referent="27">
+    <Properties>
+      <string name="Name">StarterPlayer</string>
+    </Properties>
+    <Item class="StarterCharacterScripts" referent="28">
+      <Properties>
+        <string name="Name">StarterCharacterScripts</string>
+      </Properties>
+      <Item class="Script" referent="29">
+        <Properties>
+          <string name="Name">Health</string>
+          <token name="RunContext">0</token>
+          <string name="Source"><![CDATA[-- Intentionally empty. A Script named "Health" in StarterCharacterScripts replaces Roblox's
+-- default health-regeneration script. HP is server-authoritative (Core/Vitals) in The Salvage.
+]]></string>
+        </Properties>
+      </Item>
+    </Item>
+    <Item class="StarterPlayerScripts" referent="30">
+      <Properties>
+        <string name="Name">StarterPlayerScripts</string>
+      </Properties>
+      <Item class="Folder" referent="31">
+        <Properties>
+          <string name="Name">Client</string>
+        </Properties>
+        <Item class="ModuleScript" referent="32">
+          <Properties>
+            <string name="Name">Effects</string>
+            <string name="Source"><![CDATA[--!strict
+-- Local-only visuals. Everything created here exists only on this client (not replicated):
+-- detector marker, progressive reveal mound/object (25/50/75/100%), placeholder R6 arm swing
+-- (procedural Motor6D pose, no animation assets yet), sand puffs and detector beep.
+
+local Players = game:GetService("Players")
+local TweenService = game:GetService("TweenService")
+local Workspace = game:GetService("Workspace")
+
+local Effects = {}
+
+local localFolder = Instance.new("Folder")
+localFolder.Name = "SalvageLocalFx"
+localFolder.Parent = Workspace
+
+local marker: Part? = nil
+local mound: Part? = nil
+local object: Part? = nil
+
+local RARITY_COLORS = {
+	common = Color3.fromRGB(170, 170, 170),
+	uncommon = Color3.fromRGB(90, 200, 90),
+	rare = Color3.fromRGB(70, 140, 240),
+	epic = Color3.fromRGB(170, 80, 230),
+	legendary = Color3.fromRGB(240, 180, 40),
+}
+
+function Effects.clearDig()
+	for _, p in { marker, mound, object } do
+		if p then
+			p:Destroy()
+		end
+	end
+	marker, mound, object = nil, nil, nil
+end
+
+-- seabed point (marker is approximate, given at node signal height)
+function Effects.showMarker(pos: Vector3, heightOffset: number)
+	local ground = pos - Vector3.new(0, heightOffset, 0)
+	if not marker then
+		local m = Instance.new("Part")
+		m.Name = "DigMarker"
+		m.Anchored = true
+		m.CanCollide = false
+		m.CanQuery = false
+		m.Shape = Enum.PartType.Cylinder
+		m.Size = Vector3.new(0.2, 3, 3)
+		m.Material = Enum.Material.Neon
+		m.Color = Color3.fromRGB(255, 230, 120)
+		m.Transparency = 0.4
+		m.Parent = localFolder
+		marker = m
+	end
+	(marker :: Part).CFrame = CFrame.new(ground + Vector3.new(0, 0.1, 0)) * CFrame.Angles(0, 0, math.rad(90))
+end
+
+-- Progressive reveal. stage 0..4; rarity/itemName only known at stage >= 2/3.
+function Effects.reveal(pos: Vector3, heightOffset: number, stage: number, rarity: string?)
+	local ground = pos - Vector3.new(0, heightOffset, 0)
+	if not mound then
+		local m = Instance.new("Part")
+		m.Name = "DigMound"
+		m.Anchored = true
+		m.CanCollide = false
+		m.CanQuery = false
+		m.Shape = Enum.PartType.Ball
+		m.Size = Vector3.new(4, 1.6, 4)
+		m.Color = Color3.fromRGB(205, 185, 135)
+		m.Material = Enum.Material.Sand
+		m.CFrame = CFrame.new(ground)
+		m.Parent = localFolder
+		mound = m
+	end
+	if not object then
+		local o = Instance.new("Part")
+		o.Name = "BuriedObject"
+		o.Anchored = true
+		o.CanCollide = false
+		o.CanQuery = false
+		o.Size = Vector3.new(1.2, 0.8, 1.6)
+		o.Material = Enum.Material.Metal
+		o.Color = Color3.fromRGB(90, 80, 70)
+		o.CFrame = CFrame.new(ground - Vector3.new(0, 1.2, 0))
+		o.Parent = localFolder
+		object = o
+	end
+	local frac = math.clamp(stage / 4, 0, 1)
+	local target = CFrame.new(ground + Vector3.new(0, -1.2 + 1.8 * frac, 0)) * CFrame.Angles(0, frac * 1.5, 0)
+	TweenService:Create(object :: Part, TweenInfo.new(0.25), { CFrame = target }):Play()
+	if rarity and RARITY_COLORS[rarity] then
+		(object :: Part).Color = RARITY_COLORS[rarity]
+	end
+	if mound then
+		(mound :: Part).Size = Vector3.new(4, 1.6 - 1.2 * frac, 4)
+	end
+	Effects.puff(ground)
+end
+
+function Effects.puff(at: Vector3)
+	for i = 1, 4 do
+		local p = Instance.new("Part")
+		p.Anchored = true
+		p.CanCollide = false
+		p.CanQuery = false
+		p.Shape = Enum.PartType.Ball
+		p.Size = Vector3.new(0.6, 0.6, 0.6)
+		p.Color = Color3.fromRGB(215, 200, 160)
+		p.Material = Enum.Material.SmoothPlastic
+		p.CFrame = CFrame.new(at + Vector3.new(math.random() - 0.5, 0.3, math.random() - 0.5))
+		p.Parent = localFolder
+		local tw = TweenService:Create(p, TweenInfo.new(0.6), { CFrame = p.CFrame + Vector3.new((math.random() - 0.5) * 2, 1.5 + i * 0.2, (math.random() - 0.5) * 2), Transparency = 1 })
+		tw:Play()
+		tw.Completed:Connect(function()
+			p:Destroy()
+		end)
+	end
+end
+
+-- Placeholder R6 dig/attack pose: swing the Right Shoulder Motor6D locally.
+function Effects.swing(character: Model?)
+	if not character then
+		return
+	end
+	local torso = character:FindFirstChild("Torso")
+	local shoulder = torso and torso:FindFirstChild("Right Shoulder") :: Motor6D?
+	if not shoulder then
+		return
+	end
+	local base = shoulder:GetAttribute("BaseC0") :: CFrame?
+	if not base then
+		base = shoulder.C0
+		shoulder:SetAttribute("BaseC0", base)
+	end
+	local down = TweenService:Create(shoulder, TweenInfo.new(0.15), { C0 = (base :: CFrame) * CFrame.Angles(0, 0, math.rad(70)) })
+	down:Play()
+	down.Completed:Connect(function()
+		TweenService:Create(shoulder, TweenInfo.new(0.2), { C0 = base :: CFrame }):Play()
+	end)
+end
+
+function Effects.otherDig(userId: number)
+	local plr = Players:GetPlayerByUserId(userId)
+	local char = plr and plr.Character
+	if not char then
+		return
+	end
+	Effects.swing(char)
+	local hrp = char:FindFirstChild("HumanoidRootPart") :: BasePart?
+	if hrp then
+		Effects.puff(hrp.Position + hrp.CFrame.LookVector * 2 - Vector3.new(0, 2.8, 0))
+	end
+end
+
+-- Detector beep. SoundId is a built-in Studio content path (NOT VERIFIED on all clients).
+local beep = Instance.new("Sound")
+beep.Name = "DetectorBeep"
+beep.SoundId = "rbxasset://sounds/electronicpingshort.wav"
+beep.Volume = 0.4
+beep.Parent = localFolder
+
+function Effects.beep(intensity: number)
+	beep.PlaybackSpeed = 0.8 + intensity * 0.8
+	beep:Play()
+end
+
+return Effects
+]]></string>
+          </Properties>
+        </Item>
+        <Item class="ModuleScript" referent="33">
+          <Properties>
+            <string name="Name">Hud</string>
+            <string name="Source"><![CDATA[--!strict
+-- M1 HUD: HP, O2, credits, bag, zone, detector signal bar (label + bar + tone text: not color-only),
+-- dig progress, toasts, pending pickup button, inventory panel (B), Finn sell panel,
+-- and touch buttons (Action, Up, Down, Bag). Placeholder styling, large readable text.
+
+local Players = game:GetService("Players")
+local UserInputService = game:GetService("UserInputService")
+
+local Hud = {}
+
+local player = Players.LocalPlayer
+local gui: ScreenGui
+local refs: { [string]: any } = {}
+local pub: any = nil
+
+local function make(className: string, props: { [string]: any }, parent: Instance?): any
+	local inst = Instance.new(className)
+	for k, v in props do
+		(inst :: any)[k] = v
+	end
+	if parent then
+		inst.Parent = parent
+	end
+	return inst
+end
+
+local function label(parent: Instance, text: string, pos: UDim2, size: UDim2): TextLabel
+	return make("TextLabel", {
+		Text = text,
+		Position = pos,
+		Size = size,
+		BackgroundColor3 = Color3.fromRGB(10, 25, 40),
+		BackgroundTransparency = 0.35,
+		TextColor3 = Color3.new(1, 1, 1),
+		TextScaled = true,
+		Font = Enum.Font.GothamBold,
+	}, parent)
+end
+
+local function bar(parent: Instance, name: string, pos: UDim2, color: Color3)
+	local frame = make("Frame", { Name = name, Position = pos, Size = UDim2.new(0, 260, 0, 26), BackgroundColor3 = Color3.fromRGB(20, 20, 30), BackgroundTransparency = 0.2 }, parent)
+	make("UICorner", { CornerRadius = UDim.new(0, 6) }, frame)
+	local fill = make("Frame", { Name = "Fill", Size = UDim2.fromScale(1, 1), BackgroundColor3 = color }, frame)
+	make("UICorner", { CornerRadius = UDim.new(0, 6) }, fill)
+	local text = make("TextLabel", { Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, TextColor3 = Color3.new(1, 1, 1), TextScaled = true, Font = Enum.Font.GothamBold, Text = name, ZIndex = 2 }, frame)
+	make("UIStroke", { Thickness = 1.5, Color = Color3.new(0, 0, 0) }, text)
+	return { frame = frame, fill = fill, text = text }
+end
+
+local function button(parent: Instance, text: string, pos: UDim2, size: UDim2, color: Color3): TextButton
+	local b = make("TextButton", {
+		Text = text,
+		Position = pos,
+		Size = size,
+		BackgroundColor3 = color,
+		TextColor3 = Color3.new(1, 1, 1),
+		TextScaled = true,
+		Font = Enum.Font.GothamBold,
+		AutoButtonColor = true,
+	}, parent)
+	make("UICorner", { CornerRadius = UDim.new(0, 10) }, b)
+	return b
+end
+
+function Hud.itemName(itemId: string): string
+	local item = pub and pub.items[itemId]
+	return if item then item.displayName else itemId
+end
+
+function Hud.init(publicConfig: any)
+	pub = publicConfig
+	gui = make("ScreenGui", { Name = "SalvageHud", ResetOnSpawn = false, IgnoreGuiInset = false }, player:WaitForChild("PlayerGui"))
+
+	refs.hp = bar(gui, "HP", UDim2.new(0, 16, 0, 16), Color3.fromRGB(200, 60, 60))
+	refs.o2 = bar(gui, "O2", UDim2.new(0, 16, 0, 48), Color3.fromRGB(60, 160, 230))
+	refs.credits = label(gui, "0 CR", UDim2.new(0, 16, 0, 80), UDim2.new(0, 160, 0, 26))
+	refs.bag = label(gui, "Bag 0/20", UDim2.new(0, 180, 0, 80), UDim2.new(0, 96, 0, 26))
+	refs.zone = label(gui, "Station (safe)", UDim2.new(0, 16, 0, 112), UDim2.new(0, 260, 0, 24))
+
+	refs.signal = bar(gui, "Signal", UDim2.new(0.5, -130, 1, -150), Color3.fromRGB(80, 220, 120))
+	refs.signal.frame.Visible = false
+	refs.dig = bar(gui, "Dig", UDim2.new(0.5, -130, 1, -186), Color3.fromRGB(230, 190, 70))
+	refs.dig.frame.Visible = false
+
+	refs.toast = label(gui, "", UDim2.new(0.5, -230, 0, 16), UDim2.new(0, 460, 0, 34))
+	refs.toast.Visible = false
+
+	refs.pending = button(gui, "Collect pending salvage", UDim2.new(0, 16, 0, 144), UDim2.new(0, 260, 0, 34), Color3.fromRGB(170, 100, 30))
+	refs.pending.Visible = false
+
+	-- Inventory panel (B)
+	refs.inv = make("Frame", { Name = "Inventory", Position = UDim2.new(1, -300, 0, 16), Size = UDim2.new(0, 284, 0, 360), BackgroundColor3 = Color3.fromRGB(10, 25, 40), BackgroundTransparency = 0.15, Visible = false }, gui)
+	make("UICorner", { CornerRadius = UDim.new(0, 10) }, refs.inv)
+	label(refs.inv, "Bag (B)", UDim2.new(0, 8, 0, 8), UDim2.new(1, -16, 0, 28))
+	refs.invList = make("ScrollingFrame", { Position = UDim2.new(0, 8, 0, 42), Size = UDim2.new(1, -16, 1, -50), BackgroundTransparency = 1, CanvasSize = UDim2.new(), AutomaticCanvasSize = Enum.AutomaticSize.Y, ScrollBarThickness = 8 }, refs.inv)
+	make("UIListLayout", { Padding = UDim.new(0, 4) }, refs.invList)
+
+	-- Merchant panel
+	refs.shop = make("Frame", { Name = "Finn", Position = UDim2.new(0.5, -200, 0.5, -190), Size = UDim2.new(0, 400, 0, 380), BackgroundColor3 = Color3.fromRGB(40, 30, 15), BackgroundTransparency = 0.1, Visible = false }, gui)
+	make("UICorner", { CornerRadius = UDim.new(0, 12) }, refs.shop)
+	label(refs.shop, "Finn - Salvage Merchant", UDim2.new(0, 8, 0, 8), UDim2.new(1, -60, 0, 32))
+	refs.shopClose = button(refs.shop, "X", UDim2.new(1, -46, 0, 8), UDim2.new(0, 38, 0, 32), Color3.fromRGB(150, 50, 50))
+	refs.shopList = make("ScrollingFrame", { Position = UDim2.new(0, 8, 0, 48), Size = UDim2.new(1, -16, 1, -56), BackgroundTransparency = 1, CanvasSize = UDim2.new(), AutomaticCanvasSize = Enum.AutomaticSize.Y, ScrollBarThickness = 8 }, refs.shop)
+	make("UIListLayout", { Padding = UDim.new(0, 6) }, refs.shopList)
+	refs.shopClose.Activated:Connect(function()
+		refs.shop.Visible = false
+	end)
+
+	-- Touch controls (shown on touch devices). Default jump button also swims up.
+	refs.touch = make("Frame", { Name = "Touch", Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, Visible = UserInputService.TouchEnabled }, gui)
+	refs.actionBtn = button(refs.touch, "ACTION", UDim2.new(1, -230, 1, -250), UDim2.new(0, 96, 0, 96), Color3.fromRGB(40, 130, 90))
+	refs.upBtn = button(refs.touch, "UP", UDim2.new(1, -120, 1, -330), UDim2.new(0, 72, 0, 60), Color3.fromRGB(40, 90, 150))
+	refs.downBtn = button(refs.touch, "DOWN", UDim2.new(1, -120, 1, -262), UDim2.new(0, 72, 0, 60), Color3.fromRGB(40, 90, 150))
+	refs.bagBtn = button(refs.touch, "BAG", UDim2.new(1, -330, 1, -120), UDim2.new(0, 72, 0, 50), Color3.fromRGB(90, 70, 40))
+	refs.hint = label(gui, "1 Detector  2 Shovel  3 Knife  |  Hold LMB: use  |  Space up / Ctrl down  |  B bag  |  E talk", UDim2.new(0.5, -330, 1, -36), UDim2.new(0, 660, 0, 24))
+	refs.hint.BackgroundTransparency = 0.6
+	if UserInputService.TouchEnabled then
+		refs.hint.Text = "Tap tool icons to equip | Hold ACTION to use | UP/DOWN to swim"
+	end
+	return refs
+end
+
+function Hud.refs()
+	return refs
+end
+
+local toastToken = 0
+function Hud.toast(text: string, seconds: number?)
+	toastToken += 1
+	local my = toastToken
+	refs.toast.Text = text
+	refs.toast.Visible = true
+	task.delay(seconds or 2.5, function()
+		if my == toastToken then
+			refs.toast.Visible = false
+		end
+	end)
+end
+
+local function setBar(b: any, frac: number, text: string)
+	b.fill.Size = UDim2.fromScale(math.clamp(frac, 0, 1), 1)
+	b.text.Text = text
+end
+
+function Hud.setSignal(visible: boolean, intensity: number, steps: number, tone: string?, code: string?)
+	refs.signal.frame.Visible = visible
+	if not visible then
+		return
+	end
+	local level = math.floor(intensity * steps + 0.5)
+	local text
+	if code == "MARKER" then
+		text = "DIG HERE - switch to shovel (2)"
+	elseif level == 0 then
+		text = "Signal: none"
+	else
+		text = ("Signal %d/%d  tone: %s"):format(level, steps, tone or "?")
+	end
+	setBar(refs.signal, intensity, text)
+end
+
+function Hud.setDig(visible: boolean, progress: number, text: string?)
+	refs.dig.frame.Visible = visible
+	if visible then
+		setBar(refs.dig, progress, text or ("Digging %d%%"):format(math.floor(progress * 100)))
+	end
+end
+
+function Hud.setZone(text: string)
+	refs.zone.Text = text
+end
+
+local function rowLabel(parent: Instance, text: string): TextLabel
+	local l = make("TextLabel", { Size = UDim2.new(1, -10, 0, 30), BackgroundColor3 = Color3.fromRGB(20, 40, 60), BackgroundTransparency = 0.3, TextColor3 = Color3.new(1, 1, 1), TextScaled = true, Font = Enum.Font.Gotham, Text = text, TextXAlignment = Enum.TextXAlignment.Left }, parent)
+	return l
+end
+
+local lastSnapshot: any = nil
+
+function Hud.setSnapshot(s: any)
+	lastSnapshot = s
+	setBar(refs.hp, s.hp / s.maxHp, ("HP %d/%d"):format(math.ceil(s.hp), s.maxHp))
+	setBar(refs.o2, s.o2 / s.maxO2, ("O2 %ds"):format(math.ceil(s.o2)))
+	refs.credits.Text = ("%d CR"):format(s.credits)
+	refs.bag.Text = ("Bag %d/%d"):format(s.bag.used, s.bag.slots)
+	refs.pending.Visible = s.pending ~= nil
+	if s.pending then
+		local p = s.pending[1]
+		refs.pending.Text = ("Collect pending: %s x%d"):format(Hud.itemName(p.itemId), p.qty)
+	end
+	for _, c in refs.invList:GetChildren() do
+		if c:IsA("TextLabel") then
+			c:Destroy()
+		end
+	end
+	if #s.bag.stacks == 0 then
+		rowLabel(refs.invList, "  (empty)")
+	end
+	for _, st in s.bag.stacks do
+		local item = pub.items[st.itemId]
+		rowLabel(refs.invList, ("  %s x%d  [%s]  %d CR ea"):format(Hud.itemName(st.itemId), st.qty, item and item.rarity or "?", item and item.sell or 0))
+	end
+end
+
+function Hud.toggleInventory()
+	refs.inv.Visible = not refs.inv.Visible
+end
+
+-- onSell(itemId, qty)
+function Hud.showMerchant(onSell: (string, number) -> ())
+	local s = lastSnapshot
+	for _, c in refs.shopList:GetChildren() do
+		if not c:IsA("UIListLayout") then
+			c:Destroy()
+		end
+	end
+	refs.shop.Visible = true
+	if not s or #s.bag.stacks == 0 then
+		rowLabel(refs.shopList, "  Nothing to sell. Go dig!")
+		return
+	end
+	local totals: { [string]: number } = {}
+	local order = {}
+	for _, st in s.bag.stacks do
+		if not totals[st.itemId] then
+			table.insert(order, st.itemId)
+		end
+		totals[st.itemId] = (totals[st.itemId] or 0) + st.qty
+	end
+	for _, itemId in order do
+		local qty = totals[itemId]
+		local item = pub.items[itemId]
+		local row = make("Frame", { Size = UDim2.new(1, -10, 0, 40), BackgroundTransparency = 1 }, refs.shopList)
+		local l = rowLabel(row, ("  %s x%d (%d CR ea)"):format(Hud.itemName(itemId), qty, item.sell))
+		l.Size = UDim2.new(0.58, 0, 1, 0)
+		local one = button(row, "Sell 1", UDim2.new(0.6, 0, 0, 0), UDim2.new(0.18, 0, 1, 0), Color3.fromRGB(60, 120, 60))
+		local all = button(row, "Sell all", UDim2.new(0.8, 0, 0, 0), UDim2.new(0.2, 0, 1, 0), Color3.fromRGB(60, 140, 60))
+		one.Activated:Connect(function()
+			onSell(itemId, 1)
+		end)
+		all.Activated:Connect(function()
+			onSell(itemId, qty)
+		end)
+	end
+end
+
+function Hud.merchantVisible(): boolean
+	return refs.shop.Visible
+end
+
+return Hud
+]]></string>
+          </Properties>
+        </Item>
+        <Item class="LocalScript" referent="34">
+          <Properties>
+            <string name="Name">Main</string>
+            <string name="Source"><![CDATA[--!strict
+-- THE SALVAGE M1 client bootstrap. Sends intents only; never decides reward, damage or price.
+-- Controllers: swim vertical input, detector polling + beep, hold-to-dig, hold-to-attack,
+-- HUD/state, Finn sale, pending pickup, inventory toggle, other players' dig FX.
+
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
+local UserInputService = game:GetService("UserInputService")
+local HttpService = game:GetService("HttpService")
+local Workspace = game:GetService("Workspace")
+
+local Hud = require(script.Parent:WaitForChild("Hud"))
+local Effects = require(script.Parent:WaitForChild("Effects"))
+local NetContract = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("NetContract"))
+
+local player = Players.LocalPlayer
+local net = ReplicatedStorage:WaitForChild(NetContract.FolderName)
+local function fn(name: string): RemoteFunction
+	return net:WaitForChild(name) :: RemoteFunction
+end
+local function ev(name: string): RemoteEvent
+	return net:WaitForChild(name) :: RemoteEvent
+end
+
+local pub = fn("GetPublicConfig"):InvokeServer()
+Hud.init(pub)
+local refs = Hud.refs()
+
+-- ===== input state =====
+local actionHeld = false
+local upHeld = false
+local downHeld = false
+
+UserInputService.InputBegan:Connect(function(input, processed)
+	if input.UserInputType == Enum.UserInputType.MouseButton1 and not processed then
+		actionHeld = true
+	elseif input.KeyCode == Enum.KeyCode.LeftControl or input.KeyCode == Enum.KeyCode.C then
+		downHeld = true
+	elseif input.KeyCode == Enum.KeyCode.B and not processed then
+		Hud.toggleInventory()
+	end
+end)
+UserInputService.InputEnded:Connect(function(input)
+	if input.UserInputType == Enum.UserInputType.MouseButton1 then
+		actionHeld = false
+	elseif input.KeyCode == Enum.KeyCode.LeftControl or input.KeyCode == Enum.KeyCode.C then
+		downHeld = false
+	end
+end)
+local function holdButton(btn: GuiButton, set: (boolean) -> ())
+	btn.InputBegan:Connect(function(input)
+		if input.UserInputType == Enum.UserInputType.Touch or input.UserInputType == Enum.UserInputType.MouseButton1 then
+			set(true)
+		end
+	end)
+	btn.InputEnded:Connect(function(input)
+		if input.UserInputType == Enum.UserInputType.Touch or input.UserInputType == Enum.UserInputType.MouseButton1 then
+			set(false)
+		end
+	end)
+end
+holdButton(refs.actionBtn, function(v)
+	actionHeld = v
+end)
+holdButton(refs.upBtn, function(v)
+	upHeld = v
+end)
+holdButton(refs.downBtn, function(v)
+	downHeld = v
+end)
+refs.bagBtn.Activated:Connect(Hud.toggleInventory)
+
+-- ===== helpers =====
+local function character(): Model?
+	return player.Character
+end
+local function humanoid(): Humanoid?
+	local c = character()
+	return c and c:FindFirstChildOfClass("Humanoid")
+end
+local function rootPart(): BasePart?
+	local c = character()
+	return c and c:FindFirstChild("HumanoidRootPart") :: BasePart?
+end
+local function equippedToolId(): string?
+	local c = character()
+	local tool = c and c:FindFirstChildOfClass("Tool")
+	return tool and tool:GetAttribute("SalvageToolId") :: string?
+end
+
+-- ===== swim vertical control (Space handled natively by Humanoid swimming) =====
+RunService.RenderStepped:Connect(function()
+	local hum, hrp = humanoid(), rootPart()
+	if not (hum and hrp) then
+		return
+	end
+	local swimming = hum:GetState() == Enum.HumanoidStateType.Swimming
+	refs.upBtn.Visible = swimming
+	refs.downBtn.Visible = swimming
+	if swimming then
+		local speed = hum.WalkSpeed * pub.movement.verticalSwimFactor
+		local vy = if upHeld then speed elseif downHeld then -speed else nil
+		if vy then
+			local v = hrp.AssemblyLinearVelocity
+			hrp.AssemblyLinearVelocity = Vector3.new(v.X, vy, v.Z)
+		end
+	end
+end)
+
+-- ===== dig/detector state =====
+local digToken: string? = nil
+local digPos: Vector3? = nil
+local lastToast = 0
+local function toastOnce(text: string)
+	if os.clock() - lastToast > 1.2 then
+		lastToast = os.clock()
+		Hud.toast(text)
+	end
+end
+
+local FRIENDLY = {
+	TOO_FAR = "Too far - move closer to the marker",
+	WRONG_ZONE = "Not in a dig zone",
+	OBSTRUCTED = "Something is in the way",
+	CLAIMED_BY_OTHER = "Another diver is digging here",
+	ALREADY_CLAIMING = "Finish (or abandon) your current dig first",
+	PENDING_FULL = "Bag full and pending pickup occupied - collect it first",
+	IN_SAFE_ZONE = "No combat in the safe station",
+	OUT_OF_CONE = "Face the target",
+	NO_TARGET = "No target in reach",
+}
+
+local function resetDig(msg: string?)
+	digToken = nil
+	digPos = nil
+	Effects.clearDig()
+	Hud.setDig(false, 0)
+	if msg then
+		toastOnce(msg)
+	end
+end
+
+-- Detector polling loop (client asks ~4 Hz; server caps at 5 Hz)
+task.spawn(function()
+	local interval = 1 / pub.detectHz
+	local steps = pub.detectors.detector_starter.precisionSteps
+	while true do
+		task.wait(interval)
+		if equippedToolId() == "detector_starter" then
+			local ok, r = pcall(function()
+				return fn("RequestDetect"):InvokeServer()
+			end)
+			if ok and r and r.ok then
+				Hud.setSignal(true, r.intensity, steps, r.tone, r.code)
+				if r.intensity > 0 then
+					Effects.beep(r.intensity)
+				end
+				if r.code == "MARKER" and r.marker and r.token then
+					digToken = r.token
+					digPos = Vector3.new(r.marker.X, r.marker.Y, r.marker.Z)
+					Effects.showMarker(digPos :: Vector3, pub.nodeHeightOffset)
+				end
+			elseif ok and r and r.code == "EQUIP_SWAP" then
+				Hud.setSignal(true, 0, steps, nil, nil)
+			end
+		else
+			Hud.setSignal(false, 0, steps)
+		end
+	end
+end)
+
+-- Hold-to-use loop: shovel digs, knife attacks. Server enforces intervals; client paces to them.
+local function nearestMob(): BasePart?
+	local hrp = rootPart()
+	local folder = Workspace:FindFirstChild("SalvageMobs")
+	if not (hrp and folder) then
+		return nil
+	end
+	local best, bestD = nil, math.huge
+	for _, m in folder:GetChildren() do
+		if m:IsA("BasePart") and m:GetAttribute("Alive") ~= false then
+			local d = (m.Position - hrp.Position).Magnitude
+			if d < bestD and d < 8 then
+				best, bestD = m, d
+			end
+		end
+	end
+	return best
+end
+
+task.spawn(function()
+	while true do
+		local tool = equippedToolId()
+		if actionHeld and tool == "shovel_basic" then
+			if not digToken then
+				toastOnce("No dig target - use the detector (1) until DIG HERE appears")
+				task.wait(0.3)
+			else
+				Effects.swing(character())
+				local ok, r = pcall(function()
+					return fn("RequestDig"):InvokeServer(digToken)
+				end)
+				if ok and r then
+					if r.ok and r.code == "HIT" then
+						Hud.setDig(true, r.progress)
+						if digPos then
+							Effects.reveal(digPos, pub.nodeHeightOffset, r.stage, r.reveal and r.reveal.rarity)
+						end
+						if r.reveal and r.reveal.itemId then
+							Hud.setDig(true, r.progress, ("Digging %d%% - %s"):format(math.floor(r.progress * 100), Hud.itemName(r.reveal.itemId)))
+						end
+					elseif r.ok and r.code == "COMPLETE" then
+						if digPos then
+							Effects.reveal(digPos, pub.nodeHeightOffset, 4, r.reward.rarity)
+						end
+						local where = if r.destination == "bag" then "added to bag" else "bag full -> pending pickup"
+						Hud.toast(("Found %s x%d (%s) - %s"):format(Hud.itemName(r.reward.itemId), r.reward.qty, r.reward.rarity, where), 3.5)
+						task.delay(1.2, function()
+							resetDig(nil)
+						end)
+						digToken = nil
+					elseif r.code == "BAD_TOKEN" or r.code == "TOKEN_EXPIRED" or r.code == "NODE_GONE" or r.code == "STALE_TOKEN" then
+						resetDig("Dig target lost - use the detector again")
+					elseif r.code ~= "COOLDOWN" and r.code ~= "RATE_LIMITED" then
+						toastOnce(FRIENDLY[r.code] or r.code)
+					end
+				end
+				task.wait(pub.shovels.shovel_basic.interval + 0.02)
+			end
+		elseif actionHeld and tool == "diving_knife" then
+			local target = nearestMob()
+			Effects.swing(character())
+			if target then
+				local ok, r = pcall(function()
+					return fn("RequestAttack"):InvokeServer(target:GetAttribute("MobId"))
+				end)
+				if ok and r then
+					if r.ok then
+						toastOnce((if r.crit then "CRIT " else "") .. ("Hit %d"):format(math.floor(r.damage)) .. (if r.code == "KILL" then " - defeated!" else ""))
+					elseif r.code ~= "COOLDOWN" and r.code ~= "RATE_LIMITED" then
+						toastOnce(FRIENDLY[r.code] or r.code)
+					end
+				end
+			end
+			task.wait(pub.weapons.diving_knife.interval + 0.02)
+		else
+			task.wait(0.05)
+		end
+	end
+end)
+
+-- ===== server pushes =====
+ev("StateUpdate").OnClientEvent:Connect(function(s)
+	Hud.setSnapshot(s)
+	local hrp = rootPart()
+	if hrp then
+		if hrp.Position.Z < 0 then
+			Hud.setZone("Diving Station (safe)")
+		else
+			Hud.setZone("Zone 1 - Sunlight Coast  depth " .. math.max(0, math.floor(-hrp.Position.Y / 40 * 15)) .. " m")
+		end
+	end
+end)
+ev("Notify").OnClientEvent:Connect(function(text)
+	Hud.toast(text, 3.5)
+end)
+ev("DigFx").OnClientEvent:Connect(function(userId)
+	Effects.otherDig(userId)
+end)
+ev("OpenMerchant").OnClientEvent:Connect(function()
+	Hud.showMerchant(function(itemId, qty)
+		local requestId = HttpService:GenerateGUID(false)
+		local ok, r = pcall(function()
+			return fn("RequestSell"):InvokeServer(requestId, itemId, qty)
+		end)
+		if ok and r and r.ok then
+			Hud.toast(("Sold for %d CR"):format(r.gained))
+		elseif ok and r then
+			Hud.toast("Sale refused: " .. tostring(r.code))
+		end
+		task.wait(0.6) -- wait for StateUpdate before redrawing
+		if Hud.merchantVisible() then
+			Hud.showMerchant(function(i, q)
+				local rid = HttpService:GenerateGUID(false)
+				local ok2, r2 = pcall(function()
+					return fn("RequestSell"):InvokeServer(rid, i, q)
+				end)
+				if ok2 and r2 then
+					Hud.toast(if r2.ok then ("Sold for %d CR"):format(r2.gained) else "Sale refused: " .. tostring(r2.code))
+				end
+			end)
+		end
+	end)
+end)
+refs.pending.Activated:Connect(function()
+	local ok, r = pcall(function()
+		return fn("RequestClaimPending"):InvokeServer()
+	end)
+	if ok and r then
+		Hud.toast(if r.ok then "Pending salvage collected" elseif r.code == "BAG_FULL" then "Bag still full - sell or free a slot" else tostring(r.code))
+	end
+end)
+
+player.CharacterAdded:Connect(function()
+	resetDig(nil)
+	actionHeld, upHeld, downHeld = false, false, false
+end)
+]]></string>
+          </Properties>
+        </Item>
+      </Item>
+    </Item>
+  </Item>
+</roblox>

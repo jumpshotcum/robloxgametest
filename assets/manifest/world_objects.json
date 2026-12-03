@@ -1,0 +1,2581 @@
+{
+ "seed": 20261203,
+ "blender": "5.3.0",
+ "objects": [
+  {
+   "group": "MainIsland_Terrain",
+   "object": "MainIsland_Terrain",
+   "tris": 2868,
+   "size_studs_xyz_roblox": [
+    400.0,
+    46.5,
+    400.0
+   ],
+   "materials": [
+    "island_grass",
+    "island_beach"
+   ]
+  },
+  {
+   "group": "MainIsland_Hub_Props",
+   "object": "Hub_SpawnPlaza",
+   "tris": 120,
+   "size_studs_xyz_roblox": [
+    32.0,
+    1.2,
+    32.0
+   ],
+   "materials": [
+    "stone_hub",
+    "wall_teal"
+   ]
+  },
+  {
+   "group": "MainIsland_Hub_Props",
+   "object": "Hub_CaptainMorgan_HarborOffice",
+   "tris": 140,
+   "size_studs_xyz_roblox": [
+    24.6,
+    19.5,
+    18.3
+   ],
+   "materials": [
+    "stone_hub",
+    "wall_plaster",
+    "roof_blue",
+    "wood_plank",
+    "wall_teal",
+    "flag_orange"
+   ]
+  },
+  {
+   "group": "MainIsland_Hub_Props",
+   "object": "Hub_Bram_Forge",
+   "tris": 132,
+   "size_studs_xyz_roblox": [
+    22.0,
+    23.0,
+    22.8
+   ],
+   "materials": [
+    "stone_hub",
+    "roof_terracotta",
+    "wood_plank",
+    "wall_teal",
+    "metal_steel"
+   ]
+  },
+  {
+   "group": "MainIsland_Hub_Props",
+   "object": "Hub_Marina_EquipmentShop",
+   "tris": 232,
+   "size_studs_xyz_roblox": [
+    24.0,
+    18.5,
+    22.9
+   ],
+   "materials": [
+    "stone_hub",
+    "wall_teal",
+    "roof_blue",
+    "wood_plank",
+    "roof_terracotta",
+    "tank_yellow"
+   ]
+  },
+  {
+   "group": "MainIsland_Hub_Props",
+   "object": "Hub_Reed_Museum",
+   "tris": 300,
+   "size_studs_xyz_roblox": [
+    40.0,
+    26.9,
+    32.0
+   ],
+   "materials": [
+    "stone_hub",
+    "wall_plaster",
+    "roof_terracotta",
+    "wood_plank",
+    "wall_teal"
+   ]
+  },
+  {
+   "group": "MainIsland_Hub_Props",
+   "object": "Hub_Silas_Shack",
+   "tris": 108,
+   "size_studs_xyz_roblox": [
+    16.0,
+    14.3,
+    14.0
+   ],
+   "materials": [
+    "stone_hub",
+    "wood_plank",
+    "roof_terracotta",
+    "wall_teal"
+   ]
+  },
+  {
+   "group": "MainIsland_Hub_Props",
+   "object": "Hub_Storage",
+   "tris": 108,
+   "size_studs_xyz_roblox": [
+    18.0,
+    14.9,
+    16.0
+   ],
+   "materials": [
+    "stone_hub",
+    "wall_plaster",
+    "roof_blue",
+    "wood_plank",
+    "wall_teal"
+   ]
+  },
+  {
+   "group": "MainIsland_Hub_Props",
+   "object": "Hub_Finn_SalvageStall",
+   "tris": 164,
+   "size_studs_xyz_roblox": [
+    17.0,
+    11.4,
+    13.0
+   ],
+   "materials": [
+    "wood_plank",
+    "roof_terracotta",
+    "wood_wreck"
+   ]
+  },
+  {
+   "group": "MainIsland_Hub_Props",
+   "object": "Hub_QuestBoard",
+   "tris": 64,
+   "size_studs_xyz_roblox": [
+    8.0,
+    6.5,
+    0.7
+   ],
+   "materials": [
+    "wood_plank",
+    "wall_plaster"
+   ]
+  },
+  {
+   "group": "MainIsland_Hub_Props",
+   "object": "Hub_Lighthouse",
+   "tris": 264,
+   "size_studs_xyz_roblox": [
+    10.0,
+    37.0,
+    10.0
+   ],
+   "materials": [
+    "wall_plaster",
+    "buoy_red",
+    "glow_gold",
+    "roof_terracotta"
+   ]
+  },
+  {
+   "group": "MainIsland_Hub_Props",
+   "object": "Station_Main_Pier",
+   "tris": 656,
+   "size_studs_xyz_roblox": [
+    30.8,
+    31.2,
+    93.5
+   ],
+   "materials": [
+    "wood_plank",
+    "tank_yellow",
+    "roof_blue",
+    "metal_steel"
+   ]
+  },
+  {
+   "group": "MainIsland_Hub_Props",
+   "object": "Hub_Docks",
+   "tris": 184,
+   "size_studs_xyz_roblox": [
+    85.0,
+    20.3,
+    30.0
+   ],
+   "materials": [
+    "wood_plank"
+   ]
+  },
+  {
+   "group": "MainIsland_Hub_Props",
+   "object": "Hub_Palms",
+   "tris": 6936,
+   "size_studs_xyz_roblox": [
+    263.0,
+    29.1,
+    236.6
+   ],
+   "materials": [
+    "palm_trunk",
+    "palm_leaf"
+   ]
+  },
+  {
+   "group": "MainIsland_Hub_Props",
+   "object": "Hub_ShoreRocks",
+   "tris": 520,
+   "size_studs_xyz_roblox": [
+    321.4,
+    26.8,
+    357.0
+   ],
+   "materials": [
+    "rock_grey"
+   ]
+  },
+  {
+   "group": "MainIsland_Hub_Props",
+   "object": "ZoneGate_BuoyLines",
+   "tris": 2448,
+   "size_studs_xyz_roblox": [
+    643.4,
+    3.9,
+    623.6
+   ],
+   "materials": [
+    "buoy_red",
+    "buoy_white"
+   ]
+  },
+  {
+   "group": "Zone1_Props",
+   "object": "Z1_BoundaryBoulders_01",
+   "tris": 800,
+   "size_studs_xyz_roblox": [
+    809.1,
+    62.8,
+    547.0
+   ],
+   "materials": [
+    "rock_grey"
+   ]
+  },
+  {
+   "group": "Zone1_Props",
+   "object": "Station_Z1_Buoy",
+   "tris": 392,
+   "size_studs_xyz_roblox": [
+    24.7,
+    26.5,
+    24.4
+   ],
+   "materials": [
+    "wood_plank",
+    "buoy_white",
+    "metal_steel",
+    "tank_yellow",
+    "flag_orange"
+   ]
+  },
+  {
+   "group": "Zone1_Props",
+   "object": "Z1_Rocks_01",
+   "tris": 3400,
+   "size_studs_xyz_roblox": [
+    660.0,
+    31.2,
+    487.5
+   ],
+   "materials": [
+    "rock_grey"
+   ]
+  },
+  {
+   "group": "Zone1_Props",
+   "object": "Z1_Seagrass_01",
+   "tris": 8020,
+   "size_studs_xyz_roblox": [
+    657.2,
+    34.0,
+    531.8
+   ],
+   "materials": [
+    "seagrass"
+   ]
+  },
+  {
+   "group": "Zone1_Props",
+   "object": "Z1_Seagrass_02",
+   "tris": 1580,
+   "size_studs_xyz_roblox": [
+    650.3,
+    29.6,
+    513.9
+   ],
+   "materials": [
+    "seagrass"
+   ]
+  },
+  {
+   "group": "Zone1_Props",
+   "object": "Z1_RockFormation_1",
+   "tris": 140,
+   "size_studs_xyz_roblox": [
+    29.7,
+    21.1,
+    25.9
+   ],
+   "materials": [
+    "rock_grey"
+   ]
+  },
+  {
+   "group": "Zone1_Props",
+   "object": "Z1_RockFormation_2",
+   "tris": 140,
+   "size_studs_xyz_roblox": [
+    30.6,
+    21.3,
+    30.1
+   ],
+   "materials": [
+    "rock_grey"
+   ]
+  },
+  {
+   "group": "Zone1_Props",
+   "object": "Z1_RockFormation_3",
+   "tris": 140,
+   "size_studs_xyz_roblox": [
+    23.6,
+    23.8,
+    27.9
+   ],
+   "materials": [
+    "rock_grey"
+   ]
+  },
+  {
+   "group": "Zone1_Props",
+   "object": "Z1_RockFormation_4",
+   "tris": 140,
+   "size_studs_xyz_roblox": [
+    18.5,
+    23.5,
+    27.6
+   ],
+   "materials": [
+    "rock_grey"
+   ]
+  },
+  {
+   "group": "Zone1_Props",
+   "object": "Z1_RockFormation_5",
+   "tris": 140,
+   "size_studs_xyz_roblox": [
+    24.9,
+    18.3,
+    25.9
+   ],
+   "materials": [
+    "rock_grey"
+   ]
+  },
+  {
+   "group": "Zone1_Props",
+   "object": "Z1_RockFormation_6",
+   "tris": 140,
+   "size_studs_xyz_roblox": [
+    21.2,
+    25.3,
+    24.7
+   ],
+   "materials": [
+    "rock_grey"
+   ]
+  },
+  {
+   "group": "Zone1_Props",
+   "object": "Z1_QuestFragmentCairns",
+   "tris": 360,
+   "size_studs_xyz_roblox": [
+    360.1,
+    21.6,
+    325.1
+   ],
+   "materials": [
+    "stone_ruin",
+    "glow_teal"
+   ]
+  },
+  {
+   "group": "Zone1_Props",
+   "object": "Z1_SmallBoatWreck",
+   "tris": 132,
+   "size_studs_xyz_roblox": [
+    6.0,
+    6.4,
+    18.0
+   ],
+   "materials": [
+    "wood_wreck",
+    "wood_plank"
+   ]
+  },
+  {
+   "group": "Zone2_Props",
+   "object": "Z2_BoundaryBoulders_01",
+   "tris": 800,
+   "size_studs_xyz_roblox": [
+    819.5,
+    111.8,
+    606.8
+   ],
+   "materials": [
+    "rock_grey"
+   ]
+  },
+  {
+   "group": "Zone2_Props",
+   "object": "Station_Z2_Buoy",
+   "tris": 392,
+   "size_studs_xyz_roblox": [
+    24.7,
+    26.5,
+    24.4
+   ],
+   "materials": [
+    "wood_plank",
+    "buoy_white",
+    "metal_steel",
+    "tank_yellow",
+    "flag_orange"
+   ]
+  },
+  {
+   "group": "Zone2_Props",
+   "object": "Z2_Coral_01",
+   "tris": 8032,
+   "size_studs_xyz_roblox": [
+    664.9,
+    80.0,
+    571.4
+   ],
+   "materials": [
+    "coral_pink",
+    "coral_teal",
+    "coral_orange",
+    "coral_yellow",
+    "coral_purple"
+   ]
+  },
+  {
+   "group": "Zone2_Props",
+   "object": "Z2_Coral_02",
+   "tris": 8028,
+   "size_studs_xyz_roblox": [
+    657.2,
+    85.5,
+    570.2
+   ],
+   "materials": [
+    "coral_purple",
+    "coral_teal",
+    "coral_pink",
+    "coral_yellow",
+    "coral_orange"
+   ]
+  },
+  {
+   "group": "Zone2_Props",
+   "object": "Z2_Coral_03",
+   "tris": 8044,
+   "size_studs_xyz_roblox": [
+    658.8,
+    84.9,
+    555.7
+   ],
+   "materials": [
+    "coral_orange",
+    "coral_teal",
+    "coral_yellow",
+    "coral_pink",
+    "coral_purple"
+   ]
+  },
+  {
+   "group": "Zone2_Props",
+   "object": "Z2_Coral_04",
+   "tris": 8012,
+   "size_studs_xyz_roblox": [
+    646.1,
+    77.2,
+    561.9
+   ],
+   "materials": [
+    "coral_pink",
+    "coral_purple",
+    "coral_yellow",
+    "coral_orange",
+    "coral_teal"
+   ]
+  },
+  {
+   "group": "Zone2_Props",
+   "object": "Z2_Coral_05",
+   "tris": 8028,
+   "size_studs_xyz_roblox": [
+    645.2,
+    94.2,
+    568.3
+   ],
+   "materials": [
+    "coral_orange",
+    "coral_teal",
+    "coral_pink",
+    "coral_purple",
+    "coral_yellow"
+   ]
+  },
+  {
+   "group": "Zone2_Props",
+   "object": "Z2_Coral_06",
+   "tris": 8068,
+   "size_studs_xyz_roblox": [
+    656.1,
+    89.3,
+    571.8
+   ],
+   "materials": [
+    "coral_teal",
+    "coral_pink",
+    "coral_yellow",
+    "coral_orange",
+    "coral_purple"
+   ]
+  },
+  {
+   "group": "Zone2_Props",
+   "object": "Z2_Coral_07",
+   "tris": 8024,
+   "size_studs_xyz_roblox": [
+    658.5,
+    75.4,
+    565.4
+   ],
+   "materials": [
+    "coral_teal",
+    "coral_orange",
+    "coral_purple",
+    "coral_pink",
+    "coral_yellow"
+   ]
+  },
+  {
+   "group": "Zone2_Props",
+   "object": "Z2_Coral_08",
+   "tris": 2420,
+   "size_studs_xyz_roblox": [
+    633.0,
+    72.5,
+    529.3
+   ],
+   "materials": [
+    "coral_purple",
+    "coral_yellow",
+    "coral_pink",
+    "coral_orange",
+    "coral_teal"
+   ]
+  },
+  {
+   "group": "Zone2_Props",
+   "object": "Z2_Kelp_01",
+   "tris": 6720,
+   "size_studs_xyz_roblox": [
+    648.0,
+    94.9,
+    536.4
+   ],
+   "materials": [
+    "kelp"
+   ]
+  },
+  {
+   "group": "Zone2_Props",
+   "object": "Z2_ReefRocks_01",
+   "tris": 1000,
+   "size_studs_xyz_roblox": [
+    650.3,
+    71.2,
+    543.7
+   ],
+   "materials": [
+    "rock_grey"
+   ]
+  },
+  {
+   "group": "Zone2_Props",
+   "object": "Z2_RockArch_1",
+   "tris": 200,
+   "size_studs_xyz_roblox": [
+    34.4,
+    20.6,
+    8.3
+   ],
+   "materials": [
+    "rock_grey"
+   ]
+  },
+  {
+   "group": "Zone2_Props",
+   "object": "Z2_RockArch_2",
+   "tris": 200,
+   "size_studs_xyz_roblox": [
+    34.2,
+    20.7,
+    8.4
+   ],
+   "materials": [
+    "rock_grey"
+   ]
+  },
+  {
+   "group": "Zone2_Props",
+   "object": "Z2_RockArch_3",
+   "tris": 200,
+   "size_studs_xyz_roblox": [
+    34.7,
+    19.9,
+    8.1
+   ],
+   "materials": [
+    "rock_grey"
+   ]
+  },
+  {
+   "group": "Zone2_Props",
+   "object": "Z2_RockArch_4",
+   "tris": 200,
+   "size_studs_xyz_roblox": [
+    36.1,
+    20.8,
+    8.3
+   ],
+   "materials": [
+    "rock_grey"
+   ]
+  },
+  {
+   "group": "Zone2_Props",
+   "object": "Z2_RuinSite_1",
+   "tris": 260,
+   "size_studs_xyz_roblox": [
+    23.7,
+    13.3,
+    17.2
+   ],
+   "materials": [
+    "stone_ruin",
+    "glow_teal"
+   ]
+  },
+  {
+   "group": "Zone2_Props",
+   "object": "Z2_RuinSite_2",
+   "tris": 232,
+   "size_studs_xyz_roblox": [
+    24.8,
+    13.3,
+    16.0
+   ],
+   "materials": [
+    "stone_ruin",
+    "glow_teal"
+   ]
+  },
+  {
+   "group": "Zone2_Props",
+   "object": "Z2_RuinSite_3",
+   "tris": 232,
+   "size_studs_xyz_roblox": [
+    25.0,
+    13.3,
+    16.8
+   ],
+   "materials": [
+    "stone_ruin",
+    "glow_teal"
+   ]
+  },
+  {
+   "group": "Zone3_Props",
+   "object": "Z3_BoundaryBoulders_01",
+   "tris": 800,
+   "size_studs_xyz_roblox": [
+    815.4,
+    179.0,
+    617.1
+   ],
+   "materials": [
+    "rock_dark"
+   ]
+  },
+  {
+   "group": "Zone3_Props",
+   "object": "Station_Z3_DivingBell",
+   "tris": 496,
+   "size_studs_xyz_roblox": [
+    37.9,
+    161.4,
+    39.9
+   ],
+   "materials": [
+    "rock_dark",
+    "metal_steel",
+    "glow_teal",
+    "tank_yellow"
+   ]
+  },
+  {
+   "group": "Zone3_Props",
+   "object": "Z3_Shipwreck_1",
+   "tris": 248,
+   "size_studs_xyz_roblox": [
+    26.7,
+    53.2,
+    77.1
+   ],
+   "materials": [
+    "wood_wreck",
+    "wood_plank"
+   ]
+  },
+  {
+   "group": "Zone3_Props",
+   "object": "Z3_Shipwreck_2",
+   "tris": 204,
+   "size_studs_xyz_roblox": [
+    21.5,
+    44.4,
+    54.9
+   ],
+   "materials": [
+    "wood_wreck",
+    "wood_plank"
+   ]
+  },
+  {
+   "group": "Zone3_Props",
+   "object": "Z3_Shipwreck_3",
+   "tris": 246,
+   "size_studs_xyz_roblox": [
+    20.2,
+    38.4,
+    57.4
+   ],
+   "materials": [
+    "wood_wreck",
+    "wood_plank"
+   ]
+  },
+  {
+   "group": "Zone3_Props",
+   "object": "Z3_Shipwreck_4",
+   "tris": 202,
+   "size_studs_xyz_roblox": [
+    18.4,
+    39.4,
+    46.9
+   ],
+   "materials": [
+    "wood_wreck",
+    "wood_plank"
+   ]
+  },
+  {
+   "group": "Zone3_Props",
+   "object": "Z3_Shipwreck_5",
+   "tris": 206,
+   "size_studs_xyz_roblox": [
+    16.7,
+    37.7,
+    42.7
+   ],
+   "materials": [
+    "wood_wreck",
+    "wood_plank"
+   ]
+  },
+  {
+   "group": "Zone3_Props",
+   "object": "Z3_Shipwreck_6",
+   "tris": 170,
+   "size_studs_xyz_roblox": [
+    22.0,
+    34.3,
+    56.2
+   ],
+   "materials": [
+    "wood_wreck",
+    "wood_plank"
+   ]
+  },
+  {
+   "group": "Zone3_Props",
+   "object": "Z3_RockPillars_01",
+   "tris": 900,
+   "size_studs_xyz_roblox": [
+    660.4,
+    122.6,
+    582.4
+   ],
+   "materials": [
+    "rock_dark"
+   ]
+  },
+  {
+   "group": "Zone3_Props",
+   "object": "Z3_Debris_01",
+   "tris": 2272,
+   "size_studs_xyz_roblox": [
+    646.7,
+    99.4,
+    581.6
+   ],
+   "materials": [
+    "metal_rust",
+    "wood_wreck"
+   ]
+  },
+  {
+   "group": "Zone3_Props",
+   "object": "Z3_WhaleRibcage",
+   "tris": 1480,
+   "size_studs_xyz_roblox": [
+    28.3,
+    12.7,
+    40.0
+   ],
+   "materials": [
+    "bone"
+   ]
+  },
+  {
+   "group": "Zone3_Props",
+   "object": "Z3_SunkenKingdom_1",
+   "tris": 288,
+   "size_studs_xyz_roblox": [
+    22.0,
+    13.3,
+    16.7
+   ],
+   "materials": [
+    "stone_ancient",
+    "glow_teal"
+   ]
+  },
+  {
+   "group": "Zone3_Props",
+   "object": "Z3_SunkenKingdom_2",
+   "tris": 260,
+   "size_studs_xyz_roblox": [
+    25.2,
+    13.3,
+    16.0
+   ],
+   "materials": [
+    "stone_ancient",
+    "glow_teal"
+   ]
+  },
+  {
+   "group": "Zone3_Props",
+   "object": "Z3_SunkenKingdom_3",
+   "tris": 204,
+   "size_studs_xyz_roblox": [
+    22.0,
+    13.3,
+    16.0
+   ],
+   "materials": [
+    "stone_ancient",
+    "glow_teal"
+   ]
+  },
+  {
+   "group": "Zone3_Props",
+   "object": "Z3_NeptuneAltars",
+   "tris": 168,
+   "size_studs_xyz_roblox": [
+    319.2,
+    61.7,
+    349.2
+   ],
+   "materials": [
+    "stone_ancient",
+    "glow_gold"
+   ]
+  },
+  {
+   "group": "Zone3_DreadjawArena",
+   "object": "Z3_DreadjawArena_RimSpires",
+   "tris": 384,
+   "size_studs_xyz_roblox": [
+    236.8,
+    61.6,
+    239.3
+   ],
+   "materials": [
+    "rock_dark"
+   ]
+  },
+  {
+   "group": "Zone3_DreadjawArena",
+   "object": "Z3_DreadjawArena_GiantWreck",
+   "tris": 194,
+   "size_studs_xyz_roblox": [
+    36.4,
+    95.1,
+    110.0
+   ],
+   "materials": [
+    "wood_wreck",
+    "wood_plank"
+   ]
+  },
+  {
+   "group": "Seabed_Zone1_Tiles",
+   "object": "Seabed_-0480_-0480",
+   "tris": 800,
+   "size_studs_xyz_roblox": [
+    160.0,
+    21.6,
+    160.0
+   ],
+   "materials": [
+    "sand_sunlight",
+    "sand_coral",
+    "silt_graveyard",
+    "rock_grey",
+    "rock_dark"
+   ]
+  },
+  {
+   "group": "Seabed_Zone1_Tiles",
+   "object": "Seabed_-0320_-0480",
+   "tris": 800,
+   "size_studs_xyz_roblox": [
+    160.0,
+    23.6,
+    160.0
+   ],
+   "materials": [
+    "sand_sunlight",
+    "sand_coral",
+    "silt_graveyard",
+    "rock_grey",
+    "rock_dark"
+   ]
+  },
+  {
+   "group": "Seabed_Zone1_Tiles",
+   "object": "Seabed_-0160_-0480",
+   "tris": 800,
+   "size_studs_xyz_roblox": [
+    160.0,
+    17.4,
+    160.0
+   ],
+   "materials": [
+    "sand_sunlight",
+    "sand_coral",
+    "silt_graveyard",
+    "rock_grey",
+    "rock_dark"
+   ]
+  },
+  {
+   "group": "Seabed_Zone1_Tiles",
+   "object": "Seabed_+0000_-0480",
+   "tris": 800,
+   "size_studs_xyz_roblox": [
+    160.0,
+    20.7,
+    160.0
+   ],
+   "materials": [
+    "sand_sunlight",
+    "sand_coral",
+    "silt_graveyard",
+    "rock_grey",
+    "rock_dark"
+   ]
+  },
+  {
+   "group": "Seabed_Zone1_Tiles",
+   "object": "Seabed_+0160_-0480",
+   "tris": 800,
+   "size_studs_xyz_roblox": [
+    160.0,
+    16.4,
+    160.0
+   ],
+   "materials": [
+    "sand_sunlight",
+    "sand_coral",
+    "silt_graveyard",
+    "rock_grey",
+    "rock_dark"
+   ]
+  },
+  {
+   "group": "Seabed_Zone1_Tiles",
+   "object": "Seabed_+0320_-0480",
+   "tris": 800,
+   "size_studs_xyz_roblox": [
+    160.0,
+    22.5,
+    160.0
+   ],
+   "materials": [
+    "sand_sunlight",
+    "sand_coral",
+    "silt_graveyard",
+    "rock_grey",
+    "rock_dark"
+   ]
+  },
+  {
+   "group": "Seabed_Zone1_Tiles",
+   "object": "Seabed_-0480_-0320",
+   "tris": 800,
+   "size_studs_xyz_roblox": [
+    160.0,
+    21.6,
+    160.0
+   ],
+   "materials": [
+    "sand_sunlight",
+    "sand_coral",
+    "silt_graveyard",
+    "rock_grey",
+    "rock_dark"
+   ]
+  },
+  {
+   "group": "Seabed_Zone1_Tiles",
+   "object": "Seabed_-0320_-0320",
+   "tris": 800,
+   "size_studs_xyz_roblox": [
+    160.0,
+    5.0,
+    160.0
+   ],
+   "materials": [
+    "sand_sunlight",
+    "sand_coral",
+    "silt_graveyard",
+    "rock_grey",
+    "rock_dark"
+   ]
+  },
+  {
+   "group": "Seabed_Zone1_Tiles",
+   "object": "Seabed_-0160_-0320",
+   "tris": 800,
+   "size_studs_xyz_roblox": [
+    160.0,
+    6.1,
+    160.0
+   ],
+   "materials": [
+    "sand_sunlight",
+    "sand_coral",
+    "silt_graveyard",
+    "rock_grey",
+    "rock_dark"
+   ]
+  },
+  {
+   "group": "Seabed_Zone1_Tiles",
+   "object": "Seabed_+0000_-0320",
+   "tris": 800,
+   "size_studs_xyz_roblox": [
+    160.0,
+    5.7,
+    160.0
+   ],
+   "materials": [
+    "sand_sunlight",
+    "sand_coral",
+    "silt_graveyard",
+    "rock_grey",
+    "rock_dark"
+   ]
+  },
+  {
+   "group": "Seabed_Zone1_Tiles",
+   "object": "Seabed_+0160_-0320",
+   "tris": 800,
+   "size_studs_xyz_roblox": [
+    160.0,
+    7.6,
+    160.0
+   ],
+   "materials": [
+    "sand_sunlight",
+    "sand_coral",
+    "silt_graveyard",
+    "rock_grey",
+    "rock_dark"
+   ]
+  },
+  {
+   "group": "Seabed_Zone1_Tiles",
+   "object": "Seabed_+0320_-0320",
+   "tris": 800,
+   "size_studs_xyz_roblox": [
+    160.0,
+    19.2,
+    160.0
+   ],
+   "materials": [
+    "sand_sunlight",
+    "sand_coral",
+    "silt_graveyard",
+    "rock_grey",
+    "rock_dark"
+   ]
+  },
+  {
+   "group": "Seabed_Zone1_Tiles",
+   "object": "Seabed_-0480_-0160",
+   "tris": 800,
+   "size_studs_xyz_roblox": [
+    160.0,
+    25.1,
+    160.0
+   ],
+   "materials": [
+    "sand_sunlight",
+    "sand_coral",
+    "silt_graveyard",
+    "rock_grey",
+    "rock_dark"
+   ]
+  },
+  {
+   "group": "Seabed_Zone1_Tiles",
+   "object": "Seabed_-0320_-0160",
+   "tris": 800,
+   "size_studs_xyz_roblox": [
+    160.0,
+    5.5,
+    160.0
+   ],
+   "materials": [
+    "sand_sunlight",
+    "sand_coral",
+    "silt_graveyard",
+    "rock_grey",
+    "rock_dark"
+   ]
+  },
+  {
+   "group": "Seabed_Zone1_Tiles",
+   "object": "Seabed_-0160_-0160",
+   "tris": 800,
+   "size_studs_xyz_roblox": [
+    160.0,
+    6.2,
+    160.0
+   ],
+   "materials": [
+    "sand_sunlight",
+    "sand_coral",
+    "silt_graveyard",
+    "rock_grey",
+    "rock_dark"
+   ]
+  },
+  {
+   "group": "Seabed_Zone1_Tiles",
+   "object": "Seabed_+0000_-0160",
+   "tris": 800,
+   "size_studs_xyz_roblox": [
+    160.0,
+    7.7,
+    160.0
+   ],
+   "materials": [
+    "sand_sunlight",
+    "sand_coral",
+    "silt_graveyard",
+    "rock_grey",
+    "rock_dark"
+   ]
+  },
+  {
+   "group": "Seabed_Zone1_Tiles",
+   "object": "Seabed_+0160_-0160",
+   "tris": 800,
+   "size_studs_xyz_roblox": [
+    160.0,
+    7.8,
+    160.0
+   ],
+   "materials": [
+    "sand_sunlight",
+    "sand_coral",
+    "silt_graveyard",
+    "rock_grey",
+    "rock_dark"
+   ]
+  },
+  {
+   "group": "Seabed_Zone1_Tiles",
+   "object": "Seabed_+0320_-0160",
+   "tris": 800,
+   "size_studs_xyz_roblox": [
+    160.0,
+    17.3,
+    160.0
+   ],
+   "materials": [
+    "sand_sunlight",
+    "sand_coral",
+    "silt_graveyard",
+    "rock_grey",
+    "rock_dark"
+   ]
+  },
+  {
+   "group": "Seabed_Zone1_Tiles",
+   "object": "Seabed_-0480_+0000",
+   "tris": 800,
+   "size_studs_xyz_roblox": [
+    160.0,
+    20.8,
+    160.0
+   ],
+   "materials": [
+    "sand_sunlight",
+    "sand_coral",
+    "silt_graveyard",
+    "rock_grey",
+    "rock_dark"
+   ]
+  },
+  {
+   "group": "Seabed_Zone1_Tiles",
+   "object": "Seabed_-0320_+0000",
+   "tris": 800,
+   "size_studs_xyz_roblox": [
+    160.0,
+    4.9,
+    160.0
+   ],
+   "materials": [
+    "sand_sunlight",
+    "sand_coral",
+    "silt_graveyard",
+    "rock_grey",
+    "rock_dark"
+   ]
+  },
+  {
+   "group": "Seabed_Zone1_Tiles",
+   "object": "Seabed_-0160_+0000",
+   "tris": 800,
+   "size_studs_xyz_roblox": [
+    160.0,
+    5.6,
+    160.0
+   ],
+   "materials": [
+    "sand_sunlight",
+    "sand_coral",
+    "silt_graveyard",
+    "rock_grey",
+    "rock_dark"
+   ]
+  },
+  {
+   "group": "Seabed_Zone1_Tiles",
+   "object": "Seabed_+0000_+0000",
+   "tris": 800,
+   "size_studs_xyz_roblox": [
+    160.0,
+    4.9,
+    160.0
+   ],
+   "materials": [
+    "sand_sunlight",
+    "sand_coral",
+    "silt_graveyard",
+    "rock_grey",
+    "rock_dark"
+   ]
+  },
+  {
+   "group": "Seabed_Zone1_Tiles",
+   "object": "Seabed_+0160_+0000",
+   "tris": 800,
+   "size_studs_xyz_roblox": [
+    160.0,
+    9.8,
+    160.0
+   ],
+   "materials": [
+    "sand_sunlight",
+    "sand_coral",
+    "silt_graveyard",
+    "rock_grey",
+    "rock_dark"
+   ]
+  },
+  {
+   "group": "Seabed_Zone1_Tiles",
+   "object": "Seabed_+0320_+0000",
+   "tris": 800,
+   "size_studs_xyz_roblox": [
+    160.0,
+    20.2,
+    160.0
+   ],
+   "materials": [
+    "sand_sunlight",
+    "sand_coral",
+    "silt_graveyard",
+    "rock_grey",
+    "rock_dark"
+   ]
+  },
+  {
+   "group": "Seabed_Zone1_Tiles",
+   "object": "Seabed_-0480_+0160",
+   "tris": 800,
+   "size_studs_xyz_roblox": [
+    160.0,
+    21.8,
+    160.0
+   ],
+   "materials": [
+    "sand_sunlight",
+    "sand_coral",
+    "silt_graveyard",
+    "rock_grey",
+    "rock_dark"
+   ]
+  },
+  {
+   "group": "Seabed_Zone1_Tiles",
+   "object": "Seabed_-0320_+0160",
+   "tris": 800,
+   "size_studs_xyz_roblox": [
+    160.0,
+    10.5,
+    160.0
+   ],
+   "materials": [
+    "sand_sunlight",
+    "sand_coral",
+    "silt_graveyard",
+    "rock_grey",
+    "rock_dark"
+   ]
+  },
+  {
+   "group": "Seabed_Zone1_Tiles",
+   "object": "Seabed_-0160_+0160",
+   "tris": 800,
+   "size_studs_xyz_roblox": [
+    160.0,
+    11.8,
+    160.0
+   ],
+   "materials": [
+    "sand_sunlight",
+    "sand_coral",
+    "silt_graveyard",
+    "rock_grey",
+    "rock_dark"
+   ]
+  },
+  {
+   "group": "Seabed_Zone1_Tiles",
+   "object": "Seabed_+0000_+0160",
+   "tris": 800,
+   "size_studs_xyz_roblox": [
+    160.0,
+    12.0,
+    160.0
+   ],
+   "materials": [
+    "sand_sunlight",
+    "sand_coral",
+    "silt_graveyard",
+    "rock_grey",
+    "rock_dark"
+   ]
+  },
+  {
+   "group": "Seabed_Zone1_Tiles",
+   "object": "Seabed_+0160_+0160",
+   "tris": 800,
+   "size_studs_xyz_roblox": [
+    160.0,
+    12.2,
+    160.0
+   ],
+   "materials": [
+    "sand_sunlight",
+    "sand_coral",
+    "silt_graveyard",
+    "rock_grey",
+    "rock_dark"
+   ]
+  },
+  {
+   "group": "Seabed_Zone1_Tiles",
+   "object": "Seabed_+0320_+0160",
+   "tris": 800,
+   "size_studs_xyz_roblox": [
+    160.0,
+    20.3,
+    160.0
+   ],
+   "materials": [
+    "sand_sunlight",
+    "sand_coral",
+    "silt_graveyard",
+    "rock_grey",
+    "rock_dark"
+   ]
+  },
+  {
+   "group": "Seabed_Zone1_Tiles",
+   "object": "Seabed_-0480_+0320",
+   "tris": 800,
+   "size_studs_xyz_roblox": [
+    160.0,
+    31.3,
+    160.0
+   ],
+   "materials": [
+    "sand_sunlight",
+    "sand_coral",
+    "silt_graveyard",
+    "rock_grey",
+    "rock_dark"
+   ]
+  },
+  {
+   "group": "Seabed_Zone1_Tiles",
+   "object": "Seabed_-0320_+0320",
+   "tris": 800,
+   "size_studs_xyz_roblox": [
+    160.0,
+    12.4,
+    160.0
+   ],
+   "materials": [
+    "sand_sunlight",
+    "sand_coral",
+    "silt_graveyard",
+    "rock_grey",
+    "rock_dark"
+   ]
+  },
+  {
+   "group": "Seabed_Zone1_Tiles",
+   "object": "Seabed_-0160_+0320",
+   "tris": 800,
+   "size_studs_xyz_roblox": [
+    160.0,
+    12.2,
+    160.0
+   ],
+   "materials": [
+    "sand_sunlight",
+    "sand_coral",
+    "silt_graveyard",
+    "rock_grey",
+    "rock_dark"
+   ]
+  },
+  {
+   "group": "Seabed_Zone1_Tiles",
+   "object": "Seabed_+0000_+0320",
+   "tris": 800,
+   "size_studs_xyz_roblox": [
+    160.0,
+    12.2,
+    160.0
+   ],
+   "materials": [
+    "sand_sunlight",
+    "sand_coral",
+    "silt_graveyard",
+    "rock_grey",
+    "rock_dark"
+   ]
+  },
+  {
+   "group": "Seabed_Zone1_Tiles",
+   "object": "Seabed_+0160_+0320",
+   "tris": 800,
+   "size_studs_xyz_roblox": [
+    160.0,
+    16.0,
+    160.0
+   ],
+   "materials": [
+    "sand_sunlight",
+    "sand_coral",
+    "silt_graveyard",
+    "rock_grey",
+    "rock_dark"
+   ]
+  },
+  {
+   "group": "Seabed_Zone1_Tiles",
+   "object": "Seabed_+0320_+0320",
+   "tris": 800,
+   "size_studs_xyz_roblox": [
+    160.0,
+    32.0,
+    160.0
+   ],
+   "materials": [
+    "sand_sunlight",
+    "sand_coral",
+    "silt_graveyard",
+    "rock_grey",
+    "rock_dark"
+   ]
+  },
+  {
+   "group": "Seabed_Zone1_Tiles",
+   "object": "Seabed_-0480_+0480",
+   "tris": 800,
+   "size_studs_xyz_roblox": [
+    160.0,
+    38.3,
+    160.0
+   ],
+   "materials": [
+    "sand_sunlight",
+    "sand_coral",
+    "silt_graveyard",
+    "rock_grey",
+    "rock_dark"
+   ]
+  },
+  {
+   "group": "Seabed_Zone1_Tiles",
+   "object": "Seabed_-0320_+0480",
+   "tris": 800,
+   "size_studs_xyz_roblox": [
+    160.0,
+    9.5,
+    160.0
+   ],
+   "materials": [
+    "sand_sunlight",
+    "sand_coral",
+    "silt_graveyard",
+    "rock_grey",
+    "rock_dark"
+   ]
+  },
+  {
+   "group": "Seabed_Zone1_Tiles",
+   "object": "Seabed_-0160_+0480",
+   "tris": 800,
+   "size_studs_xyz_roblox": [
+    160.0,
+    13.0,
+    160.0
+   ],
+   "materials": [
+    "sand_sunlight",
+    "sand_coral",
+    "silt_graveyard",
+    "rock_grey",
+    "rock_dark"
+   ]
+  },
+  {
+   "group": "Seabed_Zone1_Tiles",
+   "object": "Seabed_+0000_+0480",
+   "tris": 800,
+   "size_studs_xyz_roblox": [
+    160.0,
+    14.7,
+    160.0
+   ],
+   "materials": [
+    "sand_sunlight",
+    "sand_coral",
+    "silt_graveyard",
+    "rock_grey",
+    "rock_dark"
+   ]
+  },
+  {
+   "group": "Seabed_Zone1_Tiles",
+   "object": "Seabed_+0160_+0480",
+   "tris": 800,
+   "size_studs_xyz_roblox": [
+    160.0,
+    9.5,
+    160.0
+   ],
+   "materials": [
+    "sand_sunlight",
+    "sand_coral",
+    "silt_graveyard",
+    "rock_grey",
+    "rock_dark"
+   ]
+  },
+  {
+   "group": "Seabed_Zone1_Tiles",
+   "object": "Seabed_+0320_+0480",
+   "tris": 800,
+   "size_studs_xyz_roblox": [
+    160.0,
+    36.9,
+    160.0
+   ],
+   "materials": [
+    "sand_sunlight",
+    "sand_coral",
+    "silt_graveyard",
+    "rock_grey",
+    "rock_dark"
+   ]
+  },
+  {
+   "group": "Seabed_Zone2_Tiles",
+   "object": "Seabed_-0480_+0640",
+   "tris": 800,
+   "size_studs_xyz_roblox": [
+    160.0,
+    57.7,
+    160.0
+   ],
+   "materials": [
+    "sand_sunlight",
+    "sand_coral",
+    "silt_graveyard",
+    "rock_grey",
+    "rock_dark"
+   ]
+  },
+  {
+   "group": "Seabed_Zone2_Tiles",
+   "object": "Seabed_-0320_+0640",
+   "tris": 800,
+   "size_studs_xyz_roblox": [
+    160.0,
+    30.7,
+    160.0
+   ],
+   "materials": [
+    "sand_sunlight",
+    "sand_coral",
+    "silt_graveyard",
+    "rock_grey",
+    "rock_dark"
+   ]
+  },
+  {
+   "group": "Seabed_Zone2_Tiles",
+   "object": "Seabed_-0160_+0640",
+   "tris": 800,
+   "size_studs_xyz_roblox": [
+    160.0,
+    29.6,
+    160.0
+   ],
+   "materials": [
+    "sand_sunlight",
+    "sand_coral",
+    "silt_graveyard",
+    "rock_grey",
+    "rock_dark"
+   ]
+  },
+  {
+   "group": "Seabed_Zone2_Tiles",
+   "object": "Seabed_+0000_+0640",
+   "tris": 800,
+   "size_studs_xyz_roblox": [
+    160.0,
+    44.1,
+    160.0
+   ],
+   "materials": [
+    "sand_sunlight",
+    "sand_coral",
+    "silt_graveyard",
+    "rock_grey",
+    "rock_dark"
+   ]
+  },
+  {
+   "group": "Seabed_Zone2_Tiles",
+   "object": "Seabed_+0160_+0640",
+   "tris": 800,
+   "size_studs_xyz_roblox": [
+    160.0,
+    30.8,
+    160.0
+   ],
+   "materials": [
+    "sand_sunlight",
+    "sand_coral",
+    "silt_graveyard",
+    "rock_grey",
+    "rock_dark"
+   ]
+  },
+  {
+   "group": "Seabed_Zone2_Tiles",
+   "object": "Seabed_+0320_+0640",
+   "tris": 800,
+   "size_studs_xyz_roblox": [
+    160.0,
+    59.7,
+    160.0
+   ],
+   "materials": [
+    "sand_sunlight",
+    "sand_coral",
+    "silt_graveyard",
+    "rock_grey",
+    "rock_dark"
+   ]
+  },
+  {
+   "group": "Seabed_Zone2_Tiles",
+   "object": "Seabed_-0480_+0800",
+   "tris": 800,
+   "size_studs_xyz_roblox": [
+    160.0,
+    71.8,
+    160.0
+   ],
+   "materials": [
+    "sand_sunlight",
+    "sand_coral",
+    "silt_graveyard",
+    "rock_grey",
+    "rock_dark"
+   ]
+  },
+  {
+   "group": "Seabed_Zone2_Tiles",
+   "object": "Seabed_-0320_+0800",
+   "tris": 800,
+   "size_studs_xyz_roblox": [
+    160.0,
+    23.1,
+    160.0
+   ],
+   "materials": [
+    "sand_sunlight",
+    "sand_coral",
+    "silt_graveyard",
+    "rock_grey",
+    "rock_dark"
+   ]
+  },
+  {
+   "group": "Seabed_Zone2_Tiles",
+   "object": "Seabed_-0160_+0800",
+   "tris": 800,
+   "size_studs_xyz_roblox": [
+    160.0,
+    19.7,
+    160.0
+   ],
+   "materials": [
+    "sand_sunlight",
+    "sand_coral",
+    "silt_graveyard",
+    "rock_grey",
+    "rock_dark"
+   ]
+  },
+  {
+   "group": "Seabed_Zone2_Tiles",
+   "object": "Seabed_+0000_+0800",
+   "tris": 800,
+   "size_studs_xyz_roblox": [
+    160.0,
+    37.0,
+    160.0
+   ],
+   "materials": [
+    "sand_sunlight",
+    "sand_coral",
+    "silt_graveyard",
+    "rock_grey",
+    "rock_dark"
+   ]
+  },
+  {
+   "group": "Seabed_Zone2_Tiles",
+   "object": "Seabed_+0160_+0800",
+   "tris": 800,
+   "size_studs_xyz_roblox": [
+    160.0,
+    20.9,
+    160.0
+   ],
+   "materials": [
+    "sand_sunlight",
+    "sand_coral",
+    "silt_graveyard",
+    "rock_grey",
+    "rock_dark"
+   ]
+  },
+  {
+   "group": "Seabed_Zone2_Tiles",
+   "object": "Seabed_+0320_+0800",
+   "tris": 800,
+   "size_studs_xyz_roblox": [
+    160.0,
+    69.3,
+    160.0
+   ],
+   "materials": [
+    "sand_sunlight",
+    "sand_coral",
+    "silt_graveyard",
+    "rock_grey",
+    "rock_dark"
+   ]
+  },
+  {
+   "group": "Seabed_Zone2_Tiles",
+   "object": "Seabed_-0480_+0960",
+   "tris": 800,
+   "size_studs_xyz_roblox": [
+    160.0,
+    96.8,
+    160.0
+   ],
+   "materials": [
+    "sand_sunlight",
+    "sand_coral",
+    "silt_graveyard",
+    "rock_grey",
+    "rock_dark"
+   ]
+  },
+  {
+   "group": "Seabed_Zone2_Tiles",
+   "object": "Seabed_-0320_+0960",
+   "tris": 800,
+   "size_studs_xyz_roblox": [
+    160.0,
+    29.6,
+    160.0
+   ],
+   "materials": [
+    "sand_sunlight",
+    "sand_coral",
+    "silt_graveyard",
+    "rock_grey",
+    "rock_dark"
+   ]
+  },
+  {
+   "group": "Seabed_Zone2_Tiles",
+   "object": "Seabed_-0160_+0960",
+   "tris": 800,
+   "size_studs_xyz_roblox": [
+    160.0,
+    46.3,
+    160.0
+   ],
+   "materials": [
+    "sand_sunlight",
+    "sand_coral",
+    "silt_graveyard",
+    "rock_grey",
+    "rock_dark"
+   ]
+  },
+  {
+   "group": "Seabed_Zone2_Tiles",
+   "object": "Seabed_+0000_+0960",
+   "tris": 800,
+   "size_studs_xyz_roblox": [
+    160.0,
+    36.5,
+    160.0
+   ],
+   "materials": [
+    "sand_sunlight",
+    "sand_coral",
+    "silt_graveyard",
+    "rock_grey",
+    "rock_dark"
+   ]
+  },
+  {
+   "group": "Seabed_Zone2_Tiles",
+   "object": "Seabed_+0160_+0960",
+   "tris": 800,
+   "size_studs_xyz_roblox": [
+    160.0,
+    31.7,
+    160.0
+   ],
+   "materials": [
+    "sand_sunlight",
+    "sand_coral",
+    "silt_graveyard",
+    "rock_grey",
+    "rock_dark"
+   ]
+  },
+  {
+   "group": "Seabed_Zone2_Tiles",
+   "object": "Seabed_+0320_+0960",
+   "tris": 800,
+   "size_studs_xyz_roblox": [
+    160.0,
+    99.6,
+    160.0
+   ],
+   "materials": [
+    "sand_sunlight",
+    "sand_coral",
+    "silt_graveyard",
+    "rock_grey",
+    "rock_dark"
+   ]
+  },
+  {
+   "group": "Seabed_Zone2_Tiles",
+   "object": "Seabed_-0480_+1120",
+   "tris": 800,
+   "size_studs_xyz_roblox": [
+    160.0,
+    110.5,
+    160.0
+   ],
+   "materials": [
+    "sand_sunlight",
+    "sand_coral",
+    "silt_graveyard",
+    "rock_grey",
+    "rock_dark"
+   ]
+  },
+  {
+   "group": "Seabed_Zone2_Tiles",
+   "object": "Seabed_-0320_+1120",
+   "tris": 800,
+   "size_studs_xyz_roblox": [
+    160.0,
+    19.3,
+    160.0
+   ],
+   "materials": [
+    "sand_sunlight",
+    "sand_coral",
+    "silt_graveyard",
+    "rock_grey",
+    "rock_dark"
+   ]
+  },
+  {
+   "group": "Seabed_Zone2_Tiles",
+   "object": "Seabed_-0160_+1120",
+   "tris": 800,
+   "size_studs_xyz_roblox": [
+    160.0,
+    32.2,
+    160.0
+   ],
+   "materials": [
+    "sand_sunlight",
+    "sand_coral",
+    "silt_graveyard",
+    "rock_grey",
+    "rock_dark"
+   ]
+  },
+  {
+   "group": "Seabed_Zone2_Tiles",
+   "object": "Seabed_+0000_+1120",
+   "tris": 800,
+   "size_studs_xyz_roblox": [
+    160.0,
+    17.2,
+    160.0
+   ],
+   "materials": [
+    "sand_sunlight",
+    "sand_coral",
+    "silt_graveyard",
+    "rock_grey",
+    "rock_dark"
+   ]
+  },
+  {
+   "group": "Seabed_Zone2_Tiles",
+   "object": "Seabed_+0160_+1120",
+   "tris": 800,
+   "size_studs_xyz_roblox": [
+    160.0,
+    19.9,
+    160.0
+   ],
+   "materials": [
+    "sand_sunlight",
+    "sand_coral",
+    "silt_graveyard",
+    "rock_grey",
+    "rock_dark"
+   ]
+  },
+  {
+   "group": "Seabed_Zone2_Tiles",
+   "object": "Seabed_+0320_+1120",
+   "tris": 800,
+   "size_studs_xyz_roblox": [
+    160.0,
+    112.2,
+    160.0
+   ],
+   "materials": [
+    "sand_sunlight",
+    "sand_coral",
+    "silt_graveyard",
+    "rock_grey",
+    "rock_dark"
+   ]
+  },
+  {
+   "group": "Seabed_Zone3_Tiles",
+   "object": "Seabed_-0480_+1280",
+   "tris": 800,
+   "size_studs_xyz_roblox": [
+    160.0,
+    150.1,
+    160.0
+   ],
+   "materials": [
+    "sand_sunlight",
+    "sand_coral",
+    "silt_graveyard",
+    "rock_grey",
+    "rock_dark"
+   ]
+  },
+  {
+   "group": "Seabed_Zone3_Tiles",
+   "object": "Seabed_-0320_+1280",
+   "tris": 800,
+   "size_studs_xyz_roblox": [
+    160.0,
+    44.6,
+    160.0
+   ],
+   "materials": [
+    "sand_sunlight",
+    "sand_coral",
+    "silt_graveyard",
+    "rock_grey",
+    "rock_dark"
+   ]
+  },
+  {
+   "group": "Seabed_Zone3_Tiles",
+   "object": "Seabed_-0160_+1280",
+   "tris": 800,
+   "size_studs_xyz_roblox": [
+    160.0,
+    44.9,
+    160.0
+   ],
+   "materials": [
+    "sand_sunlight",
+    "sand_coral",
+    "silt_graveyard",
+    "rock_grey",
+    "rock_dark"
+   ]
+  },
+  {
+   "group": "Seabed_Zone3_Tiles",
+   "object": "Seabed_+0000_+1280",
+   "tris": 800,
+   "size_studs_xyz_roblox": [
+    160.0,
+    46.1,
+    160.0
+   ],
+   "materials": [
+    "sand_sunlight",
+    "sand_coral",
+    "silt_graveyard",
+    "rock_grey",
+    "rock_dark"
+   ]
+  },
+  {
+   "group": "Seabed_Zone3_Tiles",
+   "object": "Seabed_+0160_+1280",
+   "tris": 800,
+   "size_studs_xyz_roblox": [
+    160.0,
+    43.4,
+    160.0
+   ],
+   "materials": [
+    "sand_sunlight",
+    "sand_coral",
+    "silt_graveyard",
+    "rock_grey",
+    "rock_dark"
+   ]
+  },
+  {
+   "group": "Seabed_Zone3_Tiles",
+   "object": "Seabed_+0320_+1280",
+   "tris": 800,
+   "size_studs_xyz_roblox": [
+    160.0,
+    153.1,
+    160.0
+   ],
+   "materials": [
+    "sand_sunlight",
+    "sand_coral",
+    "silt_graveyard",
+    "rock_grey",
+    "rock_dark"
+   ]
+  },
+  {
+   "group": "Seabed_Zone3_Tiles",
+   "object": "Seabed_-0480_+1440",
+   "tris": 800,
+   "size_studs_xyz_roblox": [
+    160.0,
+    174.4,
+    160.0
+   ],
+   "materials": [
+    "sand_sunlight",
+    "sand_coral",
+    "silt_graveyard",
+    "rock_grey",
+    "rock_dark"
+   ]
+  },
+  {
+   "group": "Seabed_Zone3_Tiles",
+   "object": "Seabed_-0320_+1440",
+   "tris": 800,
+   "size_studs_xyz_roblox": [
+    160.0,
+    30.0,
+    160.0
+   ],
+   "materials": [
+    "sand_sunlight",
+    "sand_coral",
+    "silt_graveyard",
+    "rock_grey",
+    "rock_dark"
+   ]
+  },
+  {
+   "group": "Seabed_Zone3_Tiles",
+   "object": "Seabed_-0160_+1440",
+   "tris": 800,
+   "size_studs_xyz_roblox": [
+    160.0,
+    30.3,
+    160.0
+   ],
+   "materials": [
+    "sand_sunlight",
+    "sand_coral",
+    "silt_graveyard",
+    "rock_grey",
+    "rock_dark"
+   ]
+  },
+  {
+   "group": "Seabed_Zone3_Tiles",
+   "object": "Seabed_+0000_+1440",
+   "tris": 800,
+   "size_studs_xyz_roblox": [
+    160.0,
+    39.4,
+    160.0
+   ],
+   "materials": [
+    "sand_sunlight",
+    "sand_coral",
+    "silt_graveyard",
+    "rock_grey",
+    "rock_dark"
+   ]
+  },
+  {
+   "group": "Seabed_Zone3_Tiles",
+   "object": "Seabed_+0160_+1440",
+   "tris": 800,
+   "size_studs_xyz_roblox": [
+    160.0,
+    38.0,
+    160.0
+   ],
+   "materials": [
+    "sand_sunlight",
+    "sand_coral",
+    "silt_graveyard",
+    "rock_grey",
+    "rock_dark"
+   ]
+  },
+  {
+   "group": "Seabed_Zone3_Tiles",
+   "object": "Seabed_+0320_+1440",
+   "tris": 800,
+   "size_studs_xyz_roblox": [
+    160.0,
+    171.4,
+    160.0
+   ],
+   "materials": [
+    "sand_sunlight",
+    "sand_coral",
+    "silt_graveyard",
+    "rock_grey",
+    "rock_dark"
+   ]
+  },
+  {
+   "group": "Seabed_Zone3_Tiles",
+   "object": "Seabed_-0480_+1600",
+   "tris": 800,
+   "size_studs_xyz_roblox": [
+    160.0,
+    209.8,
+    160.0
+   ],
+   "materials": [
+    "sand_sunlight",
+    "sand_coral",
+    "silt_graveyard",
+    "rock_grey",
+    "rock_dark"
+   ]
+  },
+  {
+   "group": "Seabed_Zone3_Tiles",
+   "object": "Seabed_-0320_+1600",
+   "tris": 800,
+   "size_studs_xyz_roblox": [
+    160.0,
+    42.9,
+    160.0
+   ],
+   "materials": [
+    "sand_sunlight",
+    "sand_coral",
+    "silt_graveyard",
+    "rock_grey",
+    "rock_dark"
+   ]
+  },
+  {
+   "group": "Seabed_Zone3_Tiles",
+   "object": "Seabed_-0160_+1600",
+   "tris": 800,
+   "size_studs_xyz_roblox": [
+    160.0,
+    70.8,
+    160.0
+   ],
+   "materials": [
+    "sand_sunlight",
+    "sand_coral",
+    "silt_graveyard",
+    "rock_grey",
+    "rock_dark"
+   ]
+  },
+  {
+   "group": "Seabed_Zone3_Tiles",
+   "object": "Seabed_+0000_+1600",
+   "tris": 800,
+   "size_studs_xyz_roblox": [
+    160.0,
+    68.9,
+    160.0
+   ],
+   "materials": [
+    "sand_sunlight",
+    "sand_coral",
+    "silt_graveyard",
+    "rock_grey",
+    "rock_dark"
+   ]
+  },
+  {
+   "group": "Seabed_Zone3_Tiles",
+   "object": "Seabed_+0160_+1600",
+   "tris": 800,
+   "size_studs_xyz_roblox": [
+    160.0,
+    43.0,
+    160.0
+   ],
+   "materials": [
+    "sand_sunlight",
+    "sand_coral",
+    "silt_graveyard",
+    "rock_grey",
+    "rock_dark"
+   ]
+  },
+  {
+   "group": "Seabed_Zone3_Tiles",
+   "object": "Seabed_+0320_+1600",
+   "tris": 800,
+   "size_studs_xyz_roblox": [
+    160.0,
+    212.1,
+    160.0
+   ],
+   "materials": [
+    "sand_sunlight",
+    "sand_coral",
+    "silt_graveyard",
+    "rock_grey",
+    "rock_dark"
+   ]
+  },
+  {
+   "group": "Seabed_Zone3_Tiles",
+   "object": "Seabed_-0480_+1760",
+   "tris": 800,
+   "size_studs_xyz_roblox": [
+    160.0,
+    224.2,
+    160.0
+   ],
+   "materials": [
+    "sand_sunlight",
+    "sand_coral",
+    "silt_graveyard",
+    "rock_grey",
+    "rock_dark"
+   ]
+  },
+  {
+   "group": "Seabed_Zone3_Tiles",
+   "object": "Seabed_-0320_+1760",
+   "tris": 800,
+   "size_studs_xyz_roblox": [
+    160.0,
+    28.5,
+    160.0
+   ],
+   "materials": [
+    "sand_sunlight",
+    "sand_coral",
+    "silt_graveyard",
+    "rock_grey",
+    "rock_dark"
+   ]
+  },
+  {
+   "group": "Seabed_Zone3_Tiles",
+   "object": "Seabed_-0160_+1760",
+   "tris": 800,
+   "size_studs_xyz_roblox": [
+    160.0,
+    29.9,
+    160.0
+   ],
+   "materials": [
+    "sand_sunlight",
+    "sand_coral",
+    "silt_graveyard",
+    "rock_grey",
+    "rock_dark"
+   ]
+  },
+  {
+   "group": "Seabed_Zone3_Tiles",
+   "object": "Seabed_+0000_+1760",
+   "tris": 800,
+   "size_studs_xyz_roblox": [
+    160.0,
+    34.2,
+    160.0
+   ],
+   "materials": [
+    "sand_sunlight",
+    "sand_coral",
+    "silt_graveyard",
+    "rock_grey",
+    "rock_dark"
+   ]
+  },
+  {
+   "group": "Seabed_Zone3_Tiles",
+   "object": "Seabed_+0160_+1760",
+   "tris": 800,
+   "size_studs_xyz_roblox": [
+    160.0,
+    29.2,
+    160.0
+   ],
+   "materials": [
+    "sand_sunlight",
+    "sand_coral",
+    "silt_graveyard",
+    "rock_grey",
+    "rock_dark"
+   ]
+  },
+  {
+   "group": "Seabed_Zone3_Tiles",
+   "object": "Seabed_+0320_+1760",
+   "tris": 800,
+   "size_studs_xyz_roblox": [
+    160.0,
+    223.9,
+    160.0
+   ],
+   "materials": [
+    "sand_sunlight",
+    "sand_coral",
+    "silt_graveyard",
+    "rock_grey",
+    "rock_dark"
+   ]
+  },
+  {
+   "group": "Seabed_Zone3_Tiles",
+   "object": "Seabed_-0480_+1920",
+   "tris": 800,
+   "size_studs_xyz_roblox": [
+    160.0,
+    227.5,
+    160.0
+   ],
+   "materials": [
+    "sand_sunlight",
+    "sand_coral",
+    "silt_graveyard",
+    "rock_grey",
+    "rock_dark"
+   ]
+  },
+  {
+   "group": "Seabed_Zone3_Tiles",
+   "object": "Seabed_-0320_+1920",
+   "tris": 800,
+   "size_studs_xyz_roblox": [
+    160.0,
+    231.3,
+    160.0
+   ],
+   "materials": [
+    "sand_sunlight",
+    "sand_coral",
+    "silt_graveyard",
+    "rock_grey",
+    "rock_dark"
+   ]
+  },
+  {
+   "group": "Seabed_Zone3_Tiles",
+   "object": "Seabed_-0160_+1920",
+   "tris": 800,
+   "size_studs_xyz_roblox": [
+    160.0,
+    229.1,
+    160.0
+   ],
+   "materials": [
+    "sand_sunlight",
+    "sand_coral",
+    "silt_graveyard",
+    "rock_grey",
+    "rock_dark"
+   ]
+  },
+  {
+   "group": "Seabed_Zone3_Tiles",
+   "object": "Seabed_+0000_+1920",
+   "tris": 800,
+   "size_studs_xyz_roblox": [
+    160.0,
+    238.5,
+    160.0
+   ],
+   "materials": [
+    "sand_sunlight",
+    "sand_coral",
+    "silt_graveyard",
+    "rock_grey",
+    "rock_dark"
+   ]
+  },
+  {
+   "group": "Seabed_Zone3_Tiles",
+   "object": "Seabed_+0160_+1920",
+   "tris": 800,
+   "size_studs_xyz_roblox": [
+    160.0,
+    237.7,
+    160.0
+   ],
+   "materials": [
+    "sand_sunlight",
+    "sand_coral",
+    "silt_graveyard",
+    "rock_grey",
+    "rock_dark"
+   ]
+  },
+  {
+   "group": "Seabed_Zone3_Tiles",
+   "object": "Seabed_+0320_+1920",
+   "tris": 800,
+   "size_studs_xyz_roblox": [
+    160.0,
+    222.0,
+    160.0
+   ],
+   "materials": [
+    "sand_sunlight",
+    "sand_coral",
+    "silt_graveyard",
+    "rock_grey",
+    "rock_dark"
+   ]
+  }
+ ]
+}

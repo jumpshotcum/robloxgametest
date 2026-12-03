@@ -1,0 +1,2 @@
+-- Intentionally empty. A Script named "Health" in StarterCharacterScripts replaces Roblox's
+-- default health-regeneration script. HP is server-authoritative (Core/Vitals) in The Salvage.

@@ -1,0 +1,31 @@
+# CHANGELOG
+
+## world-blockout-0.1 — 2026-12-03 (branch `m1-prototype`)
+- Added `tools/blender/build_world.py` + `verify_exports.py` (bpy 5.3, headless) generating the full world
+  blockout: Main Island hub, Zone 1 Sunlight Coast, Zone 2 Coral Garden, Zone 3 Shipwreck Graveyard, Dreadjaw arena.
+- Outputs: `assets/blend/the_salvage_world.blend`, `assets/exports/world/*.fbx|*.glb`, seabed heightmap,
+  `assets/manifest/world_layout.json`, `world_objects.json`, `export_verification.json`, 7 renders in `docs/renders/`.
+- 161 objects, ≈185k tris; export re-import check 20/20 PASS. Studio import not verified (see `docs/WORLD_BLOCKOUT.md`).
+
+## m1-0.1.0 — 2026-12-03 (branch `m1-prototype`)
+
+M0
+- Recorded environment (remote cloud, no Studio/MCP/Blender) in `docs/SETUP.md`.
+- Stored Bible, master prompt and handover README unchanged in `docs/` (SHA-256 identical to uploads).
+- Rojo chosen as single script writer (`default.project.json`); `CLAUDE.md`, DECISIONS, TEST_REPORT created.
+
+M1 Prototype v0.1 (source + headless tests; Studio integration NOT RUN)
+- `src/server/Core/`: ServerConfig (centralized, stable IDs), ConfigValidator, Rng/Clock adapters (seeded/fake),
+  LootTable, NodeWorld (hidden node lifecycle, density budget, 30 s release, 60 s despawn, replacement 5–10 s at a
+  different valid point), Detection (5-step intensity, marker ≤3 studs, 15 s token), Digging (validated hits,
+  first-hit claim, private progressive reveal, atomic bag/pending reward, exactly-once), Inventory (stacks/slots),
+  Economy (server prices, idempotent sale, death penalty), Combat (urchin contact, knife hit, contribution drops,
+  respawn), Vitals (O2/HP, station refill), RateLimiter, Validate, PublicConfig (sanitized), ProfileStore
+  (in-memory, test only), GameCore (composition + remote handlers).
+- `src/server/World.luau` + `Main.server.luau`: runtime blockout (terrain sand + water, station island, dock,
+  boundaries, rocks), R6 StarterCharacter, Finn R6 NPC with ProximityPrompt, Sea Urchin, primitive detector/shovel/knife
+  tools, remotes, 10 Hz tick, HP mirroring, death/respawn.
+- `src/client/`: HUD (HP/O2/CR/bag/zone/signal/dig/toasts/pending/inventory/Finn), touch buttons, Ctrl/C descend,
+  detector polling + beep, hold-to-dig/attack, local reveal visuals, others' dig FX.
+- `tests/`: 68 tests incl. 200k-draw loot frequency check and real-time claim/despawn timing.
+- `places/TheSalvage_M1.rbxlx`: Rojo-built snapshot.

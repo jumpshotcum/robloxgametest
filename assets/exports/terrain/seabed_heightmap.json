@@ -1,0 +1,19 @@
+{
+  "image": "seabed_heightmap_16bit.png",
+  "pixel_size_studs": 4,
+  "width_px": 240,
+  "height_px": 640,
+  "roblox_region_min": [
+    -480,
+    -260.0,
+    -2080
+  ],
+  "roblox_region_max": [
+    480,
+    40.0,
+    480
+  ],
+  "height_black": -260.0,
+  "height_white": 40.0,
+  "orientation": "image top = deep north = Roblox -Z (most negative Z)"
+}
