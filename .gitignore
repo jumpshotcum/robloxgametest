@@ -7,3 +7,4 @@
 .DS_Store
 sourcemap.json
 *.blend1
+__pycache__/

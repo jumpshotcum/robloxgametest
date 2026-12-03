@@ -1,34 +1,34 @@
 [
  {
   "file": "MainIsland_Hub_Props.fbx",
-  "meshes": 20,
-  "tris": 48474,
-  "max_mesh_tris": 7812,
-  "height_studs": 71.281,
+  "meshes": 55,
+  "tris": 173660,
+  "max_mesh_tris": 7980,
+  "height_studs": 86.044,
   "ok": true
  },
  {
   "file": "MainIsland_Hub_Props.glb",
-  "meshes": 20,
-  "tris": 48474,
-  "max_mesh_tris": 7812,
-  "height_studs": 71.281,
+  "meshes": 55,
+  "tris": 173660,
+  "max_mesh_tris": 7980,
+  "height_studs": 86.044,
   "ok": true
  },
  {
   "file": "MainIsland_Terrain.fbx",
-  "meshes": 1,
-  "tris": 2868,
-  "max_mesh_tris": 2868,
-  "height_studs": 46.542,
+  "meshes": 15,
+  "tris": 27316,
+  "max_mesh_tris": 3200,
+  "height_studs": 52.635,
   "ok": true
  },
  {
   "file": "MainIsland_Terrain.glb",
-  "meshes": 1,
-  "tris": 2868,
-  "max_mesh_tris": 2868,
-  "height_studs": 46.542,
+  "meshes": 15,
+  "tris": 27316,
+  "max_mesh_tris": 3200,
+  "height_studs": 52.635,
   "ok": true
  },
  {
@@ -49,18 +49,18 @@
  },
  {
   "file": "Seabed_Zone1_Tiles.fbx",
-  "meshes": 42,
-  "tris": 33600,
+  "meshes": 68,
+  "tris": 38800,
   "max_mesh_tris": 800,
-  "height_studs": 40.373,
+  "height_studs": 40.37,
   "ok": true
  },
  {
   "file": "Seabed_Zone1_Tiles.glb",
-  "meshes": 42,
-  "tris": 33600,
+  "meshes": 68,
+  "tris": 38800,
   "max_mesh_tris": 800,
-  "height_studs": 40.373,
+  "height_studs": 40.37,
   "ok": true
  },
  {

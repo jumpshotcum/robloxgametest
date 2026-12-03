@@ -44,53 +44,258 @@
     "RENDER_FishSchools_05"
    ]
   },
+  "N:bridge_woodRound": {
+   "pack": "Kenney Nature Kit 2.1 (CC0)",
+   "count": 2,
+   "objects": [
+    "Hub_Bridges"
+   ]
+  },
+  "N:crop_carrot": {
+   "pack": "Kenney Nature Kit 2.1 (CC0)",
+   "count": 12,
+   "objects": [
+    "Hub_FarmField_02"
+   ]
+  },
+  "N:crop_melon": {
+   "pack": "Kenney Nature Kit 2.1 (CC0)",
+   "count": 12,
+   "objects": [
+    "Hub_FarmField_02",
+    "Hub_FarmField_03"
+   ]
+  },
+  "N:crop_pumpkin": {
+   "pack": "Kenney Nature Kit 2.1 (CC0)",
+   "count": 12,
+   "objects": [
+    "Hub_FarmField_02"
+   ]
+  },
+  "N:crops_cornStageD": {
+   "pack": "Kenney Nature Kit 2.1 (CC0)",
+   "count": 12,
+   "objects": [
+    "Hub_FarmField_01"
+   ]
+  },
+  "N:crops_dirtRow": {
+   "pack": "Kenney Nature Kit 2.1 (CC0)",
+   "count": 36,
+   "objects": [
+    "Hub_FarmField_01",
+    "Hub_FarmField_02",
+    "Hub_FarmField_03"
+   ]
+  },
+  "N:crops_leafsStageB": {
+   "pack": "Kenney Nature Kit 2.1 (CC0)",
+   "count": 12,
+   "objects": [
+    "Hub_FarmField_02"
+   ]
+  },
+  "N:crops_wheatStageB": {
+   "pack": "Kenney Nature Kit 2.1 (CC0)",
+   "count": 12,
+   "objects": [
+    "Hub_FarmField_01",
+    "Hub_FarmField_02"
+   ]
+  },
+  "N:fence_simple": {
+   "pack": "Kenney Nature Kit 2.1 (CC0)",
+   "count": 24,
+   "objects": [
+    "Hub_FarmField_03"
+   ]
+  },
   "N:flower_purpleA": {
    "pack": "Kenney Nature Kit 2.1 (CC0)",
-   "count": 7,
+   "count": 20,
    "objects": [
-    "Hub_Greenery"
+    "Hub_Meadow_01",
+    "Hub_Meadow_02",
+    "Hub_TownSquareDecor"
+   ]
+  },
+  "N:flower_purpleB": {
+   "pack": "Kenney Nature Kit 2.1 (CC0)",
+   "count": 20,
+   "objects": [
+    "Hub_CaptainMorgan_HarborOffice",
+    "Hub_Cottage_1",
+    "Hub_Cottage_3",
+    "Hub_Marina_EquipmentShop",
+    "Hub_PathDecor_01",
+    "Hub_PathDecor_02",
+    "Hub_Silas_ForestCabin",
+    "Hub_Storage"
+   ]
+  },
+  "N:flower_purpleC": {
+   "pack": "Kenney Nature Kit 2.1 (CC0)",
+   "count": 19,
+   "objects": [
+    "Hub_Meadow_01",
+    "Hub_Meadow_02"
    ]
   },
   "N:flower_redA": {
    "pack": "Kenney Nature Kit 2.1 (CC0)",
-   "count": 9,
+   "count": 16,
    "objects": [
-    "Hub_Greenery"
+    "Hub_Meadow_01",
+    "Hub_Meadow_02",
+    "Hub_TownSquareDecor"
+   ]
+  },
+  "N:flower_redB": {
+   "pack": "Kenney Nature Kit 2.1 (CC0)",
+   "count": 29,
+   "objects": [
+    "Hub_CaptainMorgan_HarborOffice",
+    "Hub_Cottage_1",
+    "Hub_Cottage_2",
+    "Hub_Cottage_3",
+    "Hub_Cottage_4",
+    "Hub_PathDecor_01",
+    "Hub_PathDecor_02",
+    "Hub_Silas_ForestCabin",
+    "Hub_Storage"
+   ]
+  },
+  "N:flower_redC": {
+   "pack": "Kenney Nature Kit 2.1 (CC0)",
+   "count": 29,
+   "objects": [
+    "Hub_CaptainMorgan_HarborOffice",
+    "Hub_Cottage_1",
+    "Hub_Cottage_2",
+    "Hub_Cottage_3",
+    "Hub_Cottage_4",
+    "Hub_Marina_EquipmentShop",
+    "Hub_Meadow_01",
+    "Hub_Meadow_02",
+    "Hub_Storage"
    ]
   },
   "N:flower_yellowA": {
    "pack": "Kenney Nature Kit 2.1 (CC0)",
-   "count": 7,
+   "count": 8,
    "objects": [
-    "Hub_Greenery"
+    "Hub_Meadow_01",
+    "Hub_Meadow_02",
+    "Hub_TownSquareDecor"
+   ]
+  },
+  "N:flower_yellowB": {
+   "pack": "Kenney Nature Kit 2.1 (CC0)",
+   "count": 24,
+   "objects": [
+    "Hub_CaptainMorgan_HarborOffice",
+    "Hub_Cottage_1",
+    "Hub_Cottage_2",
+    "Hub_Cottage_3",
+    "Hub_PathDecor_01",
+    "Hub_PathDecor_02",
+    "Hub_Silas_ForestCabin",
+    "Hub_Storage"
+   ]
+  },
+  "N:flower_yellowC": {
+   "pack": "Kenney Nature Kit 2.1 (CC0)",
+   "count": 11,
+   "objects": [
+    "Hub_PathDecor_01",
+    "Hub_PathDecor_02"
    ]
   },
   "N:grass_large": {
    "pack": "Kenney Nature Kit 2.1 (CC0)",
-   "count": 10,
+   "count": 19,
    "objects": [
-    "Hub_Greenery"
+    "Hub_Meadow_01",
+    "Hub_Meadow_02"
+   ]
+  },
+  "N:lily_large": {
+   "pack": "Kenney Nature Kit 2.1 (CC0)",
+   "count": 7,
+   "objects": [
+    "Hub_LakeDecor"
+   ]
+  },
+  "N:lily_small": {
+   "pack": "Kenney Nature Kit 2.1 (CC0)",
+   "count": 3,
+   "objects": [
+    "Hub_LakeDecor"
+   ]
+  },
+  "N:log_stack": {
+   "pack": "Kenney Nature Kit 2.1 (CC0)",
+   "count": 2,
+   "objects": [
+    "Hub_Bram_Forge",
+    "Hub_Farm_Barn"
+   ]
+  },
+  "N:mushroom_red": {
+   "pack": "Kenney Nature Kit 2.1 (CC0)",
+   "count": 22,
+   "objects": [
+    "Hub_Meadow_01",
+    "Hub_Meadow_02"
    ]
   },
   "N:plant_bush": {
    "pack": "Kenney Nature Kit 2.1 (CC0)",
-   "count": 12,
+   "count": 11,
    "objects": [
-    "Hub_Greenery"
+    "Hub_Meadow_01",
+    "Hub_Meadow_02"
    ]
   },
   "N:plant_bushDetailed": {
    "pack": "Kenney Nature Kit 2.1 (CC0)",
    "count": 10,
    "objects": [
-    "Hub_Greenery"
+    "Hub_Cottage_2",
+    "Hub_Cottage_3",
+    "Hub_Cottage_4",
+    "Hub_Marina_EquipmentShop"
    ]
   },
   "N:plant_bushLarge": {
    "pack": "Kenney Nature Kit 2.1 (CC0)",
-   "count": 7,
+   "count": 18,
    "objects": [
-    "Hub_Greenery"
+    "Hub_Meadow_01",
+    "Hub_Meadow_02"
+   ]
+  },
+  "N:plant_flatShort": {
+   "pack": "Kenney Nature Kit 2.1 (CC0)",
+   "count": 16,
+   "objects": [
+    "Hub_PathDecor_01",
+    "Hub_PathDecor_02"
+   ]
+  },
+  "N:pot_large": {
+   "pack": "Kenney Nature Kit 2.1 (CC0)",
+   "count": 8,
+   "objects": [
+    "Hub_TownSquareDecor"
+   ]
+  },
+  "N:sign": {
+   "pack": "Kenney Nature Kit 2.1 (CC0)",
+   "count": 4,
+   "objects": [
+    "Hub_Signposts"
    ]
   },
   "N:statue_block": {
@@ -165,11 +370,81 @@
     "Z3_SunkenKingdomStatues_3"
    ]
   },
-  "P:barrel": {
-   "pack": "Kenney Pirate Kit 2.1 (CC0)",
+  "N:stone_largeA": {
+   "pack": "Kenney Nature Kit 2.1 (CC0)",
+   "count": 6,
+   "objects": [
+    "Hub_LakeDecor"
+   ]
+  },
+  "N:stone_largeB": {
+   "pack": "Kenney Nature Kit 2.1 (CC0)",
+   "count": 4,
+   "objects": [
+    "Hub_LakeDecor"
+   ]
+  },
+  "N:stump_round": {
+   "pack": "Kenney Nature Kit 2.1 (CC0)",
+   "count": 16,
+   "objects": [
+    "Hub_Meadow_01",
+    "Hub_Meadow_02"
+   ]
+  },
+  "N:tree_default": {
+   "pack": "Kenney Nature Kit 2.1 (CC0)",
+   "count": 30,
+   "objects": [
+    "Hub_Trees_01",
+    "Hub_Trees_02",
+    "Hub_Trees_03",
+    "Hub_Trees_04",
+    "Hub_Trees_05"
+   ]
+  },
+  "N:tree_detailed": {
+   "pack": "Kenney Nature Kit 2.1 (CC0)",
    "count": 23,
    "objects": [
+    "Hub_Trees_01",
+    "Hub_Trees_02",
+    "Hub_Trees_03",
+    "Hub_Trees_04",
+    "Hub_Trees_05"
+   ]
+  },
+  "N:tree_fat": {
+   "pack": "Kenney Nature Kit 2.1 (CC0)",
+   "count": 44,
+   "objects": [
+    "Hub_Trees_01",
+    "Hub_Trees_02",
+    "Hub_Trees_03",
+    "Hub_Trees_04"
+   ]
+  },
+  "N:tree_oak": {
+   "pack": "Kenney Nature Kit 2.1 (CC0)",
+   "count": 41,
+   "objects": [
+    "Hub_Trees_01",
+    "Hub_Trees_02",
+    "Hub_Trees_03",
+    "Hub_Trees_04",
+    "Hub_Trees_05"
+   ]
+  },
+  "P:barrel": {
+   "pack": "Kenney Pirate Kit 2.1 (CC0)",
+   "count": 30,
+   "objects": [
+    "Hub_Bram_Forge",
+    "Hub_Farm_Barn",
+    "Hub_Finn_SalvageStall",
     "Hub_HarborLife",
+    "Hub_Marina_EquipmentShop",
+    "Hub_Storage",
     "Z1_SmallBoatWrecks",
     "Z3_KitDebris_01",
     "Z3_KitDebris_02"
@@ -192,8 +467,9 @@
   },
   "P:bottle-large": {
    "pack": "Kenney Pirate Kit 2.1 (CC0)",
-   "count": 3,
+   "count": 4,
    "objects": [
+    "Hub_Finn_SalvageStall",
     "Z1_SmallBoatWrecks",
     "Z3_KitDebris_01",
     "Z3_KitDebris_02"
@@ -224,9 +500,11 @@
   },
   "P:crate": {
    "pack": "Kenney Pirate Kit 2.1 (CC0)",
-   "count": 14,
+   "count": 19,
    "objects": [
+    "Hub_Finn_SalvageStall",
     "Hub_HarborLife",
+    "Hub_Storage",
     "Z1_SmallBoatWrecks",
     "Z3_KitDebris_01",
     "Z3_KitDebris_02"
@@ -234,7 +512,7 @@
   },
   "P:crate-bottles": {
    "pack": "Kenney Pirate Kit 2.1 (CC0)",
-   "count": 12,
+   "count": 13,
    "objects": [
     "Hub_HarborLife",
     "Z1_SmallBoatWrecks",
@@ -242,11 +520,11 @@
     "Z3_KitDebris_02"
    ]
   },
-  "P:grass-plant": {
+  "P:flag-high": {
    "pack": "Kenney Pirate Kit 2.1 (CC0)",
-   "count": 8,
+   "count": 1,
    "objects": [
-    "Hub_Greenery"
+    "Hub_CaptainMorgan_HarborOffice"
    ]
   },
   "P:mast": {
@@ -259,7 +537,7 @@
   },
   "P:palm-bend": {
    "pack": "Kenney Pirate Kit 2.1 (CC0)",
-   "count": 5,
+   "count": 11,
    "objects": [
     "Hub_Palms_01",
     "Hub_Palms_02",
@@ -268,7 +546,7 @@
   },
   "P:palm-detailed-bend": {
    "pack": "Kenney Pirate Kit 2.1 (CC0)",
-   "count": 16,
+   "count": 13,
    "objects": [
     "Hub_Palms_01",
     "Hub_Palms_02",
@@ -286,7 +564,7 @@
   },
   "P:palm-straight": {
    "pack": "Kenney Pirate Kit 2.1 (CC0)",
-   "count": 6,
+   "count": 9,
    "objects": [
     "Hub_Palms_01",
     "Hub_Palms_02",
@@ -295,14 +573,15 @@
   },
   "P:rocks-a": {
    "pack": "Kenney Pirate Kit 2.1 (CC0)",
-   "count": 4,
+   "count": 7,
    "objects": [
-    "Hub_ShoreRocks_01"
+    "Hub_ShoreRocks_01",
+    "Hub_ShoreRocks_02"
    ]
   },
   "P:rocks-b": {
    "pack": "Kenney Pirate Kit 2.1 (CC0)",
-   "count": 3,
+   "count": 11,
    "objects": [
     "Hub_ShoreRocks_01",
     "Hub_ShoreRocks_02"
@@ -310,7 +589,7 @@
   },
   "P:rocks-sand-a": {
    "pack": "Kenney Pirate Kit 2.1 (CC0)",
-   "count": 19,
+   "count": 17,
    "objects": [
     "Hub_ShoreRocks_01",
     "Hub_ShoreRocks_02",
@@ -322,7 +601,7 @@
   },
   "P:rocks-sand-b": {
    "pack": "Kenney Pirate Kit 2.1 (CC0)",
-   "count": 18,
+   "count": 12,
    "objects": [
     "Hub_ShoreRocks_01",
     "Hub_ShoreRocks_02",
@@ -334,10 +613,9 @@
   },
   "P:rocks-sand-c": {
    "pack": "Kenney Pirate Kit 2.1 (CC0)",
-   "count": 21,
+   "count": 20,
    "objects": [
     "Hub_ShoreRocks_01",
-    "Hub_ShoreRocks_02",
     "Z1_KitRocks_01",
     "Z1_KitRocks_03",
     "Z1_KitRocks_04"
@@ -409,8 +687,9 @@
   },
   "Q:Rock_Medium_1": {
    "pack": "Quaternius Stylized Nature MegaKit Standard (CC0)",
-   "count": 27,
+   "count": 29,
    "objects": [
+    "Hub_LakeDecor",
     "Z1_KitRocks_01",
     "Z1_KitRocks_02",
     "Z1_KitRocks_03",
@@ -421,8 +700,9 @@
   },
   "Q:Rock_Medium_2": {
    "pack": "Quaternius Stylized Nature MegaKit Standard (CC0)",
-   "count": 28,
+   "count": 30,
    "objects": [
+    "Hub_LakeDecor",
     "Z1_KitRocks_01",
     "Z1_KitRocks_02",
     "Z1_KitRocks_03",
@@ -444,6 +724,346 @@
     "Z2_KitReef_02"
    ]
   },
+  "T:_gable_tri": {
+   "pack": "Original gable fill (Kenney Fantasy Town colormap, CC0)",
+   "count": 20,
+   "objects": [
+    "Hub_Bram_Forge",
+    "Hub_CaptainMorgan_HarborOffice",
+    "Hub_Cottage_1",
+    "Hub_Cottage_2",
+    "Hub_Cottage_3",
+    "Hub_Cottage_4",
+    "Hub_Farm_Barn",
+    "Hub_Marina_EquipmentShop",
+    "Hub_Reed_Museum",
+    "Hub_Storage"
+   ]
+  },
+  "T:banner-green": {
+   "pack": "Kenney Fantasy Town Kit 2.0 (CC0)",
+   "count": 2,
+   "objects": [
+    "Hub_CaptainMorgan_HarborOffice"
+   ]
+  },
+  "T:banner-red": {
+   "pack": "Kenney Fantasy Town Kit 2.0 (CC0)",
+   "count": 2,
+   "objects": [
+    "Hub_Reed_Museum"
+   ]
+  },
+  "T:cart": {
+   "pack": "Kenney Fantasy Town Kit 2.0 (CC0)",
+   "count": 1,
+   "objects": [
+    "Hub_Bram_Forge"
+   ]
+  },
+  "T:cart-high": {
+   "pack": "Kenney Fantasy Town Kit 2.0 (CC0)",
+   "count": 1,
+   "objects": [
+    "Hub_Farm_Barn"
+   ]
+  },
+  "T:chimney": {
+   "pack": "Kenney Fantasy Town Kit 2.0 (CC0)",
+   "count": 8,
+   "objects": [
+    "Hub_Bram_Forge",
+    "Hub_CaptainMorgan_HarborOffice",
+    "Hub_Cottage_1",
+    "Hub_Cottage_2",
+    "Hub_Cottage_3",
+    "Hub_Cottage_4",
+    "Hub_Marina_EquipmentShop"
+   ]
+  },
+  "T:chimney-base": {
+   "pack": "Kenney Fantasy Town Kit 2.0 (CC0)",
+   "count": 1,
+   "objects": [
+    "Hub_Bram_Forge"
+   ]
+  },
+  "T:chimney-top": {
+   "pack": "Kenney Fantasy Town Kit 2.0 (CC0)",
+   "count": 7,
+   "objects": [
+    "Hub_Bram_Forge",
+    "Hub_CaptainMorgan_HarborOffice",
+    "Hub_Cottage_1",
+    "Hub_Cottage_2",
+    "Hub_Cottage_3",
+    "Hub_Cottage_4",
+    "Hub_Marina_EquipmentShop"
+   ]
+  },
+  "T:fountain-round-detail": {
+   "pack": "Kenney Fantasy Town Kit 2.0 (CC0)",
+   "count": 1,
+   "objects": [
+    "Hub_TownSquareDecor"
+   ]
+  },
+  "T:lantern": {
+   "pack": "Kenney Fantasy Town Kit 2.0 (CC0)",
+   "count": 35,
+   "objects": [
+    "Hub_PathDecor_01",
+    "Hub_PathDecor_02",
+    "Hub_TownSquareDecor"
+   ]
+  },
+  "T:overhang": {
+   "pack": "Kenney Fantasy Town Kit 2.0 (CC0)",
+   "count": 22,
+   "objects": [
+    "Hub_CaptainMorgan_HarborOffice",
+    "Hub_Cottage_1",
+    "Hub_Cottage_3",
+    "Hub_Farm_Windmill",
+    "Hub_Marina_EquipmentShop",
+    "Hub_Reed_Museum"
+   ]
+  },
+  "T:pillar-stone": {
+   "pack": "Kenney Fantasy Town Kit 2.0 (CC0)",
+   "count": 8,
+   "objects": [
+    "Hub_Reed_Museum"
+   ]
+  },
+  "T:roof": {
+   "pack": "Kenney Fantasy Town Kit 2.0 (CC0)",
+   "count": 12,
+   "objects": [
+    "Hub_Cottage_1",
+    "Hub_Cottage_3",
+    "Hub_Cottage_4"
+   ]
+  },
+  "T:roof-gable": {
+   "pack": "Kenney Fantasy Town Kit 2.0 (CC0)",
+   "count": 2,
+   "objects": [
+    "Hub_Silas_ForestCabin"
+   ]
+  },
+  "T:roof-high": {
+   "pack": "Kenney Fantasy Town Kit 2.0 (CC0)",
+   "count": 40,
+   "objects": [
+    "Hub_Bram_Forge",
+    "Hub_CaptainMorgan_HarborOffice",
+    "Hub_Cottage_2",
+    "Hub_Farm_Barn",
+    "Hub_Marina_EquipmentShop",
+    "Hub_Reed_Museum",
+    "Hub_Storage"
+   ]
+  },
+  "T:roof-high-gable": {
+   "pack": "Kenney Fantasy Town Kit 2.0 (CC0)",
+   "count": 1,
+   "objects": [
+    "Hub_Farm_Windmill"
+   ]
+  },
+  "T:stairs-wide-stone": {
+   "pack": "Kenney Fantasy Town Kit 2.0 (CC0)",
+   "count": 1,
+   "objects": [
+    "Hub_Reed_Museum"
+   ]
+  },
+  "T:stall-bench": {
+   "pack": "Kenney Fantasy Town Kit 2.0 (CC0)",
+   "count": 4,
+   "objects": [
+    "Hub_TownSquareDecor"
+   ]
+  },
+  "T:stall-green": {
+   "pack": "Kenney Fantasy Town Kit 2.0 (CC0)",
+   "count": 1,
+   "objects": [
+    "Hub_Marina_EquipmentShop"
+   ]
+  },
+  "T:stall-red": {
+   "pack": "Kenney Fantasy Town Kit 2.0 (CC0)",
+   "count": 2,
+   "objects": [
+    "Hub_Finn_SalvageStall"
+   ]
+  },
+  "T:stall-stool": {
+   "pack": "Kenney Fantasy Town Kit 2.0 (CC0)",
+   "count": 2,
+   "objects": [
+    "Hub_Finn_SalvageStall",
+    "Hub_Marina_EquipmentShop"
+   ]
+  },
+  "T:tree": {
+   "pack": "Kenney Fantasy Town Kit 2.0 (CC0)",
+   "count": 58,
+   "objects": [
+    "Hub_Trees_01",
+    "Hub_Trees_02",
+    "Hub_Trees_05"
+   ]
+  },
+  "T:tree-high-round": {
+   "pack": "Kenney Fantasy Town Kit 2.0 (CC0)",
+   "count": 38,
+   "objects": [
+    "Hub_Trees_01",
+    "Hub_Trees_02",
+    "Hub_Trees_03",
+    "Hub_Trees_04",
+    "Hub_Trees_05"
+   ]
+  },
+  "T:wall": {
+   "pack": "Kenney Fantasy Town Kit 2.0 (CC0)",
+   "count": 22,
+   "objects": [
+    "Hub_Bram_Forge",
+    "Hub_CaptainMorgan_HarborOffice",
+    "Hub_Cottage_1",
+    "Hub_Farm_Windmill",
+    "Hub_Marina_EquipmentShop",
+    "Hub_Reed_Museum"
+   ]
+  },
+  "T:wall-door": {
+   "pack": "Kenney Fantasy Town Kit 2.0 (CC0)",
+   "count": 7,
+   "objects": [
+    "Hub_Bram_Forge",
+    "Hub_CaptainMorgan_HarborOffice",
+    "Hub_Cottage_1",
+    "Hub_Cottage_3",
+    "Hub_Farm_Windmill",
+    "Hub_Marina_EquipmentShop",
+    "Hub_Reed_Museum"
+   ]
+  },
+  "T:wall-window-glass": {
+   "pack": "Kenney Fantasy Town Kit 2.0 (CC0)",
+   "count": 7,
+   "objects": [
+    "Hub_Marina_EquipmentShop",
+    "Hub_Reed_Museum"
+   ]
+  },
+  "T:wall-window-round": {
+   "pack": "Kenney Fantasy Town Kit 2.0 (CC0)",
+   "count": 4,
+   "objects": [
+    "Hub_Reed_Museum"
+   ]
+  },
+  "T:wall-window-shutters": {
+   "pack": "Kenney Fantasy Town Kit 2.0 (CC0)",
+   "count": 14,
+   "objects": [
+    "Hub_CaptainMorgan_HarborOffice",
+    "Hub_Cottage_1",
+    "Hub_Cottage_3",
+    "Hub_Farm_Windmill",
+    "Hub_Marina_EquipmentShop"
+   ]
+  },
+  "T:wall-window-small": {
+   "pack": "Kenney Fantasy Town Kit 2.0 (CC0)",
+   "count": 10,
+   "objects": [
+    "Hub_Bram_Forge",
+    "Hub_CaptainMorgan_HarborOffice",
+    "Hub_Cottage_3",
+    "Hub_Farm_Windmill"
+   ]
+  },
+  "T:wall-window-stone": {
+   "pack": "Kenney Fantasy Town Kit 2.0 (CC0)",
+   "count": 10,
+   "objects": [
+    "Hub_Bram_Forge",
+    "Hub_Reed_Museum"
+   ]
+  },
+  "T:wall-wood": {
+   "pack": "Kenney Fantasy Town Kit 2.0 (CC0)",
+   "count": 35,
+   "objects": [
+    "Hub_CaptainMorgan_HarborOffice",
+    "Hub_Cottage_1",
+    "Hub_Cottage_2",
+    "Hub_Cottage_3",
+    "Hub_Cottage_4",
+    "Hub_Farm_Barn",
+    "Hub_Farm_Windmill",
+    "Hub_Marina_EquipmentShop",
+    "Hub_Silas_ForestCabin",
+    "Hub_Storage"
+   ]
+  },
+  "T:wall-wood-door": {
+   "pack": "Kenney Fantasy Town Kit 2.0 (CC0)",
+   "count": 5,
+   "objects": [
+    "Hub_Cottage_2",
+    "Hub_Cottage_4",
+    "Hub_Farm_Barn",
+    "Hub_Silas_ForestCabin",
+    "Hub_Storage"
+   ]
+  },
+  "T:wall-wood-window-round": {
+   "pack": "Kenney Fantasy Town Kit 2.0 (CC0)",
+   "count": 17,
+   "objects": [
+    "Hub_CaptainMorgan_HarborOffice",
+    "Hub_Cottage_1",
+    "Hub_Cottage_3",
+    "Hub_Cottage_4",
+    "Hub_Farm_Windmill",
+    "Hub_Marina_EquipmentShop"
+   ]
+  },
+  "T:wall-wood-window-shutters": {
+   "pack": "Kenney Fantasy Town Kit 2.0 (CC0)",
+   "count": 19,
+   "objects": [
+    "Hub_CaptainMorgan_HarborOffice",
+    "Hub_Cottage_1",
+    "Hub_Cottage_2",
+    "Hub_Cottage_3",
+    "Hub_Marina_EquipmentShop",
+    "Hub_Silas_ForestCabin"
+   ]
+  },
+  "T:wall-wood-window-small": {
+   "pack": "Kenney Fantasy Town Kit 2.0 (CC0)",
+   "count": 8,
+   "objects": [
+    "Hub_Farm_Barn",
+    "Hub_Silas_ForestCabin",
+    "Hub_Storage"
+   ]
+  },
+  "T:windmill": {
+   "pack": "Kenney Fantasy Town Kit 2.0 (CC0)",
+   "count": 1,
+   "objects": [
+    "Hub_Farm_Windmill"
+   ]
+  },
   "W:boat-fishing-small": {
    "pack": "Kenney Watercraft Pack 2.0 (CC0)",
    "count": 3,
@@ -461,7 +1081,7 @@
   },
   "W:buoy": {
    "pack": "Kenney Watercraft Pack 2.0 (CC0)",
-   "count": 6,
+   "count": 8,
    "objects": [
     "Hub_HarborLife"
    ]

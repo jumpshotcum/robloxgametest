@@ -11,6 +11,7 @@ listed below. In-game M1 visuals are still the runtime primitives in the table a
 | Watercraft Pack 2.0 | Kenney | CC0 | `assets/thirdparty/kenney_watercraft_kit/` | same |
 | Nature Kit 2.1 | Kenney | CC0 | `assets/thirdparty/kenney_nature_kit/` | same |
 | Stylized Nature MegaKit (Standard) | Quaternius | CC0 | `assets/thirdparty/quaternius_stylized_nature_megakit/` | same |
+| Fantasy Town Kit 2.0 | Kenney | CC0 | `assets/thirdparty/kenney_fantasy_town_kit/` | same (hub buildings via `tools/blender/townkit.py`) |
 | Animated Fish Pack | Quaternius | CC0 | `assets/thirdparty/quaternius_animated_fish/` | render only |
 
 Sources and zip SHA-256: `assets/thirdparty/README.md`. Credit line for the game: "3D models: Kenney (kenney.nl), Quaternius (quaternius.com) — CC0".

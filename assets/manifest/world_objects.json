@@ -4,148 +4,755 @@
  "objects": [
   {
    "group": "MainIsland_Terrain",
-   "object": "MainIsland_Terrain",
-   "tris": 2868,
+   "object": "MainIsland_Terrain_-320_-400",
+   "tris": 502,
    "size_studs_xyz_roblox": [
-    400.0,
-    46.5,
-    400.0
+    84.0,
+    28.4,
+    88.0
    ],
    "materials": [
     "island_grass",
-    "island_beach"
+    "island_beach",
+    "rock_grey"
+   ]
+  },
+  {
+   "group": "MainIsland_Terrain",
+   "object": "MainIsland_Terrain_-160_-400",
+   "tris": 2412,
+   "size_studs_xyz_roblox": [
+    160.0,
+    42.9,
+    132.0
+   ],
+   "materials": [
+    "island_grass",
+    "island_beach",
+    "rock_grey"
+   ]
+  },
+  {
+   "group": "MainIsland_Terrain",
+   "object": "MainIsland_Terrain_+000_-400",
+   "tris": 2336,
+   "size_studs_xyz_roblox": [
+    160.0,
+    42.0,
+    132.0
+   ],
+   "materials": [
+    "island_grass",
+    "island_beach",
+    "rock_grey"
+   ]
+  },
+  {
+   "group": "MainIsland_Terrain",
+   "object": "MainIsland_Terrain_+160_-400",
+   "tris": 688,
+   "size_studs_xyz_roblox": [
+    100.0,
+    31.0,
+    88.0
+   ],
+   "materials": [
+    "island_grass",
+    "island_beach",
+    "rock_grey"
+   ]
+  },
+  {
+   "group": "MainIsland_Terrain",
+   "object": "MainIsland_Terrain_-320_-240",
+   "tris": 2164,
+   "size_studs_xyz_roblox": [
+    116.0,
+    52.3,
+    160.0
+   ],
+   "materials": [
+    "island_grass",
+    "island_beach",
+    "rock_grey"
+   ]
+  },
+  {
+   "group": "MainIsland_Terrain",
+   "object": "MainIsland_Terrain_-160_-240",
+   "tris": 3200,
+   "size_studs_xyz_roblox": [
+    160.0,
+    20.1,
+    160.0
+   ],
+   "materials": [
+    "island_grass",
+    "island_beach",
+    "rock_grey"
+   ]
+  },
+  {
+   "group": "MainIsland_Terrain",
+   "object": "MainIsland_Terrain_+000_-240",
+   "tris": 3200,
+   "size_studs_xyz_roblox": [
+    160.0,
+    12.2,
+    160.0
+   ],
+   "materials": [
+    "island_grass",
+    "island_beach",
+    "rock_grey"
+   ]
+  },
+  {
+   "group": "MainIsland_Terrain",
+   "object": "MainIsland_Terrain_+160_-240",
+   "tris": 2438,
+   "size_studs_xyz_roblox": [
+    128.0,
+    42.6,
+    160.0
+   ],
+   "materials": [
+    "island_grass",
+    "island_beach",
+    "rock_grey"
+   ]
+  },
+  {
+   "group": "MainIsland_Terrain",
+   "object": "MainIsland_Terrain_-320_-080",
+   "tris": 1382,
+   "size_studs_xyz_roblox": [
+    100.0,
+    39.0,
+    156.0
+   ],
+   "materials": [
+    "island_grass",
+    "island_beach",
+    "rock_grey"
+   ]
+  },
+  {
+   "group": "MainIsland_Terrain",
+   "object": "MainIsland_Terrain_-160_-080",
+   "tris": 3200,
+   "size_studs_xyz_roblox": [
+    160.0,
+    41.3,
+    160.0
+   ],
+   "materials": [
+    "island_grass",
+    "island_beach",
+    "rock_grey"
+   ]
+  },
+  {
+   "group": "MainIsland_Terrain",
+   "object": "MainIsland_Terrain_+000_-080",
+   "tris": 3200,
+   "size_studs_xyz_roblox": [
+    160.0,
+    38.6,
+    160.0
+   ],
+   "materials": [
+    "island_grass",
+    "island_beach",
+    "rock_grey"
+   ]
+  },
+  {
+   "group": "MainIsland_Terrain",
+   "object": "MainIsland_Terrain_+160_-080",
+   "tris": 1384,
+   "size_studs_xyz_roblox": [
+    116.0,
+    39.7,
+    160.0
+   ],
+   "materials": [
+    "island_grass",
+    "island_beach",
+    "rock_grey"
+   ]
+  },
+  {
+   "group": "MainIsland_Terrain",
+   "object": "MainIsland_Terrain_-160_+080",
+   "tris": 466,
+   "size_studs_xyz_roblox": [
+    148.0,
+    23.4,
+    40.0
+   ],
+   "materials": [
+    "island_grass",
+    "island_beach",
+    "rock_grey"
+   ]
+  },
+  {
+   "group": "MainIsland_Terrain",
+   "object": "MainIsland_Terrain_+000_+080",
+   "tris": 738,
+   "size_studs_xyz_roblox": [
+    160.0,
+    24.2,
+    44.0
+   ],
+   "materials": [
+    "island_grass",
+    "island_beach",
+    "rock_grey"
+   ]
+  },
+  {
+   "group": "MainIsland_Terrain",
+   "object": "MainIsland_Terrain_+160_+080",
+   "tris": 6,
+   "size_studs_xyz_roblox": [
+    8.0,
+    3.3,
+    8.0
+   ],
+   "materials": [
+    "island_grass",
+    "island_beach",
+    "rock_grey"
    ]
   },
   {
    "group": "MainIsland_Hub_Props",
-   "object": "Hub_SpawnPlaza",
-   "tris": 120,
+   "object": "Hub_TownSquare",
+   "tris": 108,
    "size_studs_xyz_roblox": [
-    32.0,
-    1.2,
-    32.0
+    40.0,
+    1.0,
+    40.0
    ],
    "materials": [
-    "stone_hub",
-    "wall_teal"
+    "path_cobble"
+   ]
+  },
+  {
+   "group": "MainIsland_Hub_Props",
+   "object": "Hub_TownSquareDecor",
+   "tris": 5080,
+   "size_studs_xyz_roblox": [
+    36.4,
+    7.8,
+    38.1
+   ],
+   "materials": [
+    "pk_kenney_fantasy_town_kit_Water",
+    "pk_kenney_fantasy_town_kit_colormap",
+    "pk_kenney_fantasy_town_kit_colormap.001",
+    "pk_kenney_fantasy_town_kit_colormap.002",
+    "pk_kenney_nature_kit_wood",
+    "pk_kenney_nature_kit_woodBarkDark",
+    "pk_kenney_nature_kit_grass",
+    "pk_kenney_nature_kit_colorPurple",
+    "pk_kenney_nature_kit_grass.001",
+    "pk_kenney_nature_kit_colorYellow",
+    "pk_kenney_nature_kit_grass.002",
+    "pk_kenney_nature_kit_colorRed"
+   ]
+  },
+  {
+   "group": "MainIsland_Hub_Props",
+   "object": "Hub_CaptainMorgan_HarborOffice_Foundation",
+   "tris": 24,
+   "size_studs_xyz_roblox": [
+    19.0,
+    3.1,
+    30.0
+   ],
+   "materials": [
+    "stone_hub"
    ]
   },
   {
    "group": "MainIsland_Hub_Props",
    "object": "Hub_CaptainMorgan_HarborOffice",
-   "tris": 140,
+   "tris": 4836,
    "size_studs_xyz_roblox": [
-    24.6,
-    19.5,
-    18.3
+    34.3,
+    40.3,
+    33.5
    ],
    "materials": [
-    "stone_hub",
-    "wall_plaster",
-    "roof_blue",
-    "wood_plank",
-    "wall_teal",
-    "flag_orange"
+    "pk_kenney_fantasy_town_kit_colormap.004",
+    "pk_kenney_fantasy_town_kit_colormap.005",
+    "pk_kenney_fantasy_town_kit_colormap.006",
+    "pk_kenney_fantasy_town_kit_colormap.007",
+    "pk_kenney_fantasy_town_kit_colormap.008",
+    "pk_kenney_fantasy_town_kit_colormap.009",
+    "pk_kenney_fantasy_town_kit_colormap.003",
+    "pk_kenney_fantasy_town_kit_colormap.010",
+    "pk_kenney_fantasy_town_kit_colormap.011",
+    "pk_kenney_fantasy_town_kit_colormap.012",
+    "pk_kenney_fantasy_town_kit_colormap.013",
+    "pk_kenney_fantasy_town_kit_colormap.014",
+    "pk_kenney_pirate_kit_colormap",
+    "pk_kenney_nature_kit_grass.003",
+    "pk_kenney_nature_kit_colorRed.001",
+    "pk_kenney_nature_kit_colorWhite",
+    "pk_kenney_nature_kit_grass.004",
+    "pk_kenney_nature_kit_colorYellow.001",
+    "pk_kenney_nature_kit_grass.005",
+    "pk_kenney_nature_kit_colorRed.002",
+    "pk_kenney_nature_kit_grass.006",
+    "pk_kenney_nature_kit_colorPurple.001"
+   ]
+  },
+  {
+   "group": "MainIsland_Hub_Props",
+   "object": "Hub_Bram_Forge_Foundation",
+   "tris": 24,
+   "size_studs_xyz_roblox": [
+    19.0,
+    2.1,
+    30.0
+   ],
+   "materials": [
+    "stone_hub"
    ]
   },
   {
    "group": "MainIsland_Hub_Props",
    "object": "Hub_Bram_Forge",
-   "tris": 132,
+   "tris": 2758,
    "size_studs_xyz_roblox": [
-    22.0,
-    23.0,
-    22.8
+    33.1,
+    29.0,
+    39.4
    ],
    "materials": [
-    "stone_hub",
-    "roof_terracotta",
-    "wood_plank",
-    "wall_teal",
-    "metal_steel"
+    "pk_kenney_fantasy_town_kit_colormap.004",
+    "pk_kenney_fantasy_town_kit_colormap.005",
+    "pk_kenney_fantasy_town_kit_colormap.006",
+    "pk_kenney_fantasy_town_kit_colormap.015",
+    "pk_kenney_fantasy_town_kit_colormap.011",
+    "pk_kenney_fantasy_town_kit_colormap.003",
+    "pk_kenney_fantasy_town_kit_colormap.016",
+    "pk_kenney_fantasy_town_kit_colormap.012",
+    "pk_kenney_fantasy_town_kit_colormap.013",
+    "pk_kenney_fantasy_town_kit_colormap.017",
+    "pk_kenney_nature_kit_woodBark",
+    "pk_kenney_nature_kit_woodInner",
+    "pk_kenney_pirate_kit_colormap.001"
+   ]
+  },
+  {
+   "group": "MainIsland_Hub_Props",
+   "object": "Hub_Marina_EquipmentShop_Foundation",
+   "tris": 24,
+   "size_studs_xyz_roblox": [
+    19.0,
+    3.3,
+    30.0
+   ],
+   "materials": [
+    "stone_hub"
    ]
   },
   {
    "group": "MainIsland_Hub_Props",
    "object": "Hub_Marina_EquipmentShop",
-   "tris": 232,
+   "tris": 5502,
    "size_studs_xyz_roblox": [
-    24.0,
-    18.5,
-    22.9
+    35.3,
+    27.4,
+    35.1
    ],
    "materials": [
-    "stone_hub",
-    "wall_teal",
-    "roof_blue",
-    "wood_plank",
-    "roof_terracotta",
-    "tank_yellow"
+    "pk_kenney_fantasy_town_kit_colormap.004",
+    "pk_kenney_fantasy_town_kit_colormap.007",
+    "pk_kenney_fantasy_town_kit_colormap.005",
+    "pk_kenney_fantasy_town_kit_colormap.018",
+    "pk_kenney_fantasy_town_kit_colormap.008",
+    "pk_kenney_fantasy_town_kit_colormap.009",
+    "pk_kenney_fantasy_town_kit_colormap.003",
+    "pk_kenney_fantasy_town_kit_colormap.010",
+    "pk_kenney_fantasy_town_kit_colormap.011",
+    "pk_kenney_fantasy_town_kit_colormap.012",
+    "pk_kenney_fantasy_town_kit_colormap.013",
+    "pk_kenney_fantasy_town_kit_colormap.019",
+    "pk_kenney_fantasy_town_kit_colormap.020",
+    "pk_kenney_pirate_kit_colormap.001",
+    "pk_kenney_nature_kit_grass.007",
+    "pk_kenney_nature_kit_grass.003",
+    "pk_kenney_nature_kit_colorRed.001",
+    "pk_kenney_nature_kit_colorWhite",
+    "pk_kenney_nature_kit_grass.006",
+    "pk_kenney_nature_kit_colorPurple.001"
+   ]
+  },
+  {
+   "group": "MainIsland_Hub_Props",
+   "object": "Hub_Reed_Museum_Foundation",
+   "tris": 24,
+   "size_studs_xyz_roblox": [
+    19.0,
+    2.4,
+    38.0
+   ],
+   "materials": [
+    "stone_hub"
    ]
   },
   {
    "group": "MainIsland_Hub_Props",
    "object": "Hub_Reed_Museum",
-   "tris": 300,
+   "tris": 5560,
    "size_studs_xyz_roblox": [
-    40.0,
-    26.9,
-    32.0
+    28.0,
+    25.3,
+    42.3
    ],
    "materials": [
-    "stone_hub",
-    "wall_plaster",
-    "roof_terracotta",
-    "wood_plank",
-    "wall_teal"
+    "pk_kenney_fantasy_town_kit_colormap.004",
+    "pk_kenney_fantasy_town_kit_colormap.018",
+    "pk_kenney_fantasy_town_kit_colormap.005",
+    "pk_kenney_fantasy_town_kit_colormap.015",
+    "pk_kenney_fantasy_town_kit_colormap.009",
+    "pk_kenney_fantasy_town_kit_colormap.021",
+    "pk_kenney_fantasy_town_kit_colormap.011",
+    "pk_kenney_fantasy_town_kit_colormap.003",
+    "pk_kenney_fantasy_town_kit_colormap.022",
+    "pk_kenney_fantasy_town_kit_colormap.023",
+    "pk_kenney_fantasy_town_kit_colormap.024"
    ]
   },
   {
    "group": "MainIsland_Hub_Props",
-   "object": "Hub_Silas_Shack",
-   "tris": 108,
+   "object": "Hub_Storage_Foundation",
+   "tris": 24,
    "size_studs_xyz_roblox": [
-    16.0,
-    14.3,
-    14.0
+    19.0,
+    3.3,
+    22.0
    ],
    "materials": [
-    "stone_hub",
-    "wood_plank",
-    "roof_terracotta",
-    "wall_teal"
+    "stone_hub"
    ]
   },
   {
    "group": "MainIsland_Hub_Props",
    "object": "Hub_Storage",
-   "tris": 108,
+   "tris": 2392,
    "size_studs_xyz_roblox": [
-    18.0,
-    14.9,
-    16.0
+    30.1,
+    17.1,
+    28.9
    ],
    "materials": [
-    "stone_hub",
-    "wall_plaster",
-    "roof_blue",
-    "wood_plank",
-    "wall_teal"
+    "pk_kenney_fantasy_town_kit_colormap.025",
+    "pk_kenney_fantasy_town_kit_colormap.026",
+    "pk_kenney_fantasy_town_kit_colormap.003",
+    "pk_kenney_fantasy_town_kit_colormap.011",
+    "pk_kenney_pirate_kit_colormap.002",
+    "pk_kenney_pirate_kit_colormap.001",
+    "pk_kenney_nature_kit_grass.004",
+    "pk_kenney_nature_kit_colorYellow.001",
+    "pk_kenney_nature_kit_grass.005",
+    "pk_kenney_nature_kit_colorRed.002",
+    "pk_kenney_nature_kit_grass.006",
+    "pk_kenney_nature_kit_colorPurple.001",
+    "pk_kenney_nature_kit_grass.003",
+    "pk_kenney_nature_kit_colorRed.001",
+    "pk_kenney_nature_kit_colorWhite"
+   ]
+  },
+  {
+   "group": "MainIsland_Hub_Props",
+   "object": "Hub_Silas_ForestCabin_Foundation",
+   "tris": 24,
+   "size_studs_xyz_roblox": [
+    11.2,
+    6.9,
+    22.0
+   ],
+   "materials": [
+    "stone_hub"
+   ]
+  },
+  {
+   "group": "MainIsland_Hub_Props",
+   "object": "Hub_Silas_ForestCabin",
+   "tris": 1718,
+   "size_studs_xyz_roblox": [
+    22.0,
+    12.6,
+    26.7
+   ],
+   "materials": [
+    "pk_kenney_fantasy_town_kit_colormap.025",
+    "pk_kenney_fantasy_town_kit_colormap.003",
+    "pk_kenney_fantasy_town_kit_colormap.008",
+    "pk_kenney_fantasy_town_kit_colormap.026",
+    "pk_kenney_fantasy_town_kit_colormap.027",
+    "pk_kenney_nature_kit_grass.005",
+    "pk_kenney_nature_kit_colorRed.002",
+    "pk_kenney_nature_kit_grass.004",
+    "pk_kenney_nature_kit_colorYellow.001",
+    "pk_kenney_nature_kit_grass.006",
+    "pk_kenney_nature_kit_colorPurple.001"
+   ]
+  },
+  {
+   "group": "MainIsland_Hub_Props",
+   "object": "Hub_Cottage_1_Foundation",
+   "tris": 24,
+   "size_studs_xyz_roblox": [
+    19.0,
+    4.3,
+    22.0
+   ],
+   "materials": [
+    "stone_hub"
+   ]
+  },
+  {
+   "group": "MainIsland_Hub_Props",
+   "object": "Hub_Cottage_1",
+   "tris": 3726,
+   "size_studs_xyz_roblox": [
+    30.4,
+    27.4,
+    30.5
+   ],
+   "materials": [
+    "pk_kenney_fantasy_town_kit_colormap.004",
+    "pk_kenney_fantasy_town_kit_colormap.005",
+    "pk_kenney_fantasy_town_kit_colormap.007",
+    "pk_kenney_fantasy_town_kit_colormap.008",
+    "pk_kenney_fantasy_town_kit_colormap.009",
+    "pk_kenney_fantasy_town_kit_colormap.003",
+    "pk_kenney_fantasy_town_kit_colormap.010",
+    "pk_kenney_fantasy_town_kit_colormap.028",
+    "pk_kenney_fantasy_town_kit_colormap.012",
+    "pk_kenney_fantasy_town_kit_colormap.013",
+    "pk_kenney_nature_kit_grass.004",
+    "pk_kenney_nature_kit_colorYellow.001",
+    "pk_kenney_nature_kit_grass.006",
+    "pk_kenney_nature_kit_colorPurple.001",
+    "pk_kenney_nature_kit_grass.005",
+    "pk_kenney_nature_kit_colorRed.002",
+    "pk_kenney_nature_kit_grass.003",
+    "pk_kenney_nature_kit_colorRed.001",
+    "pk_kenney_nature_kit_colorWhite"
+   ]
+  },
+  {
+   "group": "MainIsland_Hub_Props",
+   "object": "Hub_Cottage_2_Foundation",
+   "tris": 24,
+   "size_studs_xyz_roblox": [
+    19.0,
+    3.9,
+    22.0
+   ],
+   "materials": [
+    "stone_hub"
+   ]
+  },
+  {
+   "group": "MainIsland_Hub_Props",
+   "object": "Hub_Cottage_2",
+   "tris": 1918,
+   "size_studs_xyz_roblox": [
+    28.6,
+    19.4,
+    29.2
+   ],
+   "materials": [
+    "pk_kenney_fantasy_town_kit_colormap.025",
+    "pk_kenney_fantasy_town_kit_colormap.003",
+    "pk_kenney_fantasy_town_kit_colormap.008",
+    "pk_kenney_fantasy_town_kit_colormap.011",
+    "pk_kenney_fantasy_town_kit_colormap.012",
+    "pk_kenney_fantasy_town_kit_colormap.013",
+    "pk_kenney_nature_kit_grass.004",
+    "pk_kenney_nature_kit_colorYellow.001",
+    "pk_kenney_nature_kit_grass.007",
+    "pk_kenney_nature_kit_grass.003",
+    "pk_kenney_nature_kit_colorRed.001",
+    "pk_kenney_nature_kit_colorWhite",
+    "pk_kenney_nature_kit_grass.005",
+    "pk_kenney_nature_kit_colorRed.002"
+   ]
+  },
+  {
+   "group": "MainIsland_Hub_Props",
+   "object": "Hub_Cottage_3_Foundation",
+   "tris": 24,
+   "size_studs_xyz_roblox": [
+    19.0,
+    2.9,
+    22.0
+   ],
+   "materials": [
+    "stone_hub"
+   ]
+  },
+  {
+   "group": "MainIsland_Hub_Props",
+   "object": "Hub_Cottage_3",
+   "tris": 4160,
+   "size_studs_xyz_roblox": [
+    30.2,
+    27.4,
+    29.8
+   ],
+   "materials": [
+    "pk_kenney_fantasy_town_kit_colormap.004",
+    "pk_kenney_fantasy_town_kit_colormap.007",
+    "pk_kenney_fantasy_town_kit_colormap.006",
+    "pk_kenney_fantasy_town_kit_colormap.008",
+    "pk_kenney_fantasy_town_kit_colormap.009",
+    "pk_kenney_fantasy_town_kit_colormap.003",
+    "pk_kenney_fantasy_town_kit_colormap.010",
+    "pk_kenney_fantasy_town_kit_colormap.028",
+    "pk_kenney_fantasy_town_kit_colormap.012",
+    "pk_kenney_fantasy_town_kit_colormap.013",
+    "pk_kenney_nature_kit_grass.007",
+    "pk_kenney_nature_kit_grass.003",
+    "pk_kenney_nature_kit_colorRed.001",
+    "pk_kenney_nature_kit_colorWhite",
+    "pk_kenney_nature_kit_grass.006",
+    "pk_kenney_nature_kit_colorPurple.001",
+    "pk_kenney_nature_kit_grass.004",
+    "pk_kenney_nature_kit_colorYellow.001",
+    "pk_kenney_nature_kit_grass.005",
+    "pk_kenney_nature_kit_colorRed.002"
+   ]
+  },
+  {
+   "group": "MainIsland_Hub_Props",
+   "object": "Hub_Cottage_4_Foundation",
+   "tris": 24,
+   "size_studs_xyz_roblox": [
+    19.0,
+    2.8,
+    22.0
+   ],
+   "materials": [
+    "stone_hub"
+   ]
+  },
+  {
+   "group": "MainIsland_Hub_Props",
+   "object": "Hub_Cottage_4",
+   "tris": 2360,
+   "size_studs_xyz_roblox": [
+    24.3,
+    19.4,
+    27.1
+   ],
+   "materials": [
+    "pk_kenney_fantasy_town_kit_colormap.025",
+    "pk_kenney_fantasy_town_kit_colormap.003",
+    "pk_kenney_fantasy_town_kit_colormap.010",
+    "pk_kenney_fantasy_town_kit_colormap.028",
+    "pk_kenney_fantasy_town_kit_colormap.012",
+    "pk_kenney_fantasy_town_kit_colormap.013",
+    "pk_kenney_nature_kit_grass.007",
+    "pk_kenney_nature_kit_grass.003",
+    "pk_kenney_nature_kit_colorRed.001",
+    "pk_kenney_nature_kit_colorWhite",
+    "pk_kenney_nature_kit_grass.005",
+    "pk_kenney_nature_kit_colorRed.002"
+   ]
+  },
+  {
+   "group": "MainIsland_Hub_Props",
+   "object": "Hub_Farm_Barn_Foundation",
+   "tris": 24,
+   "size_studs_xyz_roblox": [
+    19.0,
+    12.8,
+    30.0
+   ],
+   "materials": [
+    "stone_hub"
+   ]
+  },
+  {
+   "group": "MainIsland_Hub_Props",
+   "object": "Hub_Farm_Barn",
+   "tris": 2730,
+   "size_studs_xyz_roblox": [
+    32.8,
+    17.1,
+    34.1
+   ],
+   "materials": [
+    "pk_kenney_fantasy_town_kit_colormap.025",
+    "pk_kenney_fantasy_town_kit_colormap.026",
+    "pk_kenney_fantasy_town_kit_colormap.003",
+    "pk_kenney_fantasy_town_kit_colormap.011",
+    "pk_kenney_nature_kit_woodBark",
+    "pk_kenney_nature_kit_woodInner",
+    "pk_kenney_fantasy_town_kit_colormap.029",
+    "pk_kenney_pirate_kit_colormap.001"
+   ]
+  },
+  {
+   "group": "MainIsland_Hub_Props",
+   "object": "Hub_Farm_Windmill_Foundation",
+   "tris": 24,
+   "size_studs_xyz_roblox": [
+    11.2,
+    7.8,
+    14.0
+   ],
+   "materials": [
+    "stone_hub"
+   ]
+  },
+  {
+   "group": "MainIsland_Hub_Props",
+   "object": "Hub_Farm_Windmill",
+   "tris": 3040,
+   "size_studs_xyz_roblox": [
+    18.8,
+    32.9,
+    19.4
+   ],
+   "materials": [
+    "pk_kenney_fantasy_town_kit_colormap.004",
+    "pk_kenney_fantasy_town_kit_colormap.005",
+    "pk_kenney_fantasy_town_kit_colormap.006",
+    "pk_kenney_fantasy_town_kit_colormap.007",
+    "pk_kenney_fantasy_town_kit_colormap.010",
+    "pk_kenney_fantasy_town_kit_colormap.009",
+    "pk_kenney_fantasy_town_kit_colormap.003",
+    "pk_kenney_fantasy_town_kit_colormap.030",
+    "pk_kenney_fantasy_town_kit_colormap.031"
    ]
   },
   {
    "group": "MainIsland_Hub_Props",
    "object": "Hub_Finn_SalvageStall",
-   "tris": 164,
+   "tris": 1352,
    "size_studs_xyz_roblox": [
-    17.0,
-    11.4,
-    13.0
+    15.8,
+    9.9,
+    17.6
    ],
    "materials": [
-    "wood_plank",
-    "roof_terracotta",
-    "wood_wreck"
+    "pk_kenney_fantasy_town_kit_colormap.032",
+    "pk_kenney_fantasy_town_kit_colormap.020",
+    "pk_kenney_pirate_kit_colormap.003",
+    "pk_kenney_pirate_kit_colormap.002",
+    "pk_kenney_pirate_kit_colormap.001"
    ]
   },
   {
@@ -165,13 +772,14 @@
   {
    "group": "MainIsland_Hub_Props",
    "object": "Hub_Lighthouse",
-   "tris": 264,
+   "tris": 324,
    "size_studs_xyz_roblox": [
-    10.0,
-    37.0,
-    10.0
+    22.0,
+    37.8,
+    22.0
    ],
    "materials": [
+    "stone_hub",
     "wall_plaster",
     "buoy_red",
     "glow_gold",
@@ -181,11 +789,11 @@
   {
    "group": "MainIsland_Hub_Props",
    "object": "Station_Main_Pier",
-   "tris": 656,
+   "tris": 896,
    "size_studs_xyz_roblox": [
     30.8,
     31.2,
-    93.5
+    141.5
    ],
    "materials": [
     "wood_plank",
@@ -197,11 +805,11 @@
   {
    "group": "MainIsland_Hub_Props",
    "object": "Hub_Docks",
-   "tris": 184,
+   "tris": 264,
    "size_studs_xyz_roblox": [
     85.0,
     20.3,
-    30.0
+    37.4
    ],
    "materials": [
     "wood_plank"
@@ -209,126 +817,463 @@
   },
   {
    "group": "MainIsland_Hub_Props",
-   "object": "Hub_Palms_01",
-   "tris": 7762,
+   "object": "Hub_HarborLife",
+   "tris": 6006,
    "size_studs_xyz_roblox": [
-    245.1,
-    27.6,
-    247.2
+    186.3,
+    14.2,
+    72.5
    ],
    "materials": [
-    "colormap",
-    "colormap.001",
-    "colormap.002",
-    "colormap.003"
+    "pk_kenney_pirate_kit_colormap.004",
+    "pk_kenney_watercraft_kit_colormap",
+    "pk_kenney_watercraft_kit_colormap.001",
+    "pk_kenney_pirate_kit_colormap.002",
+    "pk_kenney_pirate_kit_colormap.005",
+    "pk_kenney_pirate_kit_colormap.001",
+    "pk_kenney_watercraft_kit_colormap.002",
+    "pk_kenney_watercraft_kit_colormap.003"
+   ]
+  },
+  {
+   "group": "MainIsland_Hub_Props",
+   "object": "Hub_Paths",
+   "tris": 1274,
+   "size_studs_xyz_roblox": [
+    331.6,
+    18.2,
+    377.2
+   ],
+   "materials": [
+    "path_cobble",
+    "path_dirt"
+   ]
+  },
+  {
+   "group": "MainIsland_Hub_Props",
+   "object": "Hub_Bridges",
+   "tris": 672,
+   "size_studs_xyz_roblox": [
+    118.0,
+    5.9,
+    39.8
+   ],
+   "materials": [
+    "pk_kenney_nature_kit_woodBark.001",
+    "pk_kenney_nature_kit_stone",
+    "pk_kenney_nature_kit_wood.001",
+    "pk_kenney_nature_kit_stoneDark"
+   ]
+  },
+  {
+   "group": "MainIsland_Hub_Props",
+   "object": "Hub_PathDecor_01",
+   "tris": 7942,
+   "size_studs_xyz_roblox": [
+    202.1,
+    24.8,
+    337.6
+   ],
+   "materials": [
+    "pk_kenney_fantasy_town_kit_colormap.001",
+    "pk_kenney_nature_kit_grass.008",
+    "pk_kenney_nature_kit_colorYellow.002",
+    "pk_kenney_nature_kit_colorWhite.001",
+    "pk_kenney_nature_kit_leafsGreen",
+    "pk_kenney_nature_kit_grass.005",
+    "pk_kenney_nature_kit_colorRed.002",
+    "pk_kenney_nature_kit_grass.006",
+    "pk_kenney_nature_kit_colorPurple.001",
+    "pk_kenney_nature_kit_grass.004",
+    "pk_kenney_nature_kit_colorYellow.001"
+   ]
+  },
+  {
+   "group": "MainIsland_Hub_Props",
+   "object": "Hub_PathDecor_02",
+   "tris": 2652,
+   "size_studs_xyz_roblox": [
+    297.8,
+    15.6,
+    147.6
+   ],
+   "materials": [
+    "pk_kenney_fantasy_town_kit_colormap.001",
+    "pk_kenney_nature_kit_grass.004",
+    "pk_kenney_nature_kit_colorYellow.001",
+    "pk_kenney_nature_kit_leafsGreen",
+    "pk_kenney_nature_kit_grass.006",
+    "pk_kenney_nature_kit_colorPurple.001",
+    "pk_kenney_nature_kit_grass.008",
+    "pk_kenney_nature_kit_colorYellow.002",
+    "pk_kenney_nature_kit_colorWhite.001",
+    "pk_kenney_nature_kit_grass.005",
+    "pk_kenney_nature_kit_colorRed.002"
+   ]
+  },
+  {
+   "group": "MainIsland_Hub_Props",
+   "object": "Hub_Signposts",
+   "tris": 176,
+   "size_studs_xyz_roblox": [
+    162.9,
+    7.9,
+    106.3
+   ],
+   "materials": [
+    "pk_kenney_nature_kit_wood.002",
+    "pk_kenney_nature_kit_woodDark",
+    "pk_kenney_nature_kit__defaultMat"
+   ]
+  },
+  {
+   "group": "MainIsland_Hub_Props",
+   "object": "Hub_RiverLakeWater",
+   "tris": 358,
+   "size_studs_xyz_roblox": [
+    409.7,
+    28.9,
+    107.7
+   ],
+   "materials": [
+    "river_water"
+   ]
+  },
+  {
+   "group": "MainIsland_Hub_Props",
+   "object": "Hub_LakeDecor",
+   "tris": 2750,
+   "size_studs_xyz_roblox": [
+    75.2,
+    21.5,
+    56.0
+   ],
+   "materials": [
+    "pk_kenney_nature_kit_leafsGreen.001",
+    "pk_kenney_nature_kit_leafsDark",
+    "pk_kenney_nature_kit_leafsGreen.002",
+    "pk_kenney_nature_kit_colorRed.003",
+    "pk_kenney_nature_kit_leafsDark.001",
+    "pk_quaternius_stylized_nature_megakit_Rocks",
+    "pk_kenney_nature_kit_stone.001",
+    "pk_kenney_nature_kit__defaultMat.001",
+    "pk_kenney_nature_kit_stone.002",
+    "pk_quaternius_stylized_nature_megakit_Rocks.001"
+   ]
+  },
+  {
+   "group": "MainIsland_Hub_Props",
+   "object": "Hub_FarmField_01",
+   "tris": 7728,
+   "size_studs_xyz_roblox": [
+    51.6,
+    11.7,
+    10.7
+   ],
+   "materials": [
+    "pk_kenney_nature_kit_dirtDark",
+    "pk_kenney_nature_kit_dirt",
+    "pk_kenney_nature_kit_grass.009",
+    "pk_kenney_nature_kit_corn",
+    "pk_kenney_nature_kit_woodInner.001",
+    "pk_kenney_nature_kit__defaultMat.002"
+   ]
+  },
+  {
+   "group": "MainIsland_Hub_Props",
+   "object": "Hub_FarmField_02",
+   "tris": 7844,
+   "size_studs_xyz_roblox": [
+    51.6,
+    7.1,
+    26.3
+   ],
+   "materials": [
+    "pk_kenney_nature_kit_woodInner.001",
+    "pk_kenney_nature_kit__defaultMat.002",
+    "pk_kenney_nature_kit_dirtDark",
+    "pk_kenney_nature_kit_dirt",
+    "pk_kenney_nature_kit_grass.010",
+    "pk_kenney_nature_kit_leafsFall",
+    "pk_kenney_nature_kit_grass.011",
+    "pk_kenney_nature_kit_grass.012",
+    "pk_kenney_nature_kit_leafsFall.001",
+    "pk_kenney_nature_kit_grass.013",
+    "pk_kenney_nature_kit_leafsDark.002",
+    "pk_kenney_nature_kit_dirt.001"
+   ]
+  },
+  {
+   "group": "MainIsland_Hub_Props",
+   "object": "Hub_FarmField_03",
+   "tris": 2524,
+   "size_studs_xyz_roblox": [
+    52.4,
+    7.6,
+    34.4
+   ],
+   "materials": [
+    "pk_kenney_nature_kit_grass.013",
+    "pk_kenney_nature_kit_leafsDark.002",
+    "pk_kenney_nature_kit_dirt.001",
+    "pk_kenney_nature_kit_dirtDark",
+    "pk_kenney_nature_kit_dirt",
+    "pk_kenney_nature_kit_wood.003",
+    "pk_kenney_nature_kit_woodDark.001"
+   ]
+  },
+  {
+   "group": "MainIsland_Hub_Props",
+   "object": "Hub_Trees_01",
+   "tris": 7792,
+   "size_studs_xyz_roblox": [
+    131.0,
+    39.7,
+    103.7
+   ],
+   "materials": [
+    "pk_kenney_nature_kit_woodBark.002",
+    "pk_kenney_nature_kit_leafsGreen.003",
+    "pk_kenney_nature_kit_leafsGreen.004",
+    "pk_kenney_nature_kit_woodBark.003",
+    "pk_kenney_nature_kit__defaultMat.003",
+    "pk_kenney_fantasy_town_kit_colormap.033",
+    "pk_kenney_nature_kit_leafsGreen.005",
+    "pk_kenney_nature_kit_woodBark.004",
+    "pk_kenney_nature_kit_leafsGreen.006",
+    "pk_kenney_nature_kit_woodBark.005",
+    "pk_kenney_fantasy_town_kit_colormap.034"
+   ]
+  },
+  {
+   "group": "MainIsland_Hub_Props",
+   "object": "Hub_Trees_02",
+   "tris": 7894,
+   "size_studs_xyz_roblox": [
+    373.1,
+    39.5,
+    150.6
+   ],
+   "materials": [
+    "pk_kenney_nature_kit_leafsGreen.004",
+    "pk_kenney_nature_kit_woodBark.003",
+    "pk_kenney_nature_kit__defaultMat.003",
+    "pk_kenney_fantasy_town_kit_colormap.034",
+    "pk_kenney_nature_kit_leafsGreen.005",
+    "pk_kenney_nature_kit_woodBark.004",
+    "pk_kenney_fantasy_town_kit_colormap.033",
+    "pk_kenney_nature_kit_leafsGreen.006",
+    "pk_kenney_nature_kit_woodBark.005",
+    "pk_kenney_nature_kit_woodBark.002",
+    "pk_kenney_nature_kit_leafsGreen.003"
+   ]
+  },
+  {
+   "group": "MainIsland_Hub_Props",
+   "object": "Hub_Trees_03",
+   "tris": 7978,
+   "size_studs_xyz_roblox": [
+    356.9,
+    39.3,
+    326.0
+   ],
+   "materials": [
+    "pk_kenney_nature_kit_leafsGreen.006",
+    "pk_kenney_nature_kit_woodBark.005",
+    "pk_kenney_nature_kit_leafsGreen.005",
+    "pk_kenney_nature_kit_woodBark.004",
+    "pk_kenney_fantasy_town_kit_colormap.033",
+    "pk_kenney_nature_kit_woodBark.002",
+    "pk_kenney_nature_kit_leafsGreen.003",
+    "pk_kenney_nature_kit_leafsGreen.004",
+    "pk_kenney_nature_kit_woodBark.003",
+    "pk_kenney_nature_kit__defaultMat.003"
+   ]
+  },
+  {
+   "group": "MainIsland_Hub_Props",
+   "object": "Hub_Trees_04",
+   "tris": 7892,
+   "size_studs_xyz_roblox": [
+    379.5,
+    38.8,
+    343.7
+   ],
+   "materials": [
+    "pk_kenney_fantasy_town_kit_colormap.033",
+    "pk_kenney_nature_kit_leafsGreen.004",
+    "pk_kenney_nature_kit_woodBark.003",
+    "pk_kenney_nature_kit__defaultMat.003",
+    "pk_kenney_nature_kit_woodBark.002",
+    "pk_kenney_nature_kit_leafsGreen.003",
+    "pk_kenney_nature_kit_leafsGreen.005",
+    "pk_kenney_nature_kit_woodBark.004",
+    "pk_kenney_nature_kit_leafsGreen.006",
+    "pk_kenney_nature_kit_woodBark.005"
+   ]
+  },
+  {
+   "group": "MainIsland_Hub_Props",
+   "object": "Hub_Trees_05",
+   "tris": 5878,
+   "size_studs_xyz_roblox": [
+    377.6,
+    42.7,
+    121.4
+   ],
+   "materials": [
+    "pk_kenney_nature_kit_leafsGreen.006",
+    "pk_kenney_nature_kit_woodBark.005",
+    "pk_kenney_nature_kit_leafsGreen.004",
+    "pk_kenney_nature_kit_woodBark.003",
+    "pk_kenney_nature_kit__defaultMat.003",
+    "pk_kenney_nature_kit_woodBark.002",
+    "pk_kenney_nature_kit_leafsGreen.003",
+    "pk_kenney_fantasy_town_kit_colormap.033",
+    "pk_kenney_fantasy_town_kit_colormap.034"
+   ]
+  },
+  {
+   "group": "MainIsland_Hub_Props",
+   "object": "Hub_Palms_01",
+   "tris": 7524,
+   "size_studs_xyz_roblox": [
+    444.9,
+    24.7,
+    371.5
+   ],
+   "materials": [
+    "pk_kenney_pirate_kit_colormap.006",
+    "pk_kenney_pirate_kit_colormap.007",
+    "pk_kenney_pirate_kit_colormap.008",
+    "pk_kenney_pirate_kit_colormap.009"
    ]
   },
   {
    "group": "MainIsland_Hub_Props",
    "object": "Hub_Palms_02",
-   "tris": 7812,
+   "tris": 7718,
    "size_studs_xyz_roblox": [
-    244.2,
-    31.9,
-    250.7
+    436.9,
+    28.9,
+    402.3
    ],
    "materials": [
-    "colormap",
-    "colormap.003",
-    "colormap.001",
-    "colormap.002"
+    "pk_kenney_pirate_kit_colormap.006",
+    "pk_kenney_pirate_kit_colormap.008",
+    "pk_kenney_pirate_kit_colormap.009",
+    "pk_kenney_pirate_kit_colormap.007"
    ]
   },
   {
    "group": "MainIsland_Hub_Props",
    "object": "Hub_Palms_03",
-   "tris": 2122,
+   "tris": 4050,
    "size_studs_xyz_roblox": [
-    181.0,
-    24.4,
-    221.1
+    420.1,
+    23.7,
+    383.8
    ],
    "materials": [
-    "colormap.003",
-    "colormap",
-    "colormap.001",
-    "colormap.002"
+    "pk_kenney_pirate_kit_colormap.007",
+    "pk_kenney_pirate_kit_colormap.006",
+    "pk_kenney_pirate_kit_colormap.009",
+    "pk_kenney_pirate_kit_colormap.008"
    ]
   },
   {
    "group": "MainIsland_Hub_Props",
    "object": "Hub_ShoreRocks_01",
-   "tris": 7720,
+   "tris": 7980,
    "size_studs_xyz_roblox": [
-    329.3,
-    29.9,
-    329.2
+    501.6,
+    35.2,
+    499.1
    ],
    "materials": [
-    "colormap.004",
-    "colormap.005",
-    "colormap.006",
-    "colormap.007",
-    "colormap.008"
+    "pk_kenney_pirate_kit_colormap.010",
+    "pk_kenney_pirate_kit_colormap.011",
+    "pk_kenney_pirate_kit_colormap.012",
+    "pk_kenney_pirate_kit_colormap.013",
+    "pk_kenney_pirate_kit_colormap.014"
    ]
   },
   {
    "group": "MainIsland_Hub_Props",
    "object": "Hub_ShoreRocks_02",
-   "tris": 5880,
+   "tris": 4164,
    "size_studs_xyz_roblox": [
-    319.8,
-    24.5,
-    341.3
+    537.5,
+    31.8,
+    388.9
    ],
    "materials": [
-    "colormap.005",
-    "colormap.008",
-    "colormap.007",
-    "colormap.006"
+    "pk_kenney_pirate_kit_colormap.012",
+    "pk_kenney_pirate_kit_colormap.014",
+    "pk_kenney_pirate_kit_colormap.010",
+    "pk_kenney_pirate_kit_colormap.013"
    ]
   },
   {
    "group": "MainIsland_Hub_Props",
-   "object": "Hub_Greenery",
-   "tris": 6984,
+   "object": "Hub_Meadow_01",
+   "tris": 7842,
    "size_studs_xyz_roblox": [
-    171.3,
-    5.2,
-    167.9
+    391.6,
+    23.1,
+    344.4
    ],
    "materials": [
-    "grass",
-    "grass.001",
-    "grass.002",
-    "grass.003",
-    "colorYellow",
-    "colormap.009",
-    "grass.004",
-    "colorRed",
-    "grass.005",
-    "grass.006",
-    "colorPurple"
+    "pk_kenney_nature_kit_grass.014",
+    "pk_kenney_nature_kit__defaultMat.004",
+    "pk_kenney_nature_kit_colorRed.004",
+    "pk_kenney_nature_kit_woodBark.006",
+    "pk_kenney_nature_kit_woodInner.002",
+    "pk_kenney_nature_kit_grass.015",
+    "pk_kenney_nature_kit_colorPurple.002",
+    "pk_kenney_nature_kit_colorWhite.002",
+    "pk_kenney_nature_kit_grass",
+    "pk_kenney_nature_kit_colorPurple",
+    "pk_kenney_nature_kit_grass.016",
+    "pk_kenney_nature_kit_grass.003",
+    "pk_kenney_nature_kit_colorRed.001",
+    "pk_kenney_nature_kit_colorWhite",
+    "pk_kenney_nature_kit_grass.001",
+    "pk_kenney_nature_kit_colorYellow",
+    "pk_kenney_nature_kit_grass.002",
+    "pk_kenney_nature_kit_colorRed",
+    "pk_kenney_nature_kit_grass.017"
    ]
   },
   {
    "group": "MainIsland_Hub_Props",
-   "object": "Hub_HarborLife",
-   "tris": 5274,
+   "object": "Hub_Meadow_02",
+   "tris": 5498,
    "size_studs_xyz_roblox": [
-    190.4,
-    14.2,
-    67.0
+    392.9,
+    26.3,
+    357.1
    ],
    "materials": [
-    "colormap.010",
-    "colormap.011",
-    "colormap.012",
-    "colormap.013",
-    "colormap.014",
-    "colormap.015",
-    "colormap.016",
-    "colormap.017"
+    "pk_kenney_nature_kit_grass.017",
+    "pk_kenney_nature_kit_grass",
+    "pk_kenney_nature_kit_colorPurple",
+    "pk_kenney_nature_kit_grass.014",
+    "pk_kenney_nature_kit__defaultMat.004",
+    "pk_kenney_nature_kit_colorRed.004",
+    "pk_kenney_nature_kit_woodBark.006",
+    "pk_kenney_nature_kit_woodInner.002",
+    "pk_kenney_nature_kit_grass.003",
+    "pk_kenney_nature_kit_colorRed.001",
+    "pk_kenney_nature_kit_colorWhite",
+    "pk_kenney_nature_kit_grass.015",
+    "pk_kenney_nature_kit_colorPurple.002",
+    "pk_kenney_nature_kit_colorWhite.002",
+    "pk_kenney_nature_kit_grass.001",
+    "pk_kenney_nature_kit_colorYellow",
+    "pk_kenney_nature_kit_grass.016",
+    "pk_kenney_nature_kit_grass.002",
+    "pk_kenney_nature_kit_colorRed"
    ]
   },
   {
@@ -351,7 +1296,7 @@
    "tris": 800,
    "size_studs_xyz_roblox": [
     809.1,
-    62.8,
+    58.9,
     547.0
    ],
    "materials": [
@@ -398,12 +1343,12 @@
     427.3
    ],
    "materials": [
-    "colormap.006_tf2f2ff",
-    "Rocks_tf2f2ff",
-    "colormap.007_tf2f2ff",
-    "Rocks.001_tf2f2ff",
-    "colormap.008_tf2f2ff",
-    "Rocks.002_tf2f2ff"
+    "pk_kenney_pirate_kit_colormap.013_tf2f2ff",
+    "pk_quaternius_stylized_nature_megakit_Rocks.002_tf2f2ff",
+    "pk_kenney_pirate_kit_colormap.011_tf2f2ff",
+    "pk_quaternius_stylized_nature_megakit_Rocks_tf2f2ff",
+    "pk_kenney_pirate_kit_colormap.014_tf2f2ff",
+    "pk_quaternius_stylized_nature_megakit_Rocks.001_tf2f2ff"
    ]
   },
   {
@@ -416,11 +1361,11 @@
     458.5
    ],
    "materials": [
-    "Rocks.002_tf2f2ff",
-    "Rocks_tf2f2ff",
-    "colormap.006_tf2f2ff",
-    "colormap.008_tf2f2ff",
-    "Rocks.001_tf2f2ff"
+    "pk_quaternius_stylized_nature_megakit_Rocks.001_tf2f2ff",
+    "pk_quaternius_stylized_nature_megakit_Rocks.002_tf2f2ff",
+    "pk_kenney_pirate_kit_colormap.013_tf2f2ff",
+    "pk_kenney_pirate_kit_colormap.014_tf2f2ff",
+    "pk_quaternius_stylized_nature_megakit_Rocks_tf2f2ff"
    ]
   },
   {
@@ -433,12 +1378,12 @@
     442.4
    ],
    "materials": [
-    "colormap.008_tf2f2ff",
-    "colormap.007_tf2f2ff",
-    "colormap.006_tf2f2ff",
-    "Rocks.001_tf2f2ff",
-    "Rocks_tf2f2ff",
-    "Rocks.002_tf2f2ff"
+    "pk_kenney_pirate_kit_colormap.014_tf2f2ff",
+    "pk_kenney_pirate_kit_colormap.011_tf2f2ff",
+    "pk_kenney_pirate_kit_colormap.013_tf2f2ff",
+    "pk_quaternius_stylized_nature_megakit_Rocks_tf2f2ff",
+    "pk_quaternius_stylized_nature_megakit_Rocks.002_tf2f2ff",
+    "pk_quaternius_stylized_nature_megakit_Rocks.001_tf2f2ff"
    ]
   },
   {
@@ -451,12 +1396,12 @@
     467.3
    ],
    "materials": [
-    "Rocks_tf2f2ff",
-    "Rocks.002_tf2f2ff",
-    "colormap.008_tf2f2ff",
-    "colormap.006_tf2f2ff",
-    "Rocks.001_tf2f2ff",
-    "colormap.007_tf2f2ff"
+    "pk_quaternius_stylized_nature_megakit_Rocks.002_tf2f2ff",
+    "pk_quaternius_stylized_nature_megakit_Rocks.001_tf2f2ff",
+    "pk_kenney_pirate_kit_colormap.014_tf2f2ff",
+    "pk_kenney_pirate_kit_colormap.013_tf2f2ff",
+    "pk_quaternius_stylized_nature_megakit_Rocks_tf2f2ff",
+    "pk_kenney_pirate_kit_colormap.011_tf2f2ff"
    ]
   },
   {
@@ -482,9 +1427,9 @@
     511.0
    ],
    "materials": [
-    "Leaves_tbff2d8",
-    "Leaves.001_tbff2d8",
-    "Leaves.002_tbff2d8"
+    "pk_quaternius_stylized_nature_megakit_Leaves_tbff2d8",
+    "pk_quaternius_stylized_nature_megakit_Leaves.001_tbff2d8",
+    "pk_quaternius_stylized_nature_megakit_Leaves.002_tbff2d8"
    ]
   },
   {
@@ -497,9 +1442,9 @@
     474.6
    ],
    "materials": [
-    "Leaves.002_tbff2d8",
-    "Leaves.001_tbff2d8",
-    "Leaves_tbff2d8"
+    "pk_quaternius_stylized_nature_megakit_Leaves.002_tbff2d8",
+    "pk_quaternius_stylized_nature_megakit_Leaves.001_tbff2d8",
+    "pk_quaternius_stylized_nature_megakit_Leaves_tbff2d8"
    ]
   },
   {
@@ -512,9 +1457,9 @@
     509.0
    ],
    "materials": [
-    "Leaves.002_tbff2d8",
-    "Leaves_tbff2d8",
-    "Leaves.001_tbff2d8"
+    "pk_quaternius_stylized_nature_megakit_Leaves.002_tbff2d8",
+    "pk_quaternius_stylized_nature_megakit_Leaves_tbff2d8",
+    "pk_quaternius_stylized_nature_megakit_Leaves.001_tbff2d8"
    ]
   },
   {
@@ -527,9 +1472,9 @@
     460.4
    ],
    "materials": [
-    "Leaves.001_tbff2d8",
-    "Leaves_tbff2d8",
-    "Leaves.002_tbff2d8"
+    "pk_quaternius_stylized_nature_megakit_Leaves.001_tbff2d8",
+    "pk_quaternius_stylized_nature_megakit_Leaves_tbff2d8",
+    "pk_quaternius_stylized_nature_megakit_Leaves.002_tbff2d8"
    ]
   },
   {
@@ -634,13 +1579,13 @@
     300.2
    ],
    "materials": [
-    "colormap.018",
-    "colormap.011",
-    "colormap.010",
-    "colormap.014",
-    "colormap.015",
-    "colormap.019",
-    "colormap.013"
+    "pk_kenney_pirate_kit_colormap.015",
+    "pk_kenney_watercraft_kit_colormap",
+    "pk_kenney_pirate_kit_colormap.004",
+    "pk_kenney_pirate_kit_colormap.001",
+    "pk_kenney_pirate_kit_colormap.005",
+    "pk_kenney_pirate_kit_colormap.003",
+    "pk_kenney_pirate_kit_colormap.002"
    ]
   },
   {
@@ -845,9 +1790,9 @@
     546.9
    ],
    "materials": [
-    "Rocks.001_tb2e0ea",
-    "Rocks.002_tb2e0ea",
-    "Rocks_tb2e0ea"
+    "pk_quaternius_stylized_nature_megakit_Rocks_tb2e0ea",
+    "pk_quaternius_stylized_nature_megakit_Rocks.001_tb2e0ea",
+    "pk_quaternius_stylized_nature_megakit_Rocks.002_tb2e0ea"
    ]
   },
   {
@@ -860,9 +1805,9 @@
     562.5
    ],
    "materials": [
-    "Rocks_tb2e0ea",
-    "Rocks.001_tb2e0ea",
-    "Rocks.002_tb2e0ea"
+    "pk_quaternius_stylized_nature_megakit_Rocks.002_tb2e0ea",
+    "pk_quaternius_stylized_nature_megakit_Rocks_tb2e0ea",
+    "pk_quaternius_stylized_nature_megakit_Rocks.001_tb2e0ea"
    ]
   },
   {
@@ -875,10 +1820,10 @@
     565.4
    ],
    "materials": [
-    "Rocks.002_tb2e0ea",
-    "Leaves_tb2e0ea",
-    "Leaves.001_tb2e0ea",
-    "Leaves.002_tb2e0ea"
+    "pk_quaternius_stylized_nature_megakit_Rocks.001_tb2e0ea",
+    "pk_quaternius_stylized_nature_megakit_Leaves_tb2e0ea",
+    "pk_quaternius_stylized_nature_megakit_Leaves.001_tb2e0ea",
+    "pk_quaternius_stylized_nature_megakit_Leaves.002_tb2e0ea"
    ]
   },
   {
@@ -891,9 +1836,9 @@
     549.8
    ],
    "materials": [
-    "Leaves_tb2e0ea",
-    "Leaves.002_tb2e0ea",
-    "Leaves.001_tb2e0ea"
+    "pk_quaternius_stylized_nature_megakit_Leaves_tb2e0ea",
+    "pk_quaternius_stylized_nature_megakit_Leaves.002_tb2e0ea",
+    "pk_quaternius_stylized_nature_megakit_Leaves.001_tb2e0ea"
    ]
   },
   {
@@ -906,9 +1851,9 @@
     538.8
    ],
    "materials": [
-    "Leaves.002_tb2e0ea",
-    "Leaves.001_tb2e0ea",
-    "Leaves_tb2e0ea"
+    "pk_quaternius_stylized_nature_megakit_Leaves.002_tb2e0ea",
+    "pk_quaternius_stylized_nature_megakit_Leaves.001_tb2e0ea",
+    "pk_quaternius_stylized_nature_megakit_Leaves_tb2e0ea"
    ]
   },
   {
@@ -921,9 +1866,9 @@
     551.2
    ],
    "materials": [
-    "Leaves.001_tb2e0ea",
-    "Leaves.002_tb2e0ea",
-    "Leaves_tb2e0ea"
+    "pk_quaternius_stylized_nature_megakit_Leaves.001_tb2e0ea",
+    "pk_quaternius_stylized_nature_megakit_Leaves.002_tb2e0ea",
+    "pk_quaternius_stylized_nature_megakit_Leaves_tb2e0ea"
    ]
   },
   {
@@ -936,9 +1881,9 @@
     350.4
    ],
    "materials": [
-    "Leaves.001_tb2e0ea",
-    "Leaves.002_tb2e0ea",
-    "Leaves_tb2e0ea"
+    "pk_quaternius_stylized_nature_megakit_Leaves.001_tb2e0ea",
+    "pk_quaternius_stylized_nature_megakit_Leaves.002_tb2e0ea",
+    "pk_quaternius_stylized_nature_megakit_Leaves_tb2e0ea"
    ]
   },
   {
@@ -1003,20 +1948,20 @@
     45.8
    ],
    "materials": [
-    "stoneDark_tcceaf2",
-    "stone_tcceaf2",
-    "_defaultMat_tcceaf2",
-    "stoneDark.001_tcceaf2",
-    "stone.001_tcceaf2",
-    "stoneDark.002_tcceaf2",
-    "stone.002_tcceaf2",
-    "stone.003_tcceaf2",
-    "stoneDark.003_tcceaf2",
-    "_defaultMat.001_tcceaf2",
-    "stone.004_tcceaf2",
-    "stoneDark.004_tcceaf2",
-    "stone.005_tcceaf2",
-    "stoneDark.005_tcceaf2"
+    "pk_kenney_nature_kit_stoneDark.001_tcceaf2",
+    "pk_kenney_nature_kit_stone.003_tcceaf2",
+    "pk_kenney_nature_kit__defaultMat.005_tcceaf2",
+    "pk_kenney_nature_kit_stoneDark.002_tcceaf2",
+    "pk_kenney_nature_kit_stone.004_tcceaf2",
+    "pk_kenney_nature_kit_stoneDark.003_tcceaf2",
+    "pk_kenney_nature_kit_stone.005_tcceaf2",
+    "pk_kenney_nature_kit_stone.006_tcceaf2",
+    "pk_kenney_nature_kit_stoneDark.004_tcceaf2",
+    "pk_kenney_nature_kit__defaultMat.006_tcceaf2",
+    "pk_kenney_nature_kit_stone.007_tcceaf2",
+    "pk_kenney_nature_kit_stoneDark.005_tcceaf2",
+    "pk_kenney_nature_kit_stone.008_tcceaf2",
+    "pk_kenney_nature_kit_stoneDark.006_tcceaf2"
    ]
   },
   {
@@ -1042,20 +1987,20 @@
     44.6
    ],
    "materials": [
-    "stoneDark_tcceaf2",
-    "stone_tcceaf2",
-    "_defaultMat_tcceaf2",
-    "stoneDark.002_tcceaf2",
-    "stone.002_tcceaf2",
-    "stoneDark.001_tcceaf2",
-    "stone.001_tcceaf2",
-    "stone.003_tcceaf2",
-    "stoneDark.003_tcceaf2",
-    "_defaultMat.001_tcceaf2",
-    "stone.004_tcceaf2",
-    "stoneDark.004_tcceaf2",
-    "stone.005_tcceaf2",
-    "stoneDark.005_tcceaf2"
+    "pk_kenney_nature_kit_stoneDark.001_tcceaf2",
+    "pk_kenney_nature_kit_stone.003_tcceaf2",
+    "pk_kenney_nature_kit__defaultMat.005_tcceaf2",
+    "pk_kenney_nature_kit_stoneDark.003_tcceaf2",
+    "pk_kenney_nature_kit_stone.005_tcceaf2",
+    "pk_kenney_nature_kit_stoneDark.002_tcceaf2",
+    "pk_kenney_nature_kit_stone.004_tcceaf2",
+    "pk_kenney_nature_kit_stone.006_tcceaf2",
+    "pk_kenney_nature_kit_stoneDark.004_tcceaf2",
+    "pk_kenney_nature_kit__defaultMat.006_tcceaf2",
+    "pk_kenney_nature_kit_stone.007_tcceaf2",
+    "pk_kenney_nature_kit_stoneDark.005_tcceaf2",
+    "pk_kenney_nature_kit_stone.008_tcceaf2",
+    "pk_kenney_nature_kit_stoneDark.006_tcceaf2"
    ]
   },
   {
@@ -1081,20 +2026,20 @@
     45.7
    ],
    "materials": [
-    "stoneDark.001_tcceaf2",
-    "stone.001_tcceaf2",
-    "stoneDark.002_tcceaf2",
-    "stone.002_tcceaf2",
-    "stoneDark_tcceaf2",
-    "stone_tcceaf2",
-    "_defaultMat_tcceaf2",
-    "stone.003_tcceaf2",
-    "stoneDark.003_tcceaf2",
-    "_defaultMat.001_tcceaf2",
-    "stone.004_tcceaf2",
-    "stoneDark.004_tcceaf2",
-    "stone.005_tcceaf2",
-    "stoneDark.005_tcceaf2"
+    "pk_kenney_nature_kit_stoneDark.002_tcceaf2",
+    "pk_kenney_nature_kit_stone.004_tcceaf2",
+    "pk_kenney_nature_kit_stoneDark.003_tcceaf2",
+    "pk_kenney_nature_kit_stone.005_tcceaf2",
+    "pk_kenney_nature_kit_stoneDark.001_tcceaf2",
+    "pk_kenney_nature_kit_stone.003_tcceaf2",
+    "pk_kenney_nature_kit__defaultMat.005_tcceaf2",
+    "pk_kenney_nature_kit_stone.006_tcceaf2",
+    "pk_kenney_nature_kit_stoneDark.004_tcceaf2",
+    "pk_kenney_nature_kit__defaultMat.006_tcceaf2",
+    "pk_kenney_nature_kit_stone.007_tcceaf2",
+    "pk_kenney_nature_kit_stoneDark.005_tcceaf2",
+    "pk_kenney_nature_kit_stone.008_tcceaf2",
+    "pk_kenney_nature_kit_stoneDark.006_tcceaf2"
    ]
   },
   {
@@ -1149,7 +2094,7 @@
     61.9
    ],
    "materials": [
-    "colormap.020_t7f93b2"
+    "pk_kenney_pirate_kit_colormap.016_t7f93b2"
    ]
   },
   {
@@ -1162,7 +2107,7 @@
     35.0
    ],
    "materials": [
-    "colormap.021_t7f93b2"
+    "pk_kenney_pirate_kit_colormap.017_t7f93b2"
    ]
   },
   {
@@ -1175,7 +2120,7 @@
     63.0
    ],
    "materials": [
-    "colormap.020_t7f93b2"
+    "pk_kenney_pirate_kit_colormap.016_t7f93b2"
    ]
   },
   {
@@ -1188,7 +2133,7 @@
     53.8
    ],
    "materials": [
-    "colormap.021_t7f93b2"
+    "pk_kenney_pirate_kit_colormap.017_t7f93b2"
    ]
   },
   {
@@ -1201,7 +2146,7 @@
     53.1
    ],
    "materials": [
-    "colormap.020_t7f93b2"
+    "pk_kenney_pirate_kit_colormap.016_t7f93b2"
    ]
   },
   {
@@ -1214,7 +2159,7 @@
     38.1
    ],
    "materials": [
-    "colormap.021_t7f93b2"
+    "pk_kenney_pirate_kit_colormap.017_t7f93b2"
    ]
   },
   {
@@ -1254,14 +2199,14 @@
     549.6
    ],
    "materials": [
-    "colormap.013_t7f93b2",
-    "colormap.014_t7f93b2",
-    "colormap.022_t7f93b2",
-    "colormap.023_t7f93b2",
-    "colormap.024_t7f93b2",
-    "colormap.015_t7f93b2",
-    "colormap.019_t7f93b2",
-    "colormap.025_t7f93b2"
+    "pk_kenney_pirate_kit_colormap.002_t7f93b2",
+    "pk_kenney_pirate_kit_colormap.001_t7f93b2",
+    "pk_kenney_pirate_kit_colormap.018_t7f93b2",
+    "pk_kenney_pirate_kit_colormap.019_t7f93b2",
+    "pk_kenney_pirate_kit_colormap.020_t7f93b2",
+    "pk_kenney_pirate_kit_colormap.005_t7f93b2",
+    "pk_kenney_pirate_kit_colormap.003_t7f93b2",
+    "pk_kenney_pirate_kit_colormap.021_t7f93b2"
    ]
   },
   {
@@ -1274,13 +2219,13 @@
     529.1
    ],
    "materials": [
-    "colormap.023_t7f93b2",
-    "colormap.014_t7f93b2",
-    "colormap.024_t7f93b2",
-    "colormap.013_t7f93b2",
-    "colormap.015_t7f93b2",
-    "colormap.022_t7f93b2",
-    "colormap.019_t7f93b2"
+    "pk_kenney_pirate_kit_colormap.019_t7f93b2",
+    "pk_kenney_pirate_kit_colormap.001_t7f93b2",
+    "pk_kenney_pirate_kit_colormap.020_t7f93b2",
+    "pk_kenney_pirate_kit_colormap.002_t7f93b2",
+    "pk_kenney_pirate_kit_colormap.005_t7f93b2",
+    "pk_kenney_pirate_kit_colormap.018_t7f93b2",
+    "pk_kenney_pirate_kit_colormap.003_t7f93b2"
    ]
   },
   {
@@ -1320,20 +2265,20 @@
     72.3
    ],
    "materials": [
-    "stoneDark.001_t7f93b2",
-    "stone.001_t7f93b2",
-    "stoneDark_t7f93b2",
-    "stone_t7f93b2",
-    "_defaultMat_t7f93b2",
-    "stoneDark.002_t7f93b2",
-    "stone.002_t7f93b2",
-    "stone.003_t7f93b2",
-    "stoneDark.003_t7f93b2",
-    "_defaultMat.001_t7f93b2",
-    "stone.004_t7f93b2",
-    "stoneDark.004_t7f93b2",
-    "stone.005_t7f93b2",
-    "stoneDark.005_t7f93b2"
+    "pk_kenney_nature_kit_stoneDark.002_t7f93b2",
+    "pk_kenney_nature_kit_stone.004_t7f93b2",
+    "pk_kenney_nature_kit_stoneDark.001_t7f93b2",
+    "pk_kenney_nature_kit_stone.003_t7f93b2",
+    "pk_kenney_nature_kit__defaultMat.005_t7f93b2",
+    "pk_kenney_nature_kit_stoneDark.003_t7f93b2",
+    "pk_kenney_nature_kit_stone.005_t7f93b2",
+    "pk_kenney_nature_kit_stone.006_t7f93b2",
+    "pk_kenney_nature_kit_stoneDark.004_t7f93b2",
+    "pk_kenney_nature_kit__defaultMat.006_t7f93b2",
+    "pk_kenney_nature_kit_stone.007_t7f93b2",
+    "pk_kenney_nature_kit_stoneDark.005_t7f93b2",
+    "pk_kenney_nature_kit_stone.008_t7f93b2",
+    "pk_kenney_nature_kit_stoneDark.006_t7f93b2"
    ]
   },
   {
@@ -1373,20 +2318,20 @@
     71.7
    ],
    "materials": [
-    "stoneDark.001_t7f93b2",
-    "stone.001_t7f93b2",
-    "stoneDark_t7f93b2",
-    "stone_t7f93b2",
-    "_defaultMat_t7f93b2",
-    "stoneDark.002_t7f93b2",
-    "stone.002_t7f93b2",
-    "stone.003_t7f93b2",
-    "stoneDark.003_t7f93b2",
-    "_defaultMat.001_t7f93b2",
-    "stone.004_t7f93b2",
-    "stoneDark.004_t7f93b2",
-    "stone.005_t7f93b2",
-    "stoneDark.005_t7f93b2"
+    "pk_kenney_nature_kit_stoneDark.002_t7f93b2",
+    "pk_kenney_nature_kit_stone.004_t7f93b2",
+    "pk_kenney_nature_kit_stoneDark.001_t7f93b2",
+    "pk_kenney_nature_kit_stone.003_t7f93b2",
+    "pk_kenney_nature_kit__defaultMat.005_t7f93b2",
+    "pk_kenney_nature_kit_stoneDark.003_t7f93b2",
+    "pk_kenney_nature_kit_stone.005_t7f93b2",
+    "pk_kenney_nature_kit_stone.006_t7f93b2",
+    "pk_kenney_nature_kit_stoneDark.004_t7f93b2",
+    "pk_kenney_nature_kit__defaultMat.006_t7f93b2",
+    "pk_kenney_nature_kit_stone.007_t7f93b2",
+    "pk_kenney_nature_kit_stoneDark.005_t7f93b2",
+    "pk_kenney_nature_kit_stone.008_t7f93b2",
+    "pk_kenney_nature_kit_stoneDark.006_t7f93b2"
    ]
   },
   {
@@ -1426,20 +2371,20 @@
     71.7
    ],
    "materials": [
-    "stoneDark.001_t7f93b2",
-    "stone.001_t7f93b2",
-    "stoneDark.002_t7f93b2",
-    "stone.002_t7f93b2",
-    "stoneDark_t7f93b2",
-    "stone_t7f93b2",
-    "_defaultMat_t7f93b2",
-    "stone.003_t7f93b2",
-    "stoneDark.003_t7f93b2",
-    "_defaultMat.001_t7f93b2",
-    "stone.004_t7f93b2",
-    "stoneDark.004_t7f93b2",
-    "stone.005_t7f93b2",
-    "stoneDark.005_t7f93b2"
+    "pk_kenney_nature_kit_stoneDark.002_t7f93b2",
+    "pk_kenney_nature_kit_stone.004_t7f93b2",
+    "pk_kenney_nature_kit_stoneDark.003_t7f93b2",
+    "pk_kenney_nature_kit_stone.005_t7f93b2",
+    "pk_kenney_nature_kit_stoneDark.001_t7f93b2",
+    "pk_kenney_nature_kit_stone.003_t7f93b2",
+    "pk_kenney_nature_kit__defaultMat.005_t7f93b2",
+    "pk_kenney_nature_kit_stone.006_t7f93b2",
+    "pk_kenney_nature_kit_stoneDark.004_t7f93b2",
+    "pk_kenney_nature_kit__defaultMat.006_t7f93b2",
+    "pk_kenney_nature_kit_stone.007_t7f93b2",
+    "pk_kenney_nature_kit_stoneDark.005_t7f93b2",
+    "pk_kenney_nature_kit_stone.008_t7f93b2",
+    "pk_kenney_nature_kit_stoneDark.006_t7f93b2"
    ]
   },
   {
@@ -1492,7 +2437,296 @@
     83.8
    ],
    "materials": [
-    "colormap.020_t7f93b2"
+    "pk_kenney_pirate_kit_colormap.016_t7f93b2"
+   ]
+  },
+  {
+   "group": "Seabed_Zone1_Tiles",
+   "object": "Seabed_-0640_-0800",
+   "tris": 200,
+   "size_studs_xyz_roblox": [
+    160.0,
+    16.9,
+    160.0
+   ],
+   "materials": [
+    "sand_sunlight",
+    "sand_coral",
+    "silt_graveyard",
+    "rock_grey",
+    "rock_dark"
+   ]
+  },
+  {
+   "group": "Seabed_Zone1_Tiles",
+   "object": "Seabed_-0480_-0800",
+   "tris": 200,
+   "size_studs_xyz_roblox": [
+    160.0,
+    17.6,
+    160.0
+   ],
+   "materials": [
+    "sand_sunlight",
+    "sand_coral",
+    "silt_graveyard",
+    "rock_grey",
+    "rock_dark"
+   ]
+  },
+  {
+   "group": "Seabed_Zone1_Tiles",
+   "object": "Seabed_-0320_-0800",
+   "tris": 200,
+   "size_studs_xyz_roblox": [
+    160.0,
+    20.4,
+    160.0
+   ],
+   "materials": [
+    "sand_sunlight",
+    "sand_coral",
+    "silt_graveyard",
+    "rock_grey",
+    "rock_dark"
+   ]
+  },
+  {
+   "group": "Seabed_Zone1_Tiles",
+   "object": "Seabed_-0160_-0800",
+   "tris": 200,
+   "size_studs_xyz_roblox": [
+    160.0,
+    17.0,
+    160.0
+   ],
+   "materials": [
+    "sand_sunlight",
+    "sand_coral",
+    "silt_graveyard",
+    "rock_grey",
+    "rock_dark"
+   ]
+  },
+  {
+   "group": "Seabed_Zone1_Tiles",
+   "object": "Seabed_+0000_-0800",
+   "tris": 200,
+   "size_studs_xyz_roblox": [
+    160.0,
+    16.7,
+    160.0
+   ],
+   "materials": [
+    "sand_sunlight",
+    "sand_coral",
+    "silt_graveyard",
+    "rock_grey",
+    "rock_dark"
+   ]
+  },
+  {
+   "group": "Seabed_Zone1_Tiles",
+   "object": "Seabed_+0160_-0800",
+   "tris": 200,
+   "size_studs_xyz_roblox": [
+    160.0,
+    21.2,
+    160.0
+   ],
+   "materials": [
+    "sand_sunlight",
+    "sand_coral",
+    "silt_graveyard",
+    "rock_grey",
+    "rock_dark"
+   ]
+  },
+  {
+   "group": "Seabed_Zone1_Tiles",
+   "object": "Seabed_+0320_-0800",
+   "tris": 200,
+   "size_studs_xyz_roblox": [
+    160.0,
+    17.9,
+    160.0
+   ],
+   "materials": [
+    "sand_sunlight",
+    "sand_coral",
+    "silt_graveyard",
+    "rock_grey",
+    "rock_dark"
+   ]
+  },
+  {
+   "group": "Seabed_Zone1_Tiles",
+   "object": "Seabed_+0480_-0800",
+   "tris": 200,
+   "size_studs_xyz_roblox": [
+    160.0,
+    17.8,
+    160.0
+   ],
+   "materials": [
+    "sand_sunlight",
+    "sand_coral",
+    "silt_graveyard",
+    "rock_grey",
+    "rock_dark"
+   ]
+  },
+  {
+   "group": "Seabed_Zone1_Tiles",
+   "object": "Seabed_-0640_-0640",
+   "tris": 200,
+   "size_studs_xyz_roblox": [
+    160.0,
+    13.7,
+    160.0
+   ],
+   "materials": [
+    "sand_sunlight",
+    "sand_coral",
+    "silt_graveyard",
+    "rock_grey",
+    "rock_dark"
+   ]
+  },
+  {
+   "group": "Seabed_Zone1_Tiles",
+   "object": "Seabed_-0480_-0640",
+   "tris": 200,
+   "size_studs_xyz_roblox": [
+    160.0,
+    7.2,
+    160.0
+   ],
+   "materials": [
+    "sand_sunlight",
+    "sand_coral",
+    "silt_graveyard",
+    "rock_grey",
+    "rock_dark"
+   ]
+  },
+  {
+   "group": "Seabed_Zone1_Tiles",
+   "object": "Seabed_-0320_-0640",
+   "tris": 200,
+   "size_studs_xyz_roblox": [
+    160.0,
+    6.8,
+    160.0
+   ],
+   "materials": [
+    "sand_sunlight",
+    "sand_coral",
+    "silt_graveyard",
+    "rock_grey",
+    "rock_dark"
+   ]
+  },
+  {
+   "group": "Seabed_Zone1_Tiles",
+   "object": "Seabed_-0160_-0640",
+   "tris": 200,
+   "size_studs_xyz_roblox": [
+    160.0,
+    8.5,
+    160.0
+   ],
+   "materials": [
+    "sand_sunlight",
+    "sand_coral",
+    "silt_graveyard",
+    "rock_grey",
+    "rock_dark"
+   ]
+  },
+  {
+   "group": "Seabed_Zone1_Tiles",
+   "object": "Seabed_+0000_-0640",
+   "tris": 200,
+   "size_studs_xyz_roblox": [
+    160.0,
+    5.1,
+    160.0
+   ],
+   "materials": [
+    "sand_sunlight",
+    "sand_coral",
+    "silt_graveyard",
+    "rock_grey",
+    "rock_dark"
+   ]
+  },
+  {
+   "group": "Seabed_Zone1_Tiles",
+   "object": "Seabed_+0160_-0640",
+   "tris": 200,
+   "size_studs_xyz_roblox": [
+    160.0,
+    3.2,
+    160.0
+   ],
+   "materials": [
+    "sand_sunlight",
+    "sand_coral",
+    "silt_graveyard",
+    "rock_grey",
+    "rock_dark"
+   ]
+  },
+  {
+   "group": "Seabed_Zone1_Tiles",
+   "object": "Seabed_+0320_-0640",
+   "tris": 200,
+   "size_studs_xyz_roblox": [
+    160.0,
+    8.4,
+    160.0
+   ],
+   "materials": [
+    "sand_sunlight",
+    "sand_coral",
+    "silt_graveyard",
+    "rock_grey",
+    "rock_dark"
+   ]
+  },
+  {
+   "group": "Seabed_Zone1_Tiles",
+   "object": "Seabed_+0480_-0640",
+   "tris": 200,
+   "size_studs_xyz_roblox": [
+    160.0,
+    14.4,
+    160.0
+   ],
+   "materials": [
+    "sand_sunlight",
+    "sand_coral",
+    "silt_graveyard",
+    "rock_grey",
+    "rock_dark"
+   ]
+  },
+  {
+   "group": "Seabed_Zone1_Tiles",
+   "object": "Seabed_-0640_-0480",
+   "tris": 200,
+   "size_studs_xyz_roblox": [
+    160.0,
+    15.5,
+    160.0
+   ],
+   "materials": [
+    "sand_sunlight",
+    "sand_coral",
+    "silt_graveyard",
+    "rock_grey",
+    "rock_dark"
    ]
   },
   {
@@ -1501,7 +2735,7 @@
    "tris": 800,
    "size_studs_xyz_roblox": [
     160.0,
-    21.6,
+    6.8,
     160.0
    ],
    "materials": [
@@ -1518,7 +2752,7 @@
    "tris": 800,
    "size_studs_xyz_roblox": [
     160.0,
-    23.6,
+    3.7,
     160.0
    ],
    "materials": [
@@ -1535,7 +2769,7 @@
    "tris": 800,
    "size_studs_xyz_roblox": [
     160.0,
-    17.4,
+    8.7,
     160.0
    ],
    "materials": [
@@ -1552,7 +2786,7 @@
    "tris": 800,
    "size_studs_xyz_roblox": [
     160.0,
-    20.7,
+    6.8,
     160.0
    ],
    "materials": [
@@ -1569,7 +2803,7 @@
    "tris": 800,
    "size_studs_xyz_roblox": [
     160.0,
-    16.4,
+    6.8,
     160.0
    ],
    "materials": [
@@ -1586,7 +2820,41 @@
    "tris": 800,
    "size_studs_xyz_roblox": [
     160.0,
-    22.5,
+    4.3,
+    160.0
+   ],
+   "materials": [
+    "sand_sunlight",
+    "sand_coral",
+    "silt_graveyard",
+    "rock_grey",
+    "rock_dark"
+   ]
+  },
+  {
+   "group": "Seabed_Zone1_Tiles",
+   "object": "Seabed_+0480_-0480",
+   "tris": 200,
+   "size_studs_xyz_roblox": [
+    160.0,
+    16.9,
+    160.0
+   ],
+   "materials": [
+    "sand_sunlight",
+    "sand_coral",
+    "silt_graveyard",
+    "rock_grey",
+    "rock_dark"
+   ]
+  },
+  {
+   "group": "Seabed_Zone1_Tiles",
+   "object": "Seabed_-0640_-0320",
+   "tris": 200,
+   "size_studs_xyz_roblox": [
+    160.0,
+    13.6,
     160.0
    ],
    "materials": [
@@ -1603,7 +2871,7 @@
    "tris": 800,
    "size_studs_xyz_roblox": [
     160.0,
-    21.6,
+    5.3,
     160.0
    ],
    "materials": [
@@ -1620,7 +2888,7 @@
    "tris": 800,
    "size_studs_xyz_roblox": [
     160.0,
-    5.0,
+    4.6,
     160.0
    ],
    "materials": [
@@ -1637,7 +2905,7 @@
    "tris": 800,
    "size_studs_xyz_roblox": [
     160.0,
-    6.1,
+    6.3,
     160.0
    ],
    "materials": [
@@ -1671,7 +2939,7 @@
    "tris": 800,
    "size_studs_xyz_roblox": [
     160.0,
-    7.6,
+    6.7,
     160.0
    ],
    "materials": [
@@ -1688,7 +2956,41 @@
    "tris": 800,
    "size_studs_xyz_roblox": [
     160.0,
-    19.2,
+    4.1,
+    160.0
+   ],
+   "materials": [
+    "sand_sunlight",
+    "sand_coral",
+    "silt_graveyard",
+    "rock_grey",
+    "rock_dark"
+   ]
+  },
+  {
+   "group": "Seabed_Zone1_Tiles",
+   "object": "Seabed_+0480_-0320",
+   "tris": 200,
+   "size_studs_xyz_roblox": [
+    160.0,
+    13.2,
+    160.0
+   ],
+   "materials": [
+    "sand_sunlight",
+    "sand_coral",
+    "silt_graveyard",
+    "rock_grey",
+    "rock_dark"
+   ]
+  },
+  {
+   "group": "Seabed_Zone1_Tiles",
+   "object": "Seabed_-0640_-0160",
+   "tris": 200,
+   "size_studs_xyz_roblox": [
+    160.0,
+    14.4,
     160.0
    ],
    "materials": [
@@ -1705,7 +3007,7 @@
    "tris": 800,
    "size_studs_xyz_roblox": [
     160.0,
-    25.1,
+    3.7,
     160.0
    ],
    "materials": [
@@ -1790,7 +3092,41 @@
    "tris": 800,
    "size_studs_xyz_roblox": [
     160.0,
-    17.3,
+    4.6,
+    160.0
+   ],
+   "materials": [
+    "sand_sunlight",
+    "sand_coral",
+    "silt_graveyard",
+    "rock_grey",
+    "rock_dark"
+   ]
+  },
+  {
+   "group": "Seabed_Zone1_Tiles",
+   "object": "Seabed_+0480_-0160",
+   "tris": 200,
+   "size_studs_xyz_roblox": [
+    160.0,
+    12.9,
+    160.0
+   ],
+   "materials": [
+    "sand_sunlight",
+    "sand_coral",
+    "silt_graveyard",
+    "rock_grey",
+    "rock_dark"
+   ]
+  },
+  {
+   "group": "Seabed_Zone1_Tiles",
+   "object": "Seabed_-0640_+0000",
+   "tris": 200,
+   "size_studs_xyz_roblox": [
+    160.0,
+    15.9,
     160.0
    ],
    "materials": [
@@ -1807,7 +3143,7 @@
    "tris": 800,
    "size_studs_xyz_roblox": [
     160.0,
-    20.8,
+    7.2,
     160.0
    ],
    "materials": [
@@ -1892,7 +3228,41 @@
    "tris": 800,
    "size_studs_xyz_roblox": [
     160.0,
-    20.2,
+    6.6,
+    160.0
+   ],
+   "materials": [
+    "sand_sunlight",
+    "sand_coral",
+    "silt_graveyard",
+    "rock_grey",
+    "rock_dark"
+   ]
+  },
+  {
+   "group": "Seabed_Zone1_Tiles",
+   "object": "Seabed_+0480_+0000",
+   "tris": 200,
+   "size_studs_xyz_roblox": [
+    160.0,
+    17.0,
+    160.0
+   ],
+   "materials": [
+    "sand_sunlight",
+    "sand_coral",
+    "silt_graveyard",
+    "rock_grey",
+    "rock_dark"
+   ]
+  },
+  {
+   "group": "Seabed_Zone1_Tiles",
+   "object": "Seabed_-0640_+0160",
+   "tris": 200,
+   "size_studs_xyz_roblox": [
+    160.0,
+    20.0,
     160.0
    ],
    "materials": [
@@ -1995,6 +3365,23 @@
    "size_studs_xyz_roblox": [
     160.0,
     20.3,
+    160.0
+   ],
+   "materials": [
+    "sand_sunlight",
+    "sand_coral",
+    "silt_graveyard",
+    "rock_grey",
+    "rock_dark"
+   ]
+  },
+  {
+   "group": "Seabed_Zone1_Tiles",
+   "object": "Seabed_+0480_+0160",
+   "tris": 200,
+   "size_studs_xyz_roblox": [
+    160.0,
+    21.4,
     160.0
    ],
    "materials": [

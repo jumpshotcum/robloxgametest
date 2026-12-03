@@ -57,3 +57,13 @@ Format: ID — decision — rationale — status. Bible LOCKED rules are not cha
   assets only" is interpreted as "no copied/ripped IP": CC0 public-domain kits are licensed and recorded per pack;
   identity assets (Dreadjaw, Sea Urchin, NPCs, detector/shovel, ruins' quest markers, altars) stay original.
   Shark/Whale fish models intentionally unused. — DONE (blockout only), OWNER REVIEW
+- **D-018 Hub village redesign (owner requests: better hub buildings, "kenapa semuanya menghadap keluar pulau?",
+  bigger island with paths, Harvest Moon / Story of Seasons feel, reference maps "tapi lautnya tetap lebih besar").**
+  Hub rebuilt as a village on a larger island (≈510 × 470 studs, was ≈300) with districts: town square/spawn,
+  harbor + pier, forest, lake + hill + waterfall, river with bridges, farm (field, barn, windmill), orchard,
+  lighthouse lookout. Buildings use the CC0 Kenney Fantasy Town Kit via `tools/blender/townkit.py`; every building
+  now faces its street/plaza (facing bug fixed). Sea boundary widened (seabed X ±640) so the sea stays dominant.
+  The reference images were used only for genre/district ideas; the layout is original, no map was copied.
+  NPC roles/positions changed only inside the hub (all Bible NPCs kept). Total ≈516k tris, max mesh 8,068;
+  export re-import check 20/20 PASS. Studio import NOT VERIFIED; M1 runtime `World.luau` unchanged.
+  — DONE (blockout only), OWNER REVIEW

@@ -24,6 +24,7 @@ from mathutils import Vector, Matrix, noise
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import thirdparty as TP  # CC0 asset library (assets/thirdparty/, see README there)
+import townkit as TK  # modular buildings from Kenney Fantasy Town Kit (CC0)
 
 SEED = 20261203
 WATER_Z = 0.0
@@ -134,6 +135,9 @@ def palette():
         "buoy_white": mat("buoy_white", (0.95, 0.95, 0.95)),
         "tank_yellow": mat("tank_yellow", (0.95, 0.78, 0.15), metal=0.3, rough=0.5),
         "water": mat("water_surface", (0.10, 0.45, 0.60), alpha=0.35, rough=0.05),
+        "river": mat("river_water", (0.18, 0.62, 0.72), alpha=0.85, rough=0.08),
+        "path_dirt": mat("path_dirt", (0.72, 0.56, 0.36)),
+        "path_cobble": mat("path_cobble", (0.74, 0.71, 0.64)),
         "r6": mat("r6_reference", (0.95, 0.80, 0.20)),
     }
 
@@ -237,7 +241,7 @@ ARENA_R = 105.0
 def seabed_h(x, y):
     base = piecewise(
         y,
-        [(-420, -10), (-300, -22), (150, -22), (690, -45), (725, -52), (780, -62), (1290, -118), (1330, -138), (1370, -150), (1960, -235), (2010, -235)],
+        [(-760, -10), (-660, -22), (150, -22), (690, -45), (725, -52), (780, -62), (1290, -118), (1330, -138), (1370, -150), (1960, -235), (2010, -235)],
     )
     zone = 0 if y < 710 else (1 if y < 1330 else 2)
     amp = (2.5, 8.0, 13.0)[zone]
@@ -262,8 +266,8 @@ def seabed_h(x, y):
         h = lerp(floor + n2(x, y, 0.05, 5) * 1.5, h, t)
         h += 22 * math.exp(-((d - ARENA_R) / 10) ** 2) * (0.6 + 0.4 * n2(x, y, 0.08, 9))
     # world boundary walls (sides, south, north)
-    edge = 340 + 45 * n2(0, y, 0.006, 21)
-    e = max(smoothstep(edge, edge + 110, abs(x)), smoothstep(-300, -420, y), smoothstep(1935, 2010, y))
+    edge = lerp(340, 560, smoothstep(300, 120, y)) + 45 * n2(0, y, 0.006, 21)  # open sea around the hub island
+    e = max(smoothstep(edge, edge + 110, abs(x)), smoothstep(-660, -760, y), smoothstep(1935, 2010, y))
     wall_top = -6 - 30 * max(0.0, n2(x, y, 0.02, 2)) - 8 * abs(n2(x, y, 0.07, 6))
     h = lerp(h, wall_top, e)
     return h
@@ -274,13 +278,16 @@ def zone_of(y):
 
 
 def build_seabed(C, P, cols):
-    tile, res = 160, 8
-    xs = range(-480, 480, tile)
-    ys = range(-480, 2080, tile)
+    tile = 160
+    xs = range(-640, 640, tile)
+    ys = range(-800, 2080, tile)
     objs = []
     zone_cols = [cols["Z1"], cols["Z2"], cols["Z3"]]
     for ty in ys:
         for tx in xs:
+            if (tx < -480 or tx >= 480) and ty >= 320:
+                continue  # dive zones keep their narrower corridor
+            res = 16 if (tx < -480 or tx >= 480 or ty < -480) else 8  # open-sea tiles coarser
             bm = bmesh.new()
             n = tile // res
             vg = {}
@@ -309,47 +316,99 @@ def build_seabed(C, P, cols):
     return objs
 
 
+ISLAND_C = (0.0, -130.0)   # main island ellipse centre (Blender XY); north (+Y) faces the dive zones
+ISLAND_R = (255.0, 235.0)  # radii x / y at the rim (t = 1)
+LIGHTHOUSE = (62.0, -318.0)  # Lookout headland (south tip)
+HILL = (-205.0, -175.0)      # west hill with a waterfall into the lake
+LAKE, LAKE_R = (-150.0, -150.0), 24.0
+RIVER = [(-130.0, -165.0), (-95.0, -190.0), (-50.0, -203.0), (0.0, -208.0), (55.0, -215.0), (110.0, -228.0),
+         (165.0, -222.0), (215.0, -205.0), (280.0, -190.0)]
+WATERFALL = [(-198.0, -170.0), (-180.0, -162.0), (-166.0, -156.0), (-160.0, -153.0)]
+RIVER_HW = 7.0
+
+
+def seg_dist(x, y, pts):
+    best = 1e9
+    for (ax, ay), (bx, by) in zip(pts, pts[1:]):
+        dx, dy = bx - ax, by - ay
+        l2 = dx * dx + dy * dy
+        t = max(0.0, min(1.0, ((x - ax) * dx + (y - ay) * dy) / l2)) if l2 else 0.0
+        best = min(best, math.hypot(x - (ax + dx * t), y - (ay + dy * t)))
+    return best
+
+
+def island_t(x, y):
+    """Normalized island radius: < 0.62 plateau, 0.86 shoreline, > 1.12 seabed."""
+    dx, dy = (x - ISLAND_C[0]) / ISLAND_R[0], (y - ISLAND_C[1]) / ISLAND_R[1]
+    a = math.atan2(dy, dx)
+    rim = 1.0 + 0.10 * noise.noise(Vector((math.cos(a) * 1.3, math.sin(a) * 1.3, 4.2)))
+    return math.hypot(dx, dy) / rim
+
+
+def island_point(a, t):
+    """Point at angle a and normalized radius t (ignores rim noise; good for scattering)."""
+    return ISLAND_C[0] + math.cos(a) * ISLAND_R[0] * t, ISLAND_C[1] + math.sin(a) * ISLAND_R[1] * t
+
+
 def island_h(x, y):
-    a = math.atan2(y, x)
-    r = math.hypot(x, y)
-    rim = 150 + 18 * noise.noise(Vector((math.cos(a) * 1.3, math.sin(a) * 1.3, 4.2))) + (12 if y > 0 else 0)
-    t = r / rim
+    t = island_t(x, y)
     if t < 0.62:
-        h = 18 + 2.0 * n2(x, y, 0.03, 1)
-        # lighthouse hill to the south-west
-        h += 14 * math.exp(-(((x + 95) / 30) ** 2 + ((y + 70) / 30) ** 2))
+        h = 18 + 2.5 * n2(x, y, 0.012, 1) + 1.0 * n2(x, y, 0.04, 8)
     elif t < 0.86:
         h = lerp(18, 2.2, smoothstep(0.62, 0.86, t))
     else:
         h = lerp(2.2, -24, smoothstep(0.86, 1.12, t))
+    # hills (they also lift the shore into headlands)
+    for (hx, hy), amp, rad in ((HILL, 26.0, 45.0), (LIGHTHOUSE, 16.0, 34.0)):
+        h += amp * math.exp(-(((x - hx) / rad) ** 2 + ((y - hy) / rad) ** 2))
+    if t < 1.05:  # river bed + lake basin
+        d = seg_dist(x, y, RIVER)
+        if d < RIVER_HW + 5:
+            h -= 3.6 * (1 - smoothstep(RIVER_HW - 2, RIVER_HW + 5, d))
+        dl = math.hypot(x - LAKE[0], y - LAKE[1])
+        if dl < LAKE_R + 8:
+            h -= 5.0 * (1 - smoothstep(LAKE_R - 6, LAKE_R + 8, dl))
     return h
 
 
 def build_island(cols, P):
-    res, half = 8, 200
-    bm = bmesh.new()
-    vg = {}
-    n = (2 * half) // res
-    for j in range(n + 1):
-        for i in range(n + 1):
-            x, y = -half + i * res, -half + j * res
-            vg[i, j] = bm.verts.new((x, y, island_h(x, y)))
-    for j in range(n):
-        for i in range(n):
-            vs = (vg[i, j], vg[i + 1, j], vg[i + 1, j + 1], vg[i, j + 1])
-            if max(v.co.z for v in vs) < -21:
+    """Island terrain in 160-stud tiles at 4-stud resolution (each tile <= ~3.2k tris)."""
+    res, tile = 4, 160
+    out = []
+    for ty in range(-400, 160, tile):
+        for tx in range(-320, 320, tile):
+            bm = bmesh.new()
+            n = tile // res
+            vg = {}
+            for j in range(n + 1):
+                for i in range(n + 1):
+                    x, y = tx + i * res, ty + j * res
+                    vg[i, j] = bm.verts.new((x, y, island_h(x, y)))
+            nf = 0
+            for j in range(n):
+                for i in range(n):
+                    vs = (vg[i, j], vg[i + 1, j], vg[i + 1, j + 1], vg[i, j + 1])
+                    if max(v.co.z for v in vs) < -21:
+                        continue
+                    f = bm.faces.new(vs)
+                    f.normal_update()
+                    z = f.calc_center_median().z
+                    f.material_index = 2 if (f.normal.z < 0.80 and z > 4) else (0 if z > 5 else 1)
+                    nf += 1
+            if not nf:
+                bm.free()
                 continue
-            f = bm.faces.new(vs)
-            z = f.calc_center_median().z
-            f.material_index = 0 if z > 5 else 1
-    me = bpy.data.meshes.new("MainIsland_Terrain")
-    bm.to_mesh(me)
-    bm.free()
-    me.materials.append(P["grass"])
-    me.materials.append(P["beach"])
-    ob = bpy.data.objects.new("MainIsland_Terrain", me)
-    cols["Hub"]["terrain"].objects.link(ob)
-    return ob
+            bmesh.ops.delete(bm, geom=[v for v in bm.verts if not v.link_faces], context="VERTS")
+            name = "MainIsland_Terrain_%+04d_%+04d" % (tx, ty)
+            me = bpy.data.meshes.new(name)
+            bm.to_mesh(me)
+            bm.free()
+            for m in (P["grass"], P["beach"], P["rock"]):
+                me.materials.append(m)
+            ob = bpy.data.objects.new(name, me)
+            cols["Hub"]["terrain"].objects.link(ob)
+            out.append(ob)
+    return out
 
 
 # ----------------------------------------------------------------------------- props
@@ -407,127 +466,223 @@ def coral(mb, P, loc, rng, kind=None):
         branch(Vector((x, y, z)), Vector((0, 0, 1)), rng.uniform(2.0, 4.0), 2)
 
 
-def palm(mb, P, loc, rng):
-    x, y, z = loc
-    h = rng.uniform(10, 16)
-    lean = Vector((rng.uniform(-0.25, 0.25), rng.uniform(-0.25, 0.25), 1)).normalized()
-    p = Vector((x, y, z))
-    seg = 5
-    for s in range(seg):
-        q = p + lean * (h / seg) + Vector((0, 0, 0))
-        mb.cyl(P["palm_trunk"], Matrix.Translation((p + q) / 2) @ lean.to_track_quat("Z", "Y").to_matrix().to_4x4(), seg=6, r1=0.7 - s * 0.08, r2=0.62 - s * 0.08, depth=h / seg)
-        p = q
-    for k in range(7):
-        a = k / 7 * 6.28 + rng.uniform(-0.2, 0.2)
-        mb.cube(P["palm_leaf"], M((p.x + math.cos(a) * 3.2, p.y + math.sin(a) * 3.2, p.z - 0.8), (0, 0.45, a), (7, 1.6, 0.15)))
-    mb.ico(P["palm_trunk"], M((p.x, p.y, p.z)), sub=1, r=0.9)
+# ----------------------------------------------------------------------------- hub village
+def catmull(pts, step=2.0):
+    """Dense Catmull-Rom samples through the waypoints (2D)."""
+    out = []
+    q = [pts[0]] + list(pts) + [pts[-1]]
+    for i in range(1, len(q) - 2):
+        p0, p1, p2, p3 = (Vector(q[k]) for k in (i - 1, i, i + 1, i + 2))
+        n = max(2, int((p2 - p1).length / step))
+        for k in range(n):
+            t = k / n
+            v = 0.5 * ((2 * p1) + (-p0 + p2) * t + (2 * p0 - 5 * p1 + 4 * p2 - p3) * t * t + (-p0 + 3 * p1 - 3 * p2 + p3) * t ** 3)
+            out.append((v.x, v.y))
+    out.append(tuple(pts[-1]))
+    return out
 
 
-# ----------------------------------------------------------------------------- hub buildings
-def house(name, col, P, loc, w, d, h, wall, roof, facing=0.0, extras=None):
-    mb = MB()
-    x, y, z = loc
-    mb.cube(P["stone"], M((0, 0, 0.5), (0, 0, 0), (w + 2, d + 2, 1)))  # foundation
-    mb.cube(wall, M((0, 0, 1 + h / 2), (0, 0, 0), (w, d, h)))
-    # gable roof: two slanted slabs
-    pitch = 0.5
-    rw = w / 2 / math.cos(pitch) + 1
-    for s in (-1, 1):
-        mb.cube(roof, M((s * w / 4, 0, 1 + h + math.tan(pitch) * w / 4), (0, s * pitch, 0), (rw, d + 2, 0.6)))
-    mb.cube(wall, M((0, d / 2 - 0.3, 1 + h + w / 8), (0, 0, 0), (w * 0.5, 0.5, w * 0.25)))
-    mb.cube(P["wood"], M((0, -d / 2 - 0.1, 1 + 3.6), (0, 0, 0), (4, 0.4, 7.2)))  # door (front = -Y local)
-    for s in (-1, 1):
-        mb.cube(P["wall_blue"], M((s * w / 3, -d / 2 - 0.1, 1 + h * 0.6), (0, 0, 0), (3, 0.3, 3)))  # windows
-    mb.cube(P["wood"], M((0, -d / 2 - 0.6, 1 + h + 0.2), (0, 0, 0), (w * 0.6, 0.4, 2.2)))  # sign board
-    if extras:
-        extras(mb)
-    ob = mb.build(name, col, (x, y, z), {"salvage_kind": "building"})
-    ob.rotation_euler.z = facing
-    return ob
+def ribbon(mb, mat, samples, width, zfun, skip=None):
+    """Flat strip following samples; zfun(x, y, left, right) gives the height. Skipped samples break the strip."""
+    idx = mb._mi(mat)
+    bm = mb.bm
+    prev = None
+    for k, (x, y) in enumerate(samples):
+        if skip and skip(x, y):
+            prev = None
+            continue
+        a, b = samples[min(k + 1, len(samples) - 1)], samples[max(k - 1, 0)]
+        tx, ty = a[0] - b[0], a[1] - b[1]
+        ln = math.hypot(tx, ty) or 1.0
+        ox, oy = -ty / ln * width / 2, tx / ln * width / 2
+        left, right = (x + ox, y + oy), (x - ox, y - oy)
+        z = zfun(x, y, left, right)
+        vl, vr = bm.verts.new((left[0], left[1], z)), bm.verts.new((right[0], right[1], z))
+        if prev:
+            f = bm.faces.new((prev[1], vr, vl, prev[0]))
+            f.material_index = idx
+        prev = (vl, vr)
 
 
 def build_hub(cols, P, layout):
+    """Cozy harbor village (original layout): town square, harbor, river with bridges, farm with windmill,
+    forest, orchard, west hill with lake + waterfall, and a lighthouse lookout. Paths connect every district."""
     C = cols["Hub"]["props"]
-    hz = lambda x, y: island_h(x, y)
+    hz = island_h
     rng = random.Random(SEED + 1)
+    PLAZA, PLAZA_R = (0.0, -60.0), 20.0
+    U = 8.0  # studs per Fantasy Town Kit cell (one floor = 8 studs; R6 = 5 studs)
+    obst = []  # (x, y, r) keep-out circles for scatter
+    doors = {}
+    layout["districts"] = {}
 
-    def place(name, x, y, w, d, h, wall, roof, facing, npc, extras=None):
-        ob = house(name, C, P, (x, y, hz(x, y) - 0.5), w, d, h, wall, roof, facing, extras)
-        front = Vector((0, -d / 2 - 5, 0))
-        front.rotate(Matrix.Rotation(facing, 3, "Z"))
+    def district(name, x, y, note):
+        layout["districts"][name] = {"center": to_roblox((x, y, hz(x, y))), "note": note}
+
+    def yaw_to(x, y, tx, ty):
+        """Yaw that turns the local front (-Y) toward (tx, ty)."""
+        return math.atan2(tx - x, -(ty - y))
+
+    def cell(world, cx, cy, cz=0.0, yaw=0.0, s=1.0):
+        return world @ Matrix.Translation((cx, cy, cz)) @ Matrix.Rotation(yaw, 4, "Z") @ Matrix.Diagonal((s, s, s, 1.0))
+
+    def kit_building(name, x, y, nx, ny, floors, npc=None, face=None, extras=None, garden=True, **kw):
+        face = face or PLAZA
+        yaw = yaw_to(x, y, *face)
+        rot = Matrix.Rotation(yaw, 3, "Z")
+        hw, hd = nx * U / 2 + 1.5, ny * U / 2 + 1.5
+        zs = []
+        for fx in (-1, 0, 1):
+            for fy in (-1, 0, 1):
+                v = rot @ Vector((fx * hw, fy * hd, 0))
+                zs.append(hz(x + v.x, y + v.y))
+        top = max(zs) + 0.6
+        depth = top - min(zs) + 1.0
+        mb = MB()  # stone foundation (original), absorbs the slope
+        mb.cube(P["stone"], M((0, 0, -depth / 2), (0, 0, 0), (nx * U + 3, ny * U + 3, depth)))
+        mb.cube(P["stone"], M((0, -ny * U / 2 - 3.0, -0.3), (0, 0, 0), (U * 1.4, 3.0, 0.6)))  # door step
+        fob = mb.build(name + "_Foundation", C, (x, y, top))
+        fob.rotation_euler.z = yaw
+        world = Matrix.Translation((x, y, top)) @ Matrix.Rotation(yaw, 4, "Z") @ Matrix.Diagonal((U, U, U, 1.0))
+        items = TK.house(world, nx, ny, floors, **kw)
+        if extras:
+            items += extras(world, nx, ny)
+        if garden:  # flower beds along both sides of the front door
+            for s in (-1, 1):
+                for k in range(3):
+                    key = rng.choice(["N:flower_redB", "N:flower_yellowB", "N:flower_purpleB", "N:plant_bushDetailed", "N:flower_redC"])
+                    items.append((key, cell(world, s * (0.9 + k * 0.32), -ny / 2 - 0.35, 0.0, rng.uniform(0, 6), 1.0)))
+        TP.stamp(name, C, items, props={"salvage_kind": "building"})
+        door = rot @ Vector((0, -ny * U / 2 - 6, 0))
+        doors[name] = (x + door.x, y + door.y)
+        obst.append((x, y, math.hypot(hw, hd) + 3))
         if npc:
-            layout["npcs"][npc] = to_roblox((x + front.x, y + front.y, hz(x, y) + 3))
-        return ob
+            layout["npcs"][npc] = to_roblox((x + door.x, y + door.y, top + 3))
+        return world
 
-    # spawn plaza
+    # ------------------------------------------------------------------ town square
+    district("town_square", *PLAZA, "spawn, fountain, shops around the square")
     mb = MB()
-    mb.cyl(P["stone"], M((0, 0, 0.4)), seg=16, r1=16, r2=16, depth=1.0)
-    mb.cyl(P["wall_blue"], M((0, 0, 1.0)), seg=16, r1=5, r2=5, depth=0.3)
-    mb.build("Hub_SpawnPlaza", C, (0, -25, hz(0, -25)))
-    layout["spawn"] = to_roblox((0, -25, hz(0, -25) + 3))
+    mb.cyl(P["path_cobble"], M((0, 0, 0.4)), seg=28, r1=PLAZA_R, r2=PLAZA_R, depth=1.0)
+    mb.build("Hub_TownSquare", C, (PLAZA[0], PLAZA[1], hz(*PLAZA)))
+    obst.append((PLAZA[0], PLAZA[1], PLAZA_R + 4))
+    layout["spawn"] = to_roblox((PLAZA[0], PLAZA[1] - 14, hz(*PLAZA) + 3))
+    pz = hz(*PLAZA) + 0.9
+    items = [("T:fountain-round-detail", TP.xform((PLAZA[0], PLAZA[1], pz), 0.0, 4.5))]
+    for k in range(10):
+        a = k / 10 * 6.283 + 0.31
+        items.append(("T:lantern", TP.xform((PLAZA[0] + math.cos(a) * (PLAZA_R - 1.5), PLAZA[1] + math.sin(a) * (PLAZA_R - 1.5), pz), a, 5.0)))
+    for k in range(4):
+        a = k / 4 * 6.283 + 0.785
+        items.append(("T:stall-bench", TP.xform((PLAZA[0] + math.cos(a) * 13.5, PLAZA[1] + math.sin(a) * 13.5, pz), a + math.pi / 2, 5.0)))
+        for j in (-1, 1):
+            b = a + j * 0.22
+            items.append(("N:pot_large", TP.xform((PLAZA[0] + math.cos(b) * 17, PLAZA[1] + math.sin(b) * 17, pz), b, 9.0)))
+            items.append((rng.choice(["N:flower_redA", "N:flower_yellowA", "N:flower_purpleA"]), TP.xform((PLAZA[0] + math.cos(b) * 17, PLAZA[1] + math.sin(b) * 17, pz + 1.2), b, 8.0)))
+    TP.stamp("Hub_TownSquareDecor", C, items)
 
-    # NPC buildings (all original blockout shapes)
-    def forge_extra(mb):
-        mb.cube(P["stone"], M((6, 6, 12), (0, 0, 0), (3, 3, 22)))  # chimney
-        mb.cube(P["steel"], M((0, -12, 2), (0, 0, 0), (3, 1.5, 2)))  # anvil
+    # ------------------------------------------------------------------ buildings (Kenney Fantasy Town Kit, CC0)
+    def office_extra(w, nx, ny):
+        return [("T:banner-green", cell(w, -0.5, -ny / 2 - 0.5, 0.9, -math.pi / 2)),
+                ("T:banner-green", cell(w, 0.5, -ny / 2 - 0.5, 0.9, -math.pi / 2)),
+                ("P:flag-high", cell(w, 1.6, -ny / 2 - 0.6, 0.0, 0.0, 1.4))]
 
-    def shop_extra(mb):
-        mb.cube(P["roof_red"], M((0, -11, 9), (0.35, 0, 0), (16, 6, 0.4)))  # awning
+    def forge_extra(w, nx, ny):
+        return [("T:chimney-base", cell(w, -1.45, ny / 2 - 0.5, 0.0, math.pi)),
+                ("T:chimney", cell(w, -1.45, ny / 2 - 0.5, 1.0, math.pi)), ("T:chimney", cell(w, -1.45, ny / 2 - 0.5, 2.0, math.pi)),
+                ("T:chimney-top", cell(w, -1.45, ny / 2 - 0.5, 3.0, math.pi)),
+                ("T:cart", cell(w, 1.9, -ny / 2 - 0.2, 0.0, 0.4)), ("N:log_stack", cell(w, -1.7, -ny / 2 + 0.4, 0.0, 0.0, 1.6)),
+                ("P:barrel", cell(w, -1.6, -ny / 2 - 0.4, 0.0, 0.0, 0.33))]
+
+    def shop_extra(w, nx, ny):
+        return [("T:stall-green", cell(w, -1.8, -ny / 2 - 0.3, 0.0, 0.0)), ("T:stall-stool", cell(w, -1.8, -ny / 2 - 1.0, 0.0, 0.0)),
+                ("P:barrel", cell(w, 1.7, -ny / 2 - 0.3, 0.0, 0.0, 0.33)), ("P:barrel", cell(w, 1.75, -ny / 2 + 0.2, 0.0, 0.0, 0.33))]
+
+    def museum_extra(w, nx, ny):
+        out = [("T:stairs-wide-stone", cell(w, 0.0, -ny / 2 - 0.25, -0.02, 0.0))]
         for k in range(4):
-            mb.cyl(P["tank_yellow"], M((-6 + k * 4, -12, 2.5)), seg=8, r1=0.8, r2=0.8, depth=3.5)
+            out.append(("T:pillar-stone", cell(w, -1.5 + k, -ny / 2 - 0.75, 0.0)))
+            out.append(("T:pillar-stone", cell(w, -1.5 + k, -ny / 2 - 0.75, 1.0)))
+        out += [("T:banner-red", cell(w, -1.5, -ny / 2 - 0.5, 0.9, -math.pi / 2)), ("T:banner-red", cell(w, 1.5, -ny / 2 - 0.5, 0.9, -math.pi / 2))]
+        return out
 
-    def museum_extra(mb):
-        for k in range(6):
-            mb.cyl(P["wall"], M((-15 + k * 6, -13, 8)), seg=8, r1=1.1, r2=1.1, depth=14)
-        mb.cube(P["wall"], M((0, -13, 16), (0, 0, 0), (36, 4, 2)))
-        mb.cube(P["stone"], M((0, -17, 0.8), (0, 0, 0), (34, 6, 1.6)))  # steps
+    def storage_extra(w, nx, ny):
+        return [("P:crate", cell(w, 1.6, -ny / 2 - 0.3 + k * 0.4, 0.0, k, 0.33)) for k in range(3)] + [("P:barrel", cell(w, -1.6, -ny / 2 - 0.3, 0.0, 0.0, 0.33))]
 
-    def office_extra(mb):
-        mb.cyl(P["wood"], M((9, -9, 9)), seg=6, r1=0.3, r2=0.3, depth=18)  # flag pole
-        mb.cube(P["flag"], M((10.8, -9, 16.5), (0, 0, 0), (3.6, 0.2, 2.2)))
+    def barn_extra(w, nx, ny):
+        return [("N:log_stack", cell(w, 1.6, -ny / 2 + 0.3, 0.0, 0.0, 1.8)), ("T:cart-high", cell(w, -1.8, -ny / 2 - 0.2, 0.0, 0.3)),
+                ("P:barrel", cell(w, 1.6, -ny / 2 - 0.4, 0.0, 0.0, 0.33))]
 
-    place("Hub_CaptainMorgan_HarborOffice", 0, 75, 22, 16, 12, P["wall"], P["roof_blue"], math.pi, "CaptainMorgan", office_extra)
-    place("Hub_Bram_Forge", -48, -5, 20, 18, 11, P["stone"], P["roof_red"], -math.pi / 2, "Bram", forge_extra)
-    place("Hub_Marina_EquipmentShop", 48, -5, 22, 16, 11, P["wall_blue"], P["roof_blue"], math.pi / 2, "Marina", shop_extra)
-    place("Hub_Reed_Museum", 0, -82, 38, 22, 15, P["wall"], P["roof_red"], 0.0, "ProfessorReed", museum_extra)
-    place("Hub_Silas_Shack", -58, 52, 14, 12, 9, P["wood"], P["roof_red"], math.pi * 0.75, "Silas")
-    place("Hub_Storage", 55, -58, 16, 14, 9, P["wall"], P["roof_blue"], math.pi * 0.3, "Storage")
+    def windmill_extra(w, nx, ny):
+        return [("T:windmill", cell(w, 0.0, -0.62, 2.55, math.pi / 2, 0.9))]
 
-    # Finn's open salvage stall
-    mb = MB()
-    for sx in (-7, 7):
-        for sy in (-5, 5):
-            mb.cyl(P["wood"], M((sx, sy, 5)), seg=6, r1=0.4, r2=0.4, depth=10)
-    mb.cube(P["roof_red"], M((0, 0, 10.4), (0.12, 0, 0), (17, 13, 0.5)))
-    mb.cube(P["wood"], M((0, -4, 2), (0, 0, 0), (12, 2, 4)))  # counter
-    for k in range(5):
-        mb.cube(P["wood_old"], M((rng.uniform(-6, 6), rng.uniform(1, 5), 1.2), (0, 0, rng.uniform(0, 1)), (2.4, 2.4, 2.4)))
-    x, y = 32, 42
-    ob = mb.build("Hub_Finn_SalvageStall", C, (x, y, hz(x, y) - 0.3))
-    ob.rotation_euler.z = math.pi * 1.15
-    layout["npcs"]["Finn"] = to_roblox((x - 2, y - 8, hz(x, y) + 3))
+    kit_building("Hub_CaptainMorgan_HarborOffice", -44, 4, 2, 3, 2, "CaptainMorgan", face=(0, 4), extras=office_extra)
+    kit_building("Hub_Bram_Forge", -74, -74, 2, 3, 1, "Bram", extras=forge_extra, chimney=False, garden=False,
+                 window_cycle=("wall-window-stone", "wall", "wall-window-small"))
+    kit_building("Hub_Marina_EquipmentShop", 74, -74, 2, 3, 2, "Marina", extras=shop_extra,
+                 window_cycle=("wall-window-glass", "wall-window-shutters", "wall"))
+    kit_building("Hub_Reed_Museum", 0, -140, 2, 4, 2, "ProfessorReed", extras=museum_extra, chimney=False, garden=False,
+                 upper="wall", upper_window_cycle=("wall-window-stone", "wall-window-round", "wall"),
+                 window_cycle=("wall-window-stone", "wall-window-glass", "wall"))
+    kit_building("Hub_Storage", 92, -130, 2, 2, 1, "Storage", face=(74, -100), extras=storage_extra, ground="wall-wood", chimney=False,
+                 window_cycle=("wall-wood", "wall-wood-window-small"))
+    kit_building("Hub_Silas_ForestCabin", -182, -40, 1, 2, 1, "Silas", face=(-140, -44), ground="wall-wood", roof="roof", chimney=False,
+                 window_cycle=("wall-wood-window-small", "wall-wood", "wall-wood-window-shutters"))
+    # villager cottages (decor, enterable later)
+    kit_building("Hub_Cottage_1", -112, -18, 2, 2, 2, face=(-74, -50), roof="roof", window_cycle=("wall-window-shutters", "wall"))
+    kit_building("Hub_Cottage_2", 114, -20, 2, 2, 1, face=(74, -50), ground="wall-wood", roof="roof-high", window_cycle=("wall-wood-window-shutters", "wall-wood"))
+    kit_building("Hub_Cottage_3", -62, -132, 2, 2, 2, face=(-30, -110), roof="roof", window_cycle=("wall-window-small", "wall-window-shutters"))
+    kit_building("Hub_Cottage_4", 112, -176, 2, 2, 1, face=(70, -170), ground="wall-wood", roof="roof", window_cycle=("wall-wood-window-round", "wall-wood"))
+    # farm
+    FIELD_C, FIELD_W, FIELD_D = (-55.0, -254.0), 52.0, 34.0
+    kit_building("Hub_Farm_Barn", -116, -252, 2, 3, 1, face=FIELD_C, extras=barn_extra, ground="wall-wood", upper="wall-wood",
+                 chimney=False, garden=False, window_cycle=("wall-wood", "wall-wood-window-small", "wall-wood"))
+    kit_building("Hub_Farm_Windmill", -8, -290, 1, 1, 3, face=FIELD_C, extras=windmill_extra, roof="roof-high", chimney=False, garden=False,
+                 upper_window_cycle=("wall-wood-window-round", "wall-wood"))
+    district("farm", *FIELD_C, "fenced crop field, barn, windmill (south of the river)")
 
-    # Quest board
+    # Finn's open salvage stall by the harbor
+    x, y = 44, 8
+    yaw = yaw_to(x, y, 0, 8)
+    z = hz(x, y)
+    w = Matrix.Translation((x, y, z)) @ Matrix.Rotation(yaw, 4, "Z") @ Matrix.Diagonal((U, U, U, 1.0))
+    items = [("T:stall-red", cell(w, -0.6, 0.0)), ("T:stall-red", cell(w, 0.6, 0.0)), ("T:stall-stool", cell(w, 0.0, -0.8))]
+    for k in range(6):
+        items.append((rng.choice(["P:crate", "P:barrel", "P:chest", "P:bottle-large", "P:cannon-ball"]), cell(w, rng.uniform(-1.2, 1.2), rng.uniform(0.6, 1.1), 0.0, rng.uniform(0, 6), 0.33)))
+    TP.stamp("Hub_Finn_SalvageStall", C, items, props={"salvage_kind": "building"})
+    front = Matrix.Rotation(yaw, 3, "Z") @ Vector((0, -12, 0))
+    doors["Hub_Finn_SalvageStall"] = (x + front.x, y + front.y)
+    layout["npcs"]["Finn"] = to_roblox((x + front.x, y + front.y, z + 3))
+    obst.append((x, y, 16))
+    district("harbor", 0, 40, "pier to the dive zones, docks, harbor office, Finn's stall")
+
+    # quest board on the square
     mb = MB()
     for s in (-3, 3):
         mb.cyl(P["wood"], M((s, 0, 3)), seg=6, r1=0.3, r2=0.3, depth=6)
     mb.cube(P["wood"], M((0, 0, 4.5), (0, 0, 0), (8, 0.5, 4)))
     mb.cube(P["wall"], M((0, -0.3, 4.5), (0, 0, 0), (7, 0.2, 3.2)))
-    mb.build("Hub_QuestBoard", C, (-18, -12, hz(-18, -12)))
-    layout["interactables"]["QuestBoard"] = to_roblox((-18, -15, hz(-18, -12) + 3))
+    qx, qy = PLAZA[0] - 27, PLAZA[1] + 12
+    ob = mb.build("Hub_QuestBoard", C, (qx, qy, hz(qx, qy)))
+    ob.rotation_euler.z = yaw_to(qx, qy, *PLAZA)
+    layout["interactables"]["QuestBoard"] = to_roblox((qx + 4, qy - 2, hz(qx, qy) + 3))
 
-    # Lighthouse landmark on the hill
+    # lighthouse lookout (original)
     mb = MB()
-    lx, ly = -95, -70
+    lx, ly = LIGHTHOUSE
+    mb.cyl(P["stone"], M((0, 0, 0.3)), seg=16, r1=11, r2=11, depth=1.2)
     for k in range(4):
         mb.cyl(P["wall"] if k % 2 == 0 else P["buoy_red"], M((0, 0, 4 + k * 7)), seg=12, r1=5 - k * 0.5, r2=4.5 - k * 0.5, depth=7)
     mb.cyl(P["glow_gold"], M((0, 0, 32)), seg=12, r1=2.6, r2=2.6, depth=3)
     mb.cyl(P["roof_red"], M((0, 0, 35.5)), seg=12, r1=3.4, r2=0.2, depth=4)
     mb.build("Hub_Lighthouse", C, (lx, ly, island_h(lx, ly) - 0.5))
+    obst.append((lx, ly, 14))
+    doors["Hub_Lighthouse"] = (lx - 2, ly + 13)
+    district("lookout", lx, ly, "lighthouse on the south headland")
 
-    # Main diving station: pier into Zone 1 + platform with O2 tanks
+    # ------------------------------------------------------------------ pier + docks
     mb = MB()
-    pier_y0, pier_y1 = 118, 190
+    pier_y0, pier_y1 = 70, 190
     for yy in range(pier_y0, pier_y1, 8):
         for sx in (-3, 3):
             mb.cyl(P["wood"], M((sx, yy, -10)), seg=6, r1=0.5, r2=0.5, depth=26)
@@ -542,64 +697,238 @@ def build_hub(cols, P, layout):
     mb.cube(P["steel"], M((-15.5, pier_y1 + 10, -3), (0, 0, 0), (0.6, 2.4, 11)))  # ladder
     mb.build("Station_Main_Pier", C, (0, 0, 0))
     layout["stations"]["station_main"] = {"center": to_roblox((0, pier_y1 + 10, 3)), "size": [34, 30, 26], "surface": True}
-
-    # Harbor docks (decor) and boats
     mb = MB()
-    for k in range(3):
-        bx = -40 + k * 40
-        if bx == 0:
-            continue
-        mb.cube(P["wood"], M((bx, 140, 2.0), (0, 0, 0), (5, 30, 0.6)))
-        for yy in range(128, 156, 7):
+    for bx in (-40, 40):
+        mb.cube(P["wood"], M((bx, 92, 2.0), (0, 0, 0), (5, 36, 0.6)))
+        for yy in range(76, 112, 7):
             mb.cyl(P["wood"], M((bx, yy, -8)), seg=6, r1=0.4, r2=0.4, depth=20)
     mb.build("Hub_Docks", C, (0, 0, 0))
-
-    # palms around the beach ring (Kenney Pirate Kit, CC0)
-    items = []
-    while len(items) < 40:
-        a = rng.uniform(0, 6.28)
-        r = rng.uniform(92, 135)
-        x, y = math.cos(a) * r, math.sin(a) * r
-        if abs(x) < 14 and y > 90:
-            continue
-        z = island_h(x, y)
-        if 2.5 < z < 17:
-            key = rng.choice(["P:palm-detailed-bend", "P:palm-detailed-straight", "P:palm-bend", "P:palm-straight"])
-            items.append((key, TP.grounded(key, x, y, island_h, s=rng.uniform(3.2, 4.2), yaw=rng.uniform(0, 6.28), sink=0.03)))
-    TP.stamp("Hub_Palms", C, items)
-    # shore rocks
-    items = []
-    for k in range(30):
-        a = rng.uniform(0, 6.28)
-        r = rng.uniform(140, 185)
-        x, y = math.cos(a) * r, math.sin(a) * r
-        key = rng.choice(["P:rocks-sand-a", "P:rocks-sand-b", "P:rocks-sand-c", "P:rocks-a", "P:rocks-b"])
-        items.append((key, TP.grounded(key, x, y, island_h, s=rng.uniform(2.2, 3.6), yaw=rng.uniform(0, 6.28), sink=0.25)))
-    TP.stamp("Hub_ShoreRocks", C, items)
-    # island greenery (bushes/flowers on the grass ring, away from buildings)
-    items = []
-    while len(items) < 70:
-        a = rng.uniform(0, 6.28)
-        r = rng.uniform(60, 92)
-        x, y = math.cos(a) * r, math.sin(a) * r
-        if abs(x) < 14 and y > 50:
-            continue
-        key = rng.choice(["N:plant_bushLarge", "N:plant_bushDetailed", "N:plant_bush", "N:flower_redA", "N:flower_yellowA", "N:flower_purpleA", "N:grass_large", "P:grass-plant"])
-        sc = 3.0 if key.startswith("P:") else rng.uniform(7, 11)
-        items.append((key, TP.grounded(key, x, y, island_h, s=sc, yaw=rng.uniform(0, 6.28), sink=0.05)))
-    TP.stamp("Hub_Greenery", C, items)
-    # harbor life: moored boats, buoys, cargo on the docks
     items = []
     for bx, side in ((-40, -1), (40, 1)):
         for k, (key, s) in enumerate((("P:boat-row-small", 3.0), ("W:boat-fishing-small", 3.2), ("W:boat-sail-a", 3.0))):
-            items.append((key, TP.xform((bx + side * 7.5, 128 + k * 11, -0.9), yaw=rng.uniform(-0.15, 0.15), s=s)))
+            items.append((key, TP.xform((bx + side * 7.5, 80 + k * 11, -0.9), yaw=rng.uniform(-0.15, 0.15), s=s)))
         for k in range(5):
             key = rng.choice(["P:barrel", "P:crate", "P:crate-bottles", "P:barrel"])
-            items.append((key, TP.xform((bx + rng.uniform(-1.6, 1.6), 126 + k * 6 + rng.uniform(-1, 1), 2.3), yaw=rng.uniform(0, 6.28), s=2.4)))
-    for k in range(10):
-        a = -0.9 + k * 0.2
-        items.append(("W:buoy" if k % 3 else "W:buoy-flag", TP.xform((math.sin(a) * 120, 170 + math.cos(a) * 20, -0.8), s=2.6)))
+            items.append((key, TP.xform((bx + rng.uniform(-1.6, 1.6), 78 + k * 6 + rng.uniform(-1, 1), 2.3), yaw=rng.uniform(0, 6.28), s=2.4)))
+    for k in range(12):
+        a = -1.0 + k * 0.18
+        items.append(("W:buoy" if k % 3 else "W:buoy-flag", TP.xform((math.sin(a) * 110, 128 + math.cos(a) * 18, -0.8), s=2.6)))
     TP.stamp("Hub_HarborLife", C, items)
+
+    # ------------------------------------------------------------------ paths
+    FG = (FIELD_C[0], FIELD_C[1] + FIELD_D / 2 + 2)  # field gate (north side)
+    roads = [  # (name, waypoints, width, material)
+        ("Boulevard", [(0, PLAZA[1] + PLAZA_R - 1), (0, -10), (0, 30), (0, pier_y0 + 2)], 9.0, "path_cobble"),
+        ("HarborFront", [(-52, 66), (-22, 60), (0, 58), (22, 60), (52, 66)], 6.0, "path_cobble"),
+        ("OfficeSpur", [(0, 4), doors["Hub_CaptainMorgan_HarborOffice"]], 5.0, "path_cobble"),
+        ("FinnSpur", [(0, 8), doors["Hub_Finn_SalvageStall"]], 5.0, "path_cobble"),
+        ("WestStreet", [(-PLAZA_R + 1, PLAZA[1] - 2), (-40, -68), doors["Hub_Bram_Forge"]], 6.5, "path_dirt"),
+        ("EastStreet", [(PLAZA_R - 1, PLAZA[1] - 2), (40, -68), doors["Hub_Marina_EquipmentShop"]], 6.5, "path_dirt"),
+        ("MuseumWalk", [(0, PLAZA[1] - PLAZA_R + 1), (0, -100), doors["Hub_Reed_Museum"]], 7.0, "path_cobble"),
+        ("StorageLane", [doors["Hub_Marina_EquipmentShop"], (86, -100), doors["Hub_Storage"]], 5.0, "path_dirt"),
+        ("FarmRoad", [(-12, PLAZA[1] - PLAZA_R + 2), (-30, -112), (-40, -160), (-48, -192), (-52, -218), FG], 6.0, "path_dirt"),
+        ("BarnLane", [FG, (-88, FG[1] + 2), doors["Hub_Farm_Barn"]], 5.0, "path_dirt"),
+        ("LookoutTrail", [(12, PLAZA[1] - PLAZA_R + 2), (30, -112), (42, -165), (54, -200), (58, -232), (62, -270), doors["Hub_Lighthouse"]], 5.0, "path_dirt"),
+        ("ForestTrail", [doors["Hub_Bram_Forge"], (-108, -66), (-142, -48), doors["Hub_Silas_ForestCabin"]], 5.0, "path_dirt"),
+        ("LakeTrail", [(-142, -48), (-152, -86), (-148, -120)], 4.5, "path_dirt"),
+        ("OrchardLane", [doors["Hub_Storage"], (130, -118), (162, -104)], 4.5, "path_dirt"),
+    ]
+    trunk = []
+    road_samples = []
+    for name, pts, wdt, m in roads:
+        sm = catmull(pts, 2.0)
+        road_samples.append((name, sm, wdt, m))
+        trunk += sm
+    # cottage spurs: door -> nearest trunk point
+    for cname in ("Hub_Cottage_1", "Hub_Cottage_2", "Hub_Cottage_3", "Hub_Cottage_4"):
+        d = doors[cname]
+        best = min(trunk, key=lambda p: (p[0] - d[0]) ** 2 + (p[1] - d[1]) ** 2)
+        mid = ((d[0] + best[0]) / 2 + rng.uniform(-4, 4), (d[1] + best[1]) / 2 + rng.uniform(-4, 4))
+        road_samples.append((cname + "_Path", catmull([d, mid, best], 2.0), 4.0, "path_dirt"))
+    all_road_pts = [(x, y, w) for _, sm, w, _ in road_samples for (x, y) in sm]
+
+    def near_road(x, y, pad):
+        return any((x - rx) ** 2 + (y - ry) ** 2 < (w / 2 + pad) ** 2 for rx, ry, w in all_road_pts[::2])
+
+    on_river = lambda x, y: seg_dist(x, y, RIVER) < RIVER_HW + 2.5
+    mb = MB()
+    bridges, decor = [], []
+    for name, sm, wdt, m in road_samples:
+        ribbon(mb, P[m], sm, wdt, lambda x, y, l, r: max(hz(x, y), hz(*l), hz(*r)) + 0.35, skip=on_river)
+        # bridge where the path crosses the river
+        run = [k for k, (x, y) in enumerate(sm) if on_river(x, y)]
+        if run:
+            k = min(run, key=lambda k: seg_dist(*sm[k], RIVER))
+            a, b = sm[min(k + 2, len(sm) - 1)], sm[max(k - 2, 0)]
+            yaw = math.atan2(a[1] - b[1], a[0] - b[0])
+            L = RIVER_HW * 2 + 12
+            ends = [hz(sm[k][0] + math.cos(yaw) * s * L / 2, sm[k][1] + math.sin(yaw) * s * L / 2) for s in (-1, 1)]
+            bridges.append(("N:bridge_woodRound", TP.xform((sm[k][0], sm[k][1], min(ends) - 0.5), yaw, (L / 1.04, (wdt + 3) / 1.04, 9.0))))
+        # lanterns every ~30 studs, alternating sides; flowers along the edges
+        for k in range(8, len(sm) - 4, 15):
+            x, y = sm[k]
+            if on_river(x, y):
+                continue
+            a, b = sm[k + 1], sm[k - 1]
+            yaw = math.atan2(a[1] - b[1], a[0] - b[0])
+            s = 1 if (k // 15) % 2 else -1
+            px, py = x - math.sin(yaw) * s * (wdt / 2 + 1.5), y + math.cos(yaw) * s * (wdt / 2 + 1.5)
+            if m == "path_cobble" or k % 2 == 0:
+                decor.append(("T:lantern", TP.grounded("T:lantern", px, py, hz, s=5.0, yaw=yaw)))
+            for j in range(2):
+                fx = px + rng.uniform(-3, 3)
+                fy = py + rng.uniform(-3, 3)
+                decor.append((rng.choice(["N:flower_redB", "N:flower_yellowB", "N:flower_purpleB", "N:flower_yellowC", "N:plant_flatShort"]), TP.grounded("N:flower_redB", fx, fy, hz, s=rng.uniform(7, 10), yaw=rng.uniform(0, 6.28))))
+    mb.build("Hub_Paths", C, (0, 0, 0), {"salvage_kind": "path"})
+    TP.stamp("Hub_Bridges", C, bridges, props={"salvage_kind": "bridge"})
+    TP.stamp("Hub_PathDecor", C, decor)
+    # signposts at the main junctions
+    signs = [("N:sign", TP.grounded("N:sign", x, y, hz, s=12, yaw=a)) for x, y, a in ((-8, -86, 0.4), (14, -88, -0.3), (-146, -42, 1.2), (-6, 16, 1.57))]
+    TP.stamp("Hub_Signposts", C, signs)
+
+    # ------------------------------------------------------------------ river, lake, waterfall (original water strips)
+    mb = MB()
+    rs = catmull(RIVER, 3.0)
+    ribbon(mb, P["river"], rs, RIVER_HW * 2 - 1, lambda x, y, l, r: hz(x, y) + 2.1, skip=lambda x, y: island_t(x, y) > 0.84)
+    wf = catmull(WATERFALL, 2.0)
+    ribbon(mb, P["river"], wf, 6.0, lambda x, y, l, r: hz(x, y) + 0.5)
+    lz = min(hz(LAKE[0] + math.cos(a) * LAKE_R, LAKE[1] + math.sin(a) * LAKE_R) for a in [k * 0.4 for k in range(16)]) - 1.2
+    mb.cyl(P["river"], M((LAKE[0], LAKE[1], lz)), seg=24, r1=LAKE_R - 1, r2=LAKE_R - 1, depth=0.3)
+    mb.build("Hub_RiverLakeWater", C, (0, 0, 0), {"salvage_kind": "water_surface"})
+    items = []
+    for k in range(10):
+        a = rng.uniform(0, 6.28)
+        r = rng.uniform(4, LAKE_R - 4)
+        items.append((rng.choice(["N:lily_large", "N:lily_small"]), TP.xform((LAKE[0] + math.cos(a) * r, LAKE[1] + math.sin(a) * r, lz + 0.2), rng.uniform(0, 6), 9.0)))
+    for k in range(14):  # rocks around the waterfall and lake
+        a = rng.uniform(0, 6.28)
+        x, y = HILL[0] + 20 + math.cos(a) * 22, HILL[1] + 8 + math.sin(a) * 18
+        key = rng.choice(["Q:Rock_Medium_1", "Q:Rock_Medium_2", "N:stone_largeA", "N:stone_largeB"])
+        items.append((key, TP.grounded(key, x, y, hz, s=rng.uniform(2.5, 4.5) if key[0] == "Q" else rng.uniform(10, 16), yaw=rng.uniform(0, 6.28), sink=0.25)))
+    TP.stamp("Hub_LakeDecor", C, items)
+    district("lake_hill", LAKE[0], LAKE[1], "lake fed by a waterfall from the west hill; river flows east to the sea")
+    for p in rs[::2]:
+        obst.append((p[0], p[1], RIVER_HW + 3))
+    obst.append((LAKE[0], LAKE[1], LAKE_R + 5))
+
+    # ------------------------------------------------------------------ farm field
+    items = []
+    x0, y0 = FIELD_C[0] - FIELD_W / 2, FIELD_C[1] - FIELD_D / 2
+    crops = ["N:crops_cornStageD", "N:crops_wheatStageB", "N:crops_leafsStageB", "N:crop_pumpkin", "N:crop_carrot", "N:crop_melon", "N:crop_turnip"]
+    for r in range(6):
+        cy = y0 + 4 + r * 5.4
+        kind = crops[r % len(crops)]
+        for c in range(6):
+            cx = x0 + 4.5 + c * 8.6
+            items.append(("N:crops_dirtRow", TP.grounded("N:crops_dirtRow", cx, cy, hz, s=8.6, sink=0.0)))
+            for j in (-1, 1):
+                items.append((kind, TP.grounded(kind, cx + j * 2.2, cy, hz, s=7.0, yaw=rng.uniform(0, 6.28), sink=0.0)))
+    n_x, n_y = int(FIELD_W / 6), int(FIELD_D / 6)
+    for i in range(n_x):  # fence (gap at the gate)
+        fx = x0 + 3 + i * 6
+        if abs(fx - FG[0]) > 5:
+            items.append(("N:fence_simple", TP.grounded("N:fence_simple", fx, y0 + FIELD_D, hz, s=6.0, yaw=0.0)))
+        items.append(("N:fence_simple", TP.grounded("N:fence_simple", fx, y0, hz, s=6.0, yaw=0.0)))
+    for j in range(n_y):
+        fy = y0 + 3 + j * 6
+        items.append(("N:fence_simple", TP.grounded("N:fence_simple", x0, fy, hz, s=6.0, yaw=math.pi / 2)))
+        items.append(("N:fence_simple", TP.grounded("N:fence_simple", x0 + FIELD_W, fy, hz, s=6.0, yaw=math.pi / 2)))
+    TP.stamp("Hub_FarmField", C, items, props={"salvage_kind": "farm"})
+    obst.append((FIELD_C[0], FIELD_C[1], FIELD_W / 2 + 4))
+
+    # ------------------------------------------------------------------ trees: forest, orchard, avenue, groves, hill pines, beach palms
+    def free(x, y, pad):
+        if island_t(x, y) > 0.82 or near_road(x, y, pad):
+            return False
+        return all((x - ox) ** 2 + (y - oy) ** 2 > (orad + pad) ** 2 for ox, oy, orad in obst)
+
+    round_trees = ["N:tree_default", "N:tree_oak", "N:tree_fat", "N:tree_detailed", "T:tree-high-round"]
+
+    def tree_scale(key):
+        return rng.uniform(7.0, 8.5) if key.startswith("T:") else rng.uniform(11.0, 15.0)
+
+    items = []
+    placed = 0
+    for _ in range(900):  # forest (west)
+        if placed >= 85:
+            break
+        a, r = rng.uniform(0, 6.28), math.sqrt(rng.random()) * 62
+        x, y = -138 + math.cos(a) * r * 1.1, -70 + math.sin(a) * r
+        if free(x, y, 4):
+            key = rng.choice(round_trees + ["T:tree", "T:tree"])
+            items.append((key, TP.grounded(key, x, y, hz, s=tree_scale(key), yaw=rng.uniform(0, 6.28), sink=0.02)))
+            obst.append((x, y, 3.5))
+            placed += 1
+    district("forest", -138, -70, "dense round-tree forest with trails to Silas' cabin and the lake")
+    for i in range(4):  # orchard rows (east)
+        for j in range(5):
+            x, y = 140 + i * 13 + rng.uniform(-1, 1), -150 + j * 12 + rng.uniform(-1, 1)
+            if free(x, y, 3):
+                key = rng.choice(["N:tree_fat", "N:tree_oak"])
+                items.append((key, TP.grounded(key, x, y, hz, s=rng.uniform(10, 12), yaw=rng.uniform(0, 6.28), sink=0.02)))
+                obst.append((x, y, 3.5))
+    district("orchard", 160, -126, "orchard rows east of the storage barn")
+    for yy in range(-28, 56, 14):  # avenue along the boulevard
+        for s in (-1, 1):
+            x, y = s * 10.5, yy
+            if not near_road(x, y, 1.0):
+                items.append(("T:tree-high-round", TP.grounded("T:tree-high-round", x, y, hz, s=6.5, sink=0.02)))
+    placed = 0
+    for _ in range(3000):  # scattered groves everywhere else
+        if placed >= 90:
+            break
+        a, t = rng.uniform(0, 6.28), math.sqrt(rng.random()) * 0.8
+        x, y = island_point(a, t)
+        if free(x, y, 5):
+            cx, cy = x, y
+            for k in range(rng.randint(2, 4)):
+                x, y = cx + rng.uniform(-9, 9), cy + rng.uniform(-9, 9)
+                if free(x, y, 3):
+                    key = rng.choice(round_trees)
+                    items.append((key, TP.grounded(key, x, y, hz, s=tree_scale(key), yaw=rng.uniform(0, 6.28), sink=0.02)))
+                    obst.append((x, y, 3.5))
+                    placed += 1
+    for _ in range(40):  # pines on the west hill
+        x, y = HILL[0] + rng.uniform(-40, 30), HILL[1] + rng.uniform(-35, 35)
+        if island_t(x, y) < 0.95 and seg_dist(x, y, WATERFALL) > 9 and math.hypot(x - LAKE[0], y - LAKE[1]) > LAKE_R + 5:
+            items.append(("T:tree", TP.grounded("T:tree", x, y, hz, s=rng.uniform(7, 10), yaw=rng.uniform(0, 6.28), sink=0.02)))
+    TP.stamp("Hub_Trees", C, items)
+    items = []
+    tries = 0
+    while len(items) < 46 and tries < 3000:  # beach palms (keep the harbor open)
+        tries += 1
+        a = rng.uniform(0, 6.28)
+        x, y = island_point(a, rng.uniform(0.80, 0.93))
+        if abs(x) < 70 and y > 30:
+            continue
+        if seg_dist(x, y, RIVER) < RIVER_HW + 4 or math.hypot(x - LIGHTHOUSE[0], y - LIGHTHOUSE[1]) < 20:
+            continue
+        z = hz(x, y)
+        if 2.5 < z < 14:
+            key = rng.choice(["P:palm-detailed-bend", "P:palm-detailed-straight", "P:palm-bend", "P:palm-straight"])
+            items.append((key, TP.grounded(key, x, y, hz, s=rng.uniform(3.2, 4.2), yaw=rng.uniform(0, 6.28), sink=0.03)))
+    TP.stamp("Hub_Palms", C, items)
+    items = []
+    for k in range(36):  # shore rocks
+        a = rng.uniform(0, 6.28)
+        x, y = island_point(a, rng.uniform(0.93, 1.08))
+        if abs(x) < 60 and y > 40:
+            continue
+        key = rng.choice(["P:rocks-sand-a", "P:rocks-sand-b", "P:rocks-sand-c", "P:rocks-a", "P:rocks-b"])
+        items.append((key, TP.grounded(key, x, y, hz, s=rng.uniform(2.4, 4.0), yaw=rng.uniform(0, 6.28), sink=0.25)))
+    TP.stamp("Hub_ShoreRocks", C, items)
+    items = []
+    placed = 0
+    for _ in range(4000):  # meadow flowers and bushes
+        if placed >= 160:
+            break
+        a, t = rng.uniform(0, 6.28), math.sqrt(rng.random()) * 0.8
+        x, y = island_point(a, t)
+        if free(x, y, 1.5):
+            key = rng.choice(["N:flower_redA", "N:flower_yellowA", "N:flower_purpleA", "N:flower_redC", "N:flower_purpleC", "N:plant_bush", "N:plant_bushLarge", "N:grass_large", "N:mushroom_red", "N:stump_round"])
+            items.append((key, TP.grounded(key, x, y, hz, s=rng.uniform(7, 11), yaw=rng.uniform(0, 6.28), sink=0.03)))
+            placed += 1
+    TP.stamp("Hub_Meadow", C, items)
 
 
 # ----------------------------------------------------------------------------- zones
@@ -990,12 +1319,12 @@ def r6_reference(col, P):
     mb.cube(m, M((-1.5, 0, 3), (0, 0, 0), (1, 1, 2)))
     mb.cube(m, M((1.5, 0, 3), (0, 0, 0), (1, 1, 2)))
     mb.cube(m, M((0, 0, 4.6), (0, 0, 0), (1.2, 1.2, 1.2)))
-    return mb.build("REF_R6_Mannequin_5studs", col, (6, -25, island_h(6, -25)))
+    return mb.build("REF_R6_Mannequin_5studs", col, (10, -82, island_h(10, -82)))
 
 
 def water_plane(col, P):
     mb = MB()
-    mb.cube(P["water"], M((0, 790, -0.1), (0, 0, 0), (1000, 2600, 0.2)))
+    mb.cube(P["water"], M((0, 640, -0.1), (0, 0, 0), (1400, 2900, 0.2)))
     return mb.build("RENDER_WaterSurface", col)
 
 
@@ -1012,7 +1341,7 @@ def layout_base():
         "interactables": {},
         "stations": {},
         "zones": {
-            "main_island": {"min": [-200, -30, -200], "max": [200, 60, 200]},
+            "main_island": {"min": [-300, -30, -200], "max": [300, 60, 360]},
             "zone_1": {"min": [-330, -60, -705], "max": [330, 5, -150], "depth_label": "0-15 m", "dive_set": 1},
             "zone_2": {"min": [-330, -140, -1325], "max": [330, 5, -705], "depth_label": "15-40 m", "dive_set": 2},
             "zone_3": {"min": [-330, -260, -1960], "max": [330, 5, -1325], "depth_label": "40-100 m", "dive_set": 3},
@@ -1058,7 +1387,7 @@ def export_group(objs, path_noext):
 def heightmap(path_png, meta_path):
     """16-bit grayscale heightmap of seabed+island for Roblox Terrain import, 4 studs/pixel."""
     step = 4
-    x0, x1, y0, y1 = -480, 480, -480, 2080
+    x0, x1, y0, y1 = -640, 640, -800, 2080
     w, h = (x1 - x0) // step, (y1 - y0) // step
     hmin, hmax = -260.0, 40.0
     img = bpy.data.images.new("heightmap", width=w, height=h, alpha=False, float_buffer=True, is_data=True)
@@ -1069,7 +1398,7 @@ def heightmap(path_png, meta_path):
         for i in range(w):
             x = x0 + i * step
             z = seabed_h(x, y)
-            if math.hypot(x, y) < 200:
+            if island_t(x, y) < 1.3:
                 z = max(z, island_h(x, y))
             v = (z - hmin) / (hmax - hmin)
             k = (j * w + i) * 4
@@ -1153,7 +1482,7 @@ def cam(name, loc, look_at, ortho=None, lens=28):
 
 
 def labels(col, P):
-    items = [("MAIN ISLAND", (0, -40)), ("ZONE 1  Sunlight Coast", (0, 430)), ("ZONE 2  Coral Garden", (0, 1020)), ("ZONE 3  Shipwreck Graveyard", (0, 1560)), ("DREADJAW ARENA", (0, 1730))]
+    items = [("MAIN ISLAND", (0, -130)), ("ZONE 1  Sunlight Coast", (0, 430)), ("ZONE 2  Coral Garden", (0, 1020)), ("ZONE 3  Shipwreck Graveyard", (0, 1450)), ("DREADJAW ARENA", (0, 1730))]
     out = []
     for text, (x, y) in items:
         cu = bpy.data.curves.new("lbl", "FONT")
@@ -1266,13 +1595,15 @@ def main():
         setup_render()
         lbls = labels(rend, P)
         world_color((0.55, 0.75, 0.90), 1.0)
-        map_cam = cam("CAM_Map", (0, 790, 2600), (0, 790, 0), ortho=2620)
+        map_cam = cam("CAM_Map", (0, 640, 2900), (0, 640, 0), ortho=2920)
         map_cam.rotation_euler = (0, 0, math.pi / 2)
         render(os.path.join(out_ren, "world_overview_map.png"), map_cam, hide=[water])
         for o in lbls:
             o.hide_render = True
         render(os.path.join(out_ren, "world_overview_3q.png"), cam("CAM_3Q", (-900, -700, 700), (0, 900, -120), lens=24), hide=[water])
-        render(os.path.join(out_ren, "hub_main_island.png"), cam("CAM_Hub", (150, -230, 110), (0, 10, 5), lens=26))
+        render(os.path.join(out_ren, "hub_main_island.png"), cam("CAM_Hub", (300, -470, 260), (0, -120, 5), lens=24))
+        render(os.path.join(out_ren, "hub_town_square.png"), cam("CAM_Town", (62, -128, 44), (0, -52, 10), lens=24))
+        render(os.path.join(out_ren, "hub_farm_river.png"), cam("CAM_Farm", (75, -150, 52), (-50, -235, 8), lens=24))
         world_color((0.20, 0.55, 0.70), 0.8)
         render(os.path.join(out_ren, "zone1_sunlight_coast.png"), cam("CAM_Z1", (60, 260, -12), (-60, 520, -42), lens=22), hide=[water])
         world_color((0.08, 0.35, 0.45), 0.7)

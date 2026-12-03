@@ -15,7 +15,9 @@ PACKS = {
     "N": ("kenney_nature_kit", "glb", ".glb", "Kenney Nature Kit 2.1 (CC0)"),
     "Q": ("quaternius_stylized_nature_megakit", "gltf", ".gltf", "Quaternius Stylized Nature MegaKit Standard (CC0)"),
     "F": ("quaternius_animated_fish", "fbx", ".fbx", "Quaternius Animated Fish Pack (CC0)"),
+    "T": ("kenney_fantasy_town_kit", "glb", ".glb", "Kenney Fantasy Town Kit 2.0 (CC0)"),
 }
+RAW_PACKS = {"T"}  # modular kits: keep the kit's own grid origin (no bottom-center normalization)
 
 ROOT = None
 LIB = {}
@@ -54,11 +56,24 @@ def lib(key):
     prev_active = bpy.context.view_layer.active_layer_collection
     bpy.context.view_layer.active_layer_collection = _layer_coll(_COL.name)
     before = set(bpy.data.objects)
+    img_before, mat_before = set(bpy.data.images), set(bpy.data.materials)
+    # several Kenney packs ship a different texture with the same name ("colormap"): make every
+    # previously imported image/material name unique first so the importer cannot reuse the wrong one
+    for im in img_before:
+        if not im.name.startswith("pk_"):
+            im.name = "pk_" + im.name
+    for m in mat_before:
+        if m.users and not m.name.startswith("pk_") and m.node_tree and any(n.type == "TEX_IMAGE" for n in m.node_tree.nodes):
+            m.name = "pk_" + m.name
     if ext == ".fbx":
         bpy.ops.import_scene.fbx(filepath=path)
     else:
         bpy.ops.import_scene.gltf(filepath=path)
     bpy.context.view_layer.active_layer_collection = prev_active
+    for im in set(bpy.data.images) - img_before:
+        im.name = "pk_%s_%s" % (folder, im.name)
+    for m in set(bpy.data.materials) - mat_before:
+        m.name = "pk_%s_%s" % (folder, m.name)
     new = [o for o in bpy.data.objects if o not in before]
     meshes = [o for o in new if o.type == "MESH"]
     dg = bpy.context.evaluated_depsgraph_get()
@@ -82,7 +97,8 @@ def lib(key):
     xs = [v.co.x for v in me.vertices]
     ys = [v.co.y for v in me.vertices]
     zs = [v.co.z for v in me.vertices]
-    me.transform(Matrix.Translation((-(min(xs) + max(xs)) / 2, -(min(ys) + max(ys)) / 2, -min(zs))))
+    if pk not in RAW_PACKS:
+        me.transform(Matrix.Translation((-(min(xs) + max(xs)) / 2, -(min(ys) + max(ys)) / 2, -min(zs))))
     me.calc_loop_triangles()
     base.name = "LIB_" + key.replace(":", "_")
     base.hide_render = True

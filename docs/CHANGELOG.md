@@ -1,5 +1,14 @@
 # CHANGELOG
 
+## world-blockout-0.3 — 2026-12-03 (branch `m1-prototype`)
+- Hub rebuilt as an original village (D-018): larger island, districts, river/lake/waterfall, bridges, farm,
+  orchard, forest, paths, lighthouse; wider sea around the hub (seabed X ±640, Z to +800).
+- Vendored Kenney Fantasy Town Kit 2.0 (CC0) + extra Nature Kit pieces + Pirate `flag-high`; new
+  `tools/blender/townkit.py` modular house assembler; `thirdparty.py` fixes shared `colormap` name clashes.
+- Building facing fixed (doors face their street/plaza).
+- 266 objects, ≈516k tris, max mesh 8,068; export re-import check 20/20 PASS. New renders `hub_town_square.png`,
+  `hub_farm_river.png`; all renders refreshed.
+
 ## world-blockout-0.2 — 2026-12-03 (branch `m1-prototype`)
 - Vendored 5 CC0 packs (only used files + original licenses) in `assets/thirdparty/` with source/SHA-256 README.
 - New `tools/blender/thirdparty.py`: library loader, ground placement, chunk merge (≤8k tris), per-zone tint.

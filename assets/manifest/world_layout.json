@@ -5,52 +5,52 @@
   "seed": 20261203,
   "water_surface_y": 0,
   "spawn": [
-    0,
+    0.0,
     20.8,
-    25
+    74.0
   ],
   "npcs": {
     "CaptainMorgan": [
-      0.0,
-      21.43,
-      -88.0
+      -26.0,
+      21.55,
+      -4.0
     ],
     "Bram": [
-      -62.0,
-      20.81,
-      5.0
+      -56.31,
+      21.43,
+      70.65
     ],
     "Marina": [
-      61.0,
-      20.68,
-      5.0
+      56.31,
+      22.84,
+      70.65
     ],
     "ProfessorReed": [
       0.0,
-      21.1,
-      98.0
-    ],
-    "Silas": [
-      -50.22,
-      21.25,
-      -59.78
+      22.07,
+      118.0
     ],
     "Storage": [
-      64.71,
-      21.82,
-      65.05
+      84.8,
+      22.53,
+      118.0
+    ],
+    "Silas": [
+      -168.06,
+      11.13,
+      41.33
     ],
     "Finn": [
-      30,
-      20.81,
-      -34
+      32.0,
+      20.32,
+      -8.0
     ]
   },
   "interactables": {
     "QuestBoard": [
-      -18,
-      20.82,
-      15
+      -23.0,
+      20.54,
+      50.0
     ]
   },
   "stations": {
@@ -110,14 +110,14 @@
   "zones": {
     "main_island": {
       "min": [
-        -200,
+        -300,
         -30,
         -200
       ],
       "max": [
-        200,
+        300,
         60,
-        200
+        360
       ]
     },
     "zone_1": {
@@ -268,6 +268,64 @@
         -1900
       ]
     ]
+  },
+  "districts": {
+    "town_square": {
+      "center": [
+        0.0,
+        17.8,
+        60.0
+      ],
+      "note": "spawn, fountain, shops around the square"
+    },
+    "farm": {
+      "center": [
+        -55.0,
+        20.01,
+        254.0
+      ],
+      "note": "fenced crop field, barn, windmill (south of the river)"
+    },
+    "harbor": {
+      "center": [
+        0,
+        11.33,
+        -40
+      ],
+      "note": "pier to the dive zones, docks, harbor office, Finn's stall"
+    },
+    "lookout": {
+      "center": [
+        62.0,
+        17.12,
+        318.0
+      ],
+      "note": "lighthouse on the south headland"
+    },
+    "lake_hill": {
+      "center": [
+        -150.0,
+        17.25,
+        150.0
+      ],
+      "note": "lake fed by a waterfall from the west hill; river flows east to the sea"
+    },
+    "forest": {
+      "center": [
+        -138,
+        18.4,
+        70
+      ],
+      "note": "dense round-tree forest with trails to Silas' cabin and the lake"
+    },
+    "orchard": {
+      "center": [
+        160,
+        18.89,
+        126
+      ],
+      "note": "orchard rows east of the storage barn"
+    }
   },
   "zone_gates": {
     "zone_1_to_2": {

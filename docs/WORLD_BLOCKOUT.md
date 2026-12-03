@@ -42,7 +42,8 @@ Per-model usage counts: `assets/manifest/thirdparty_usage.json`. Fish (Quaterniu
 |---|---|
 | Kenney Pirate Kit | palms, shore rocks, moored rowboats, cargo (barrels/crates/chests/cannons/masts), Zone 3 shipwrecks, arena giant wreck |
 | Kenney Watercraft | fishing/sail boats, harbor buoys, Zone 1 sunken fishing boat |
-| Kenney Nature Kit | island bushes/flowers, statue ruins (Zone 2 ruin sites, Zone 3 sunken-kingdom statues) |
+| Kenney Nature Kit | island trees (forest/orchard/avenue), bushes/flowers, wooden bridges, fences, crops, lilies, signposts, statue ruins (Zone 2 ruin sites, Zone 3 sunken-kingdom statues) |
+| Kenney Fantasy Town Kit | modular hub village buildings (walls/doors/windows/roofs/chimneys/banners, windmill, fountain, lanterns, benches) assembled by `tools/blender/townkit.py` |
 | Quaternius Stylized Nature MegaKit | seabed rocks, sea plants (Zone 1–2) |
 | Quaternius Animated Fish | render-only fish schools (Fish1–3, Manta ray, Dolphin; Shark/Whale not used) |
 
@@ -50,11 +51,29 @@ Per-model usage counts: `assets/manifest/thirdparty_usage.json`. Fish (Quaterniu
 
 | Area | Roblox Z range | Seabed Y | Contents |
 |---|---|---|---|
-| Main Island hub | +200 … −200 | island top ≈ +18 | spawn plaza, Captain Morgan harbor office, Bram forge, Marina shop, Finn stall, Prof. Reed museum, Silas shack, storage, quest board, lighthouse, docks, main diving pier/station |
+| Main Island hub (village) | +360 … −105 (island ≈ 510 × 470 studs, centre Z +130) | island top ≈ +18, hill ≈ +44 | see *Hub village districts* below |
 | Zone 1 Sunlight Coast | −150 … −705 | −22 … −45 | bright sand ripples, rocks, seagrass, 5 quest fragment cairns, small boat wreck, Station Z1 buoy |
 | Zone 2 Coral Garden | −705 … −1325 | −50 … −120 | reef ridge entry (gap at X −60…60), coral, kelp, canyon, 4 rock arches/caves, 3 ruin sites, Station Z2 buoy |
 | Zone 3 Shipwreck Graveyard | −1325 … −1960 | −140 … −235 | drop-off, 6 shipwrecks, rock pillars, debris, whale ribcage, 3 sunken-kingdom sites, 3 Neptune altars, Station Z3 diving bell (underwater) |
 | Dreadjaw arena (Z3) | centre (0, −245, −1730), r = 105 | −245 | basin, rim spires with entrance gap, giant wreck |
+
+### Hub village districts (original layout, farming-sim genre feel)
+
+All buildings face the street/plaza they belong to (front door toward the target, fixed in 0.3). Roblox X/Z:
+
+| District | Centre (X, Z) | Contents |
+|---|---|---|
+| Town square / spawn | (0, +60) | cobble plaza, fountain, lanterns, benches, quest board; spawn at (0, +74); Bram forge (−74, +74), Marina shop (+74, +74), Prof. Reed museum (0, +140) |
+| Harbor | (0, −40) | Captain Morgan harbor office (−44, −4), Finn stall (+44, −8), docks, main diving pier Z −70 … −190 |
+| Forest | (−138, +70) | dense round-tree forest, Silas cabin (−182, +40), trails |
+| Lake & hill | (−150, +150) | west hill with waterfall into a lake; river flows east to the sea, crossed by wooden bridges |
+| Farm | (−55, +254) | fenced crop field, barn (−116, +252), windmill (−8, +290) |
+| Orchard | (+160, +126) | orchard rows next to the storage barn (+92, +130) |
+| Lookout | (+62, +318) | lighthouse on the south headland |
+
+Dirt and cobble paths link every district (boulevard, harbor front, west/east streets, farm road, forest/lake
+trails, lookout trail), with lanterns, flowers and signposts. The sea around the hub stays much larger than the
+island (seabed region X −640 … 640).
 
 Zone gates are marked by surface buoy lines at Z = −705 and −1325 (visual only; access is enforced by server
 code in a later milestone). Depth labels are fictional game scale.
@@ -70,7 +89,7 @@ code in a later milestone). Depth labels are fictional game scale.
    objects land in place relative to origin.
 3. **Seabed:** recommended path is Roblox **Terrain** (gives native water/swimming and cheap collision): Terrain
    Editor → Import → heightmap `seabed_heightmap_16bit.png`, region from `seabed_heightmap.json`
-   (min `[-480,-260,-2080]`, max `[480,40,480]`), material Sand; then fill Water from Y −260 to 0 over the play
+   (min `[-640,-260,-2080]`, max `[640,40,800]`), material Sand; then fill Water from Y −260 to 0 over the play
    area. The `Seabed_Zone*_Tiles` meshes are an alternative/visual reference only.
 4. Collision: rocks/wrecks/buildings → default; seagrass/kelp/coral clusters → set `CanCollide = false` for swim
    comfort (playtest).
@@ -79,12 +98,12 @@ code in a later milestone). Depth labels are fictional game scale.
 ## Budgets (internal targets, Bible §15)
 
 Every exported mesh ≤ 10 000 triangles (largest ≈ 8 000). Scatter props are merged into chunks to keep the
-asset count low. Total ≈ 361 000 triangles (191 exported objects, largest mesh ≈ 8.1k) for the whole world including seabed tiles.
-The CC0 kit props are the bulk of the increase; stream/LOD settings in Studio should be checked in playtest.
+asset count low. Total ≈ 516 000 triangles (266 objects, largest mesh ≈ 8.1k) for the whole world including seabed tiles.
+The hub village (modular buildings, trees, fences, crops) is the bulk of the increase since 0.2; stream/LOD settings in Studio should be checked in playtest.
 
 ## Known limitations
 
-- Mixed quality: hub buildings, coral, kelp, arches, pillars, altars, ribcage and stations are original procedural
+- Mixed quality: hub buildings are CC0 modular kit pieces; coral, kelp, arches, pillars, altars, ribcage and stations are original procedural
   blockout; palms, shore/reef rocks, sea plants, boats, wrecks, cargo debris and statue ruins are CC0 kit models.
 - No interiors. Kenney models use a shared `colormap.png` texture (embedded in FBX/GLB).
 - No mobs, no Dreadjaw model, no NPC rigs (those are separate assets; NPC positions are in `world_layout.json`).
