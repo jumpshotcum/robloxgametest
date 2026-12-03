@@ -1,0 +1,75 @@
+# World Blockout (Blender) — THE SALVAGE
+
+Status: **BLOCKOUT / PLACEHOLDER ART**, produced headless with Blender 5.3.0 (`bpy` module) in a cloud
+container. Not imported into Roblox Studio yet (no Studio in that environment). Purpose: let the owner review
+the overall map scale, flow and landmarks before final art (Bible §3, §15: blockout before final assets).
+
+## Source of truth
+
+- Generator: `tools/blender/build_world.py` — deterministic (seed `20261203`). Edit the script and re-run to change
+  the world; do not hand-edit exports. Hand edits in Blender are fine for exploration, but save them as a separate
+  `.blend` so the generator output stays reproducible.
+- Output `.blend`: `assets/blend/the_salvage_world.blend` (collections per zone; `98_RenderOnly_NoExport`,
+  `99_Reference_NoExport` are not exported).
+- Exports: `assets/exports/world/*.fbx` and `*.glb` (same content, two formats).
+- Terrain heightmap: `assets/exports/terrain/seabed_heightmap_16bit.png` + `seabed_heightmap.json`.
+- Gameplay layout (Roblox coordinates): `assets/manifest/world_layout.json` (spawn, NPC spots, stations, zone boxes,
+  zone gates, dig volumes, quest markers, Dreadjaw arena).
+- Object list with triangle counts: `assets/manifest/world_objects.json`; re-import check: `export_verification.json`.
+- Preview renders: `docs/renders/*.png`.
+
+Rebuild:
+
+```bash
+python tools/blender/build_world.py --root .
+```
+
+```bash
+python tools/blender/verify_exports.py --root .
+```
+
+(`python` must have `bpy==5.3.0`, e.g. a venv with `pip install bpy==5.3.0`, or run the script inside Blender 5.x
+via Scripting → Run Script after setting `ROOT` at the top.)
+
+## Layout (Roblox coordinates, studs, water surface Y = 0, deeper zones toward −Z)
+
+| Area | Roblox Z range | Seabed Y | Contents |
+|---|---|---|---|
+| Main Island hub | +200 … −200 | island top ≈ +18 | spawn plaza, Captain Morgan harbor office, Bram forge, Marina shop, Finn stall, Prof. Reed museum, Silas shack, storage, quest board, lighthouse, docks, main diving pier/station |
+| Zone 1 Sunlight Coast | −150 … −705 | −22 … −45 | bright sand ripples, rocks, seagrass, 5 quest fragment cairns, small boat wreck, Station Z1 buoy |
+| Zone 2 Coral Garden | −705 … −1325 | −50 … −120 | reef ridge entry (gap at X −60…60), coral, kelp, canyon, 4 rock arches/caves, 3 ruin sites, Station Z2 buoy |
+| Zone 3 Shipwreck Graveyard | −1325 … −1960 | −140 … −235 | drop-off, 6 shipwrecks, rock pillars, debris, whale ribcage, 3 sunken-kingdom sites, 3 Neptune altars, Station Z3 diving bell (underwater) |
+| Dreadjaw arena (Z3) | centre (0, −245, −1730), r = 105 | −245 | basin, rim spires with entrance gap, giant wreck |
+
+Zone gates are marked by surface buoy lines at Z = −705 and −1325 (visual only; access is enforced by server
+code in a later milestone). Depth labels are fictional game scale.
+
+## Importing into Roblox Studio (owner, local) — NOT VERIFIED
+
+1. **Scale check first.** Import `assets/exports/world/REF_R6_Mannequin_5studs.fbx` with the 3D Importer
+   (Home → Import 3D). Compare with a default R6 character: it should be ≈5.2 studs tall (legs 2 + torso 2 +
+   head 1.2). If not, change the importer's scale/unit setting until it matches, then use the same setting for all
+   files. Record the setting in `docs/DECISIONS.md`.
+2. Import the prop groups (`MainIsland_Hub_Props`, `Zone1_Props`, `Zone2_Props`, `Zone3_Props`,
+   `Zone3_DreadjawArena`, `MainIsland_Terrain`). Keep "Anchored" on. World position is baked in the file, so
+   objects land in place relative to origin.
+3. **Seabed:** recommended path is Roblox **Terrain** (gives native water/swimming and cheap collision): Terrain
+   Editor → Import → heightmap `seabed_heightmap_16bit.png`, region from `seabed_heightmap.json`
+   (min `[-480,-260,-2080]`, max `[480,40,480]`), material Sand; then fill Water from Y −260 to 0 over the play
+   area. The `Seabed_Zone*_Tiles` meshes are an alternative/visual reference only.
+4. Collision: rocks/wrecks/buildings → default; seagrass/kelp/coral clusters → set `CanCollide = false` for swim
+   comfort (playtest).
+5. Do not publish. Save the place locally.
+
+## Budgets (internal targets, Bible §15)
+
+Every exported mesh ≤ 10 000 triangles (largest ≈ 8 000). Scatter props are merged into chunks to keep the
+asset count low. Total ≈ 185 000 triangles (161 objects, largest mesh ≈ 8.1k) for the whole world blockout including seabed tiles.
+
+## Known limitations
+
+- Blockout quality only: flat-shaded primitives, solid colours, no textures/UVs tuned, no interiors.
+- No mobs, no Dreadjaw model, no NPC rigs (those are separate assets; NPC positions are in `world_layout.json`).
+- Importer scale, vertex/material colour import, and collision fidelity are NOT verified in Studio.
+- M1 gameplay still uses the small runtime blockout in `src/server/World.luau`; the Blender world is not wired into
+  game code yet (needs owner approval of layout and a later milestone).

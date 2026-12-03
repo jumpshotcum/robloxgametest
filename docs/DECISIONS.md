@@ -41,3 +41,10 @@ Format: ID — decision — rationale — status. Bible LOCKED rules are not cha
 - **D-014 Placeholder animation.** No animation assets exist; dig/attack use a procedural Right Shoulder Motor6D
   swing on each client (others receive `DigFx` with digger userId only). — PLACEHOLDER
 - **D-015 Death penalty.** Implemented per Bible §4; in M1 all CR comes from hub sales, so penalty is always 0. — DONE
+- **D-016 Full-world Blender blockout (owner request "buat worldnya di blender, keseluruhan").** Assets only:
+  `tools/blender/build_world.py` (deterministic, seed 20261203) generates Main Island hub, Zones 1–3 and the
+  Dreadjaw arena as original low-poly blockout (FBX/GLB ≤10k tris per mesh, seabed heightmap, layout JSON).
+  No Zone 2/3 gameplay code was added; M1 runtime world (`World.luau`) is unchanged. Re-import check
+  `verify_exports.py`: 20 files, 0 failures. Studio import NOT VERIFIED. Third-party asset packs: none used yet;
+  any future CC0 pack must be stored with its license under `assets/thirdparty/<pack>/` and listed in
+  `assets/manifest/ASSET_MANIFEST.md`. — BLOCKOUT DONE, STUDIO IMPORT PENDING

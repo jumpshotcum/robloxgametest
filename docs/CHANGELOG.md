@@ -1,5 +1,12 @@
 # CHANGELOG
 
+## world-blockout-0.1 — 2026-12-03 (branch `m1-prototype`)
+- Added `tools/blender/build_world.py` + `verify_exports.py` (bpy 5.3, headless) generating the full world
+  blockout: Main Island hub, Zone 1 Sunlight Coast, Zone 2 Coral Garden, Zone 3 Shipwreck Graveyard, Dreadjaw arena.
+- Outputs: `assets/blend/the_salvage_world.blend`, `assets/exports/world/*.fbx|*.glb`, seabed heightmap,
+  `assets/manifest/world_layout.json`, `world_objects.json`, `export_verification.json`, 7 renders in `docs/renders/`.
+- 161 objects, ≈185k tris; export re-import check 20/20 PASS. Studio import not verified (see `docs/WORLD_BLOCKOUT.md`).
+
 ## m1-0.1.0 — 2026-12-03 (branch `m1-prototype`)
 
 M0

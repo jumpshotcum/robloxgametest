@@ -1,0 +1,162 @@
+[
+ {
+  "file": "MainIsland_Hub_Props.fbx",
+  "meshes": 15,
+  "tris": 12376,
+  "max_mesh_tris": 6936,
+  "height_studs": 72.47,
+  "ok": true
+ },
+ {
+  "file": "MainIsland_Hub_Props.glb",
+  "meshes": 15,
+  "tris": 12376,
+  "max_mesh_tris": 6936,
+  "height_studs": 72.47,
+  "ok": true
+ },
+ {
+  "file": "MainIsland_Terrain.fbx",
+  "meshes": 1,
+  "tris": 2868,
+  "max_mesh_tris": 2868,
+  "height_studs": 46.542,
+  "ok": true
+ },
+ {
+  "file": "MainIsland_Terrain.glb",
+  "meshes": 1,
+  "tris": 2868,
+  "max_mesh_tris": 2868,
+  "height_studs": 46.542,
+  "ok": true
+ },
+ {
+  "file": "REF_R6_Mannequin_5studs.fbx",
+  "meshes": 1,
+  "tris": 72,
+  "max_mesh_tris": 72,
+  "height_studs": 5.2,
+  "ok": true
+ },
+ {
+  "file": "REF_R6_Mannequin_5studs.glb",
+  "meshes": 1,
+  "tris": 72,
+  "max_mesh_tris": 72,
+  "height_studs": 5.2,
+  "ok": true
+ },
+ {
+  "file": "Seabed_Zone1_Tiles.fbx",
+  "meshes": 42,
+  "tris": 33600,
+  "max_mesh_tris": 800,
+  "height_studs": 40.373,
+  "ok": true
+ },
+ {
+  "file": "Seabed_Zone1_Tiles.glb",
+  "meshes": 42,
+  "tris": 33600,
+  "max_mesh_tris": 800,
+  "height_studs": 40.373,
+  "ok": true
+ },
+ {
+  "file": "Seabed_Zone2_Tiles.fbx",
+  "meshes": 24,
+  "tris": 19200,
+  "max_mesh_tris": 800,
+  "height_studs": 127.726,
+  "ok": true
+ },
+ {
+  "file": "Seabed_Zone2_Tiles.glb",
+  "meshes": 24,
+  "tris": 19200,
+  "max_mesh_tris": 800,
+  "height_studs": 127.726,
+  "ok": true
+ },
+ {
+  "file": "Seabed_Zone3_Tiles.fbx",
+  "meshes": 30,
+  "tris": 24000,
+  "max_mesh_tris": 800,
+  "height_studs": 239.872,
+  "ok": true
+ },
+ {
+  "file": "Seabed_Zone3_Tiles.glb",
+  "meshes": 30,
+  "tris": 24000,
+  "max_mesh_tris": 800,
+  "height_studs": 239.872,
+  "ok": true
+ },
+ {
+  "file": "Zone1_Props.fbx",
+  "meshes": 13,
+  "tris": 15524,
+  "max_mesh_tris": 8020,
+  "height_studs": 81.696,
+  "ok": true
+ },
+ {
+  "file": "Zone1_Props.glb",
+  "meshes": 13,
+  "tris": 15524,
+  "max_mesh_tris": 8020,
+  "height_studs": 81.696,
+  "ok": true
+ },
+ {
+  "file": "Zone2_Props.fbx",
+  "meshes": 19,
+  "tris": 69092,
+  "max_mesh_tris": 8068,
+  "height_studs": 159.143,
+  "ok": true
+ },
+ {
+  "file": "Zone2_Props.glb",
+  "meshes": 19,
+  "tris": 69092,
+  "max_mesh_tris": 8068,
+  "height_studs": 159.143,
+  "ok": true
+ },
+ {
+  "file": "Zone3_DreadjawArena.fbx",
+  "meshes": 2,
+  "tris": 578,
+  "max_mesh_tris": 384,
+  "height_studs": 88.355,
+  "ok": true
+ },
+ {
+  "file": "Zone3_DreadjawArena.glb",
+  "meshes": 2,
+  "tris": 578,
+  "max_mesh_tris": 384,
+  "height_studs": 88.355,
+  "ok": true
+ },
+ {
+  "file": "Zone3_Props.fbx",
+  "meshes": 15,
+  "tris": 8144,
+  "max_mesh_tris": 2272,
+  "height_studs": 259.399,
+  "ok": true
+ },
+ {
+  "file": "Zone3_Props.glb",
+  "meshes": 15,
+  "tris": 8144,
+  "max_mesh_tris": 2272,
+  "height_studs": 259.399,
+  "ok": true
+ }
+]
