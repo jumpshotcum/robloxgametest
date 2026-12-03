@@ -1,18 +1,18 @@
 [
  {
   "file": "MainIsland_Hub_Props.fbx",
-  "meshes": 15,
-  "tris": 12376,
-  "max_mesh_tris": 6936,
-  "height_studs": 72.47,
+  "meshes": 20,
+  "tris": 48474,
+  "max_mesh_tris": 7812,
+  "height_studs": 71.281,
   "ok": true
  },
  {
   "file": "MainIsland_Hub_Props.glb",
-  "meshes": 15,
-  "tris": 12376,
-  "max_mesh_tris": 6936,
-  "height_studs": 72.47,
+  "meshes": 20,
+  "tris": 48474,
+  "max_mesh_tris": 7812,
+  "height_studs": 71.281,
   "ok": true
  },
  {
@@ -97,66 +97,66 @@
  },
  {
   "file": "Zone1_Props.fbx",
-  "meshes": 13,
-  "tris": 15524,
-  "max_mesh_tris": 8020,
+  "meshes": 20,
+  "tris": 74535,
+  "max_mesh_tris": 7864,
   "height_studs": 81.696,
   "ok": true
  },
  {
   "file": "Zone1_Props.glb",
-  "meshes": 13,
-  "tris": 15524,
-  "max_mesh_tris": 8020,
+  "meshes": 20,
+  "tris": 74535,
+  "max_mesh_tris": 7864,
   "height_studs": 81.696,
   "ok": true
  },
  {
   "file": "Zone2_Props.fbx",
-  "meshes": 19,
-  "tris": 69092,
+  "meshes": 29,
+  "tris": 121114,
   "max_mesh_tris": 8068,
-  "height_studs": 159.143,
+  "height_studs": 160.964,
   "ok": true
  },
  {
   "file": "Zone2_Props.glb",
-  "meshes": 19,
-  "tris": 69092,
+  "meshes": 29,
+  "tris": 121114,
   "max_mesh_tris": 8068,
-  "height_studs": 159.143,
+  "height_studs": 160.964,
   "ok": true
  },
  {
   "file": "Zone3_DreadjawArena.fbx",
   "meshes": 2,
-  "tris": 578,
-  "max_mesh_tris": 384,
-  "height_studs": 88.355,
+  "tris": 2666,
+  "max_mesh_tris": 2282,
+  "height_studs": 88.595,
   "ok": true
  },
  {
   "file": "Zone3_DreadjawArena.glb",
   "meshes": 2,
-  "tris": 578,
-  "max_mesh_tris": 384,
-  "height_studs": 88.355,
+  "tris": 2666,
+  "max_mesh_tris": 2282,
+  "height_studs": 88.595,
   "ok": true
  },
  {
   "file": "Zone3_Props.fbx",
-  "meshes": 15,
-  "tris": 8144,
-  "max_mesh_tris": 2272,
-  "height_studs": 259.399,
+  "meshes": 23,
+  "tris": 34233,
+  "max_mesh_tris": 7784,
+  "height_studs": 258.179,
   "ok": true
  },
  {
   "file": "Zone3_Props.glb",
-  "meshes": 15,
-  "tris": 8144,
-  "max_mesh_tris": 2272,
-  "height_studs": 259.399,
+  "meshes": 23,
+  "tris": 34233,
+  "max_mesh_tris": 7784,
+  "height_studs": 258.178,
   "ok": true
  }
 ]

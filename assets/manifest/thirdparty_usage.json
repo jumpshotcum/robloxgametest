@@ -1,0 +1,477 @@
+{
+ "note": "CC0 third-party models placed in the world; see assets/thirdparty/README.md. RENDER_* objects are not exported.",
+ "models": {
+  "F:Dolphin": {
+   "pack": "Quaternius Animated Fish Pack (CC0)",
+   "count": 2,
+   "objects": [
+    "RENDER_FishSchools_06"
+   ]
+  },
+  "F:Fish1": {
+   "pack": "Quaternius Animated Fish Pack (CC0)",
+   "count": 28,
+   "objects": [
+    "RENDER_FishSchools_01",
+    "RENDER_FishSchools_02",
+    "RENDER_FishSchools_05",
+    "RENDER_FishSchools_06"
+   ]
+  },
+  "F:Fish2": {
+   "pack": "Quaternius Animated Fish Pack (CC0)",
+   "count": 33,
+   "objects": [
+    "RENDER_FishSchools_01",
+    "RENDER_FishSchools_02",
+    "RENDER_FishSchools_03",
+    "RENDER_FishSchools_04"
+   ]
+  },
+  "F:Fish3": {
+   "pack": "Quaternius Animated Fish Pack (CC0)",
+   "count": 13,
+   "objects": [
+    "RENDER_FishSchools_02",
+    "RENDER_FishSchools_03",
+    "RENDER_FishSchools_04"
+   ]
+  },
+  "F:Manta_ray": {
+   "pack": "Quaternius Animated Fish Pack (CC0)",
+   "count": 1,
+   "objects": [
+    "RENDER_FishSchools_05"
+   ]
+  },
+  "N:flower_purpleA": {
+   "pack": "Kenney Nature Kit 2.1 (CC0)",
+   "count": 7,
+   "objects": [
+    "Hub_Greenery"
+   ]
+  },
+  "N:flower_redA": {
+   "pack": "Kenney Nature Kit 2.1 (CC0)",
+   "count": 9,
+   "objects": [
+    "Hub_Greenery"
+   ]
+  },
+  "N:flower_yellowA": {
+   "pack": "Kenney Nature Kit 2.1 (CC0)",
+   "count": 7,
+   "objects": [
+    "Hub_Greenery"
+   ]
+  },
+  "N:grass_large": {
+   "pack": "Kenney Nature Kit 2.1 (CC0)",
+   "count": 10,
+   "objects": [
+    "Hub_Greenery"
+   ]
+  },
+  "N:plant_bush": {
+   "pack": "Kenney Nature Kit 2.1 (CC0)",
+   "count": 12,
+   "objects": [
+    "Hub_Greenery"
+   ]
+  },
+  "N:plant_bushDetailed": {
+   "pack": "Kenney Nature Kit 2.1 (CC0)",
+   "count": 10,
+   "objects": [
+    "Hub_Greenery"
+   ]
+  },
+  "N:plant_bushLarge": {
+   "pack": "Kenney Nature Kit 2.1 (CC0)",
+   "count": 7,
+   "objects": [
+    "Hub_Greenery"
+   ]
+  },
+  "N:statue_block": {
+   "pack": "Kenney Nature Kit 2.1 (CC0)",
+   "count": 6,
+   "objects": [
+    "Z2_RuinSite_1",
+    "Z2_RuinSite_2",
+    "Z2_RuinSite_3",
+    "Z3_SunkenKingdomStatues_1",
+    "Z3_SunkenKingdomStatues_2",
+    "Z3_SunkenKingdomStatues_3"
+   ]
+  },
+  "N:statue_column": {
+   "pack": "Kenney Nature Kit 2.1 (CC0)",
+   "count": 29,
+   "objects": [
+    "Z2_RuinSite_1",
+    "Z2_RuinSite_2",
+    "Z2_RuinSite_3",
+    "Z3_SunkenKingdomStatues_1",
+    "Z3_SunkenKingdomStatues_2",
+    "Z3_SunkenKingdomStatues_3"
+   ]
+  },
+  "N:statue_columnDamaged": {
+   "pack": "Kenney Nature Kit 2.1 (CC0)",
+   "count": 23,
+   "objects": [
+    "Z2_RuinSite_1",
+    "Z2_RuinSite_2",
+    "Z2_RuinSite_3",
+    "Z3_SunkenKingdomStatues_1",
+    "Z3_SunkenKingdomStatues_2",
+    "Z3_SunkenKingdomStatues_3"
+   ]
+  },
+  "N:statue_head": {
+   "pack": "Kenney Nature Kit 2.1 (CC0)",
+   "count": 6,
+   "objects": [
+    "Z2_RuinSite_1",
+    "Z2_RuinSite_2",
+    "Z2_RuinSite_3",
+    "Z3_SunkenKingdomStatues_1",
+    "Z3_SunkenKingdomStatues_2",
+    "Z3_SunkenKingdomStatues_3"
+   ]
+  },
+  "N:statue_obelisk": {
+   "pack": "Kenney Nature Kit 2.1 (CC0)",
+   "count": 14,
+   "objects": [
+    "Z2_RuinSite_1",
+    "Z2_RuinSite_2",
+    "Z2_RuinSite_3",
+    "Z3_SunkenKingdomStatues_1",
+    "Z3_SunkenKingdomStatues_2",
+    "Z3_SunkenKingdomStatues_3"
+   ]
+  },
+  "N:statue_ring": {
+   "pack": "Kenney Nature Kit 2.1 (CC0)",
+   "count": 6,
+   "objects": [
+    "Z2_RuinSite_1",
+    "Z2_RuinSite_2",
+    "Z2_RuinSite_3",
+    "Z3_SunkenKingdomStatues_1",
+    "Z3_SunkenKingdomStatues_2",
+    "Z3_SunkenKingdomStatues_3"
+   ]
+  },
+  "P:barrel": {
+   "pack": "Kenney Pirate Kit 2.1 (CC0)",
+   "count": 23,
+   "objects": [
+    "Hub_HarborLife",
+    "Z1_SmallBoatWrecks",
+    "Z3_KitDebris_01",
+    "Z3_KitDebris_02"
+   ]
+  },
+  "P:boat-row-large": {
+   "pack": "Kenney Pirate Kit 2.1 (CC0)",
+   "count": 1,
+   "objects": [
+    "Z1_SmallBoatWrecks"
+   ]
+  },
+  "P:boat-row-small": {
+   "pack": "Kenney Pirate Kit 2.1 (CC0)",
+   "count": 3,
+   "objects": [
+    "Hub_HarborLife",
+    "Z1_SmallBoatWrecks"
+   ]
+  },
+  "P:bottle-large": {
+   "pack": "Kenney Pirate Kit 2.1 (CC0)",
+   "count": 3,
+   "objects": [
+    "Z1_SmallBoatWrecks",
+    "Z3_KitDebris_01",
+    "Z3_KitDebris_02"
+   ]
+  },
+  "P:cannon": {
+   "pack": "Kenney Pirate Kit 2.1 (CC0)",
+   "count": 7,
+   "objects": [
+    "Z3_KitDebris_01",
+    "Z3_KitDebris_02"
+   ]
+  },
+  "P:cannon-ball": {
+   "pack": "Kenney Pirate Kit 2.1 (CC0)",
+   "count": 5,
+   "objects": [
+    "Z3_KitDebris_01"
+   ]
+  },
+  "P:chest": {
+   "pack": "Kenney Pirate Kit 2.1 (CC0)",
+   "count": 7,
+   "objects": [
+    "Z3_KitDebris_01",
+    "Z3_KitDebris_02"
+   ]
+  },
+  "P:crate": {
+   "pack": "Kenney Pirate Kit 2.1 (CC0)",
+   "count": 14,
+   "objects": [
+    "Hub_HarborLife",
+    "Z1_SmallBoatWrecks",
+    "Z3_KitDebris_01",
+    "Z3_KitDebris_02"
+   ]
+  },
+  "P:crate-bottles": {
+   "pack": "Kenney Pirate Kit 2.1 (CC0)",
+   "count": 12,
+   "objects": [
+    "Hub_HarborLife",
+    "Z1_SmallBoatWrecks",
+    "Z3_KitDebris_01",
+    "Z3_KitDebris_02"
+   ]
+  },
+  "P:grass-plant": {
+   "pack": "Kenney Pirate Kit 2.1 (CC0)",
+   "count": 8,
+   "objects": [
+    "Hub_Greenery"
+   ]
+  },
+  "P:mast": {
+   "pack": "Kenney Pirate Kit 2.1 (CC0)",
+   "count": 11,
+   "objects": [
+    "Z3_KitDebris_01",
+    "Z3_KitDebris_02"
+   ]
+  },
+  "P:palm-bend": {
+   "pack": "Kenney Pirate Kit 2.1 (CC0)",
+   "count": 5,
+   "objects": [
+    "Hub_Palms_01",
+    "Hub_Palms_02",
+    "Hub_Palms_03"
+   ]
+  },
+  "P:palm-detailed-bend": {
+   "pack": "Kenney Pirate Kit 2.1 (CC0)",
+   "count": 16,
+   "objects": [
+    "Hub_Palms_01",
+    "Hub_Palms_02",
+    "Hub_Palms_03"
+   ]
+  },
+  "P:palm-detailed-straight": {
+   "pack": "Kenney Pirate Kit 2.1 (CC0)",
+   "count": 13,
+   "objects": [
+    "Hub_Palms_01",
+    "Hub_Palms_02",
+    "Hub_Palms_03"
+   ]
+  },
+  "P:palm-straight": {
+   "pack": "Kenney Pirate Kit 2.1 (CC0)",
+   "count": 6,
+   "objects": [
+    "Hub_Palms_01",
+    "Hub_Palms_02",
+    "Hub_Palms_03"
+   ]
+  },
+  "P:rocks-a": {
+   "pack": "Kenney Pirate Kit 2.1 (CC0)",
+   "count": 4,
+   "objects": [
+    "Hub_ShoreRocks_01"
+   ]
+  },
+  "P:rocks-b": {
+   "pack": "Kenney Pirate Kit 2.1 (CC0)",
+   "count": 3,
+   "objects": [
+    "Hub_ShoreRocks_01",
+    "Hub_ShoreRocks_02"
+   ]
+  },
+  "P:rocks-sand-a": {
+   "pack": "Kenney Pirate Kit 2.1 (CC0)",
+   "count": 19,
+   "objects": [
+    "Hub_ShoreRocks_01",
+    "Hub_ShoreRocks_02",
+    "Z1_KitRocks_01",
+    "Z1_KitRocks_02",
+    "Z1_KitRocks_03",
+    "Z1_KitRocks_04"
+   ]
+  },
+  "P:rocks-sand-b": {
+   "pack": "Kenney Pirate Kit 2.1 (CC0)",
+   "count": 18,
+   "objects": [
+    "Hub_ShoreRocks_01",
+    "Hub_ShoreRocks_02",
+    "Z1_KitRocks_01",
+    "Z1_KitRocks_02",
+    "Z1_KitRocks_03",
+    "Z1_KitRocks_04"
+   ]
+  },
+  "P:rocks-sand-c": {
+   "pack": "Kenney Pirate Kit 2.1 (CC0)",
+   "count": 21,
+   "objects": [
+    "Hub_ShoreRocks_01",
+    "Hub_ShoreRocks_02",
+    "Z1_KitRocks_01",
+    "Z1_KitRocks_03",
+    "Z1_KitRocks_04"
+   ]
+  },
+  "P:ship-ghost": {
+   "pack": "Kenney Pirate Kit 2.1 (CC0)",
+   "count": 3,
+   "objects": [
+    "Z3_Shipwreck_2",
+    "Z3_Shipwreck_4",
+    "Z3_Shipwreck_6"
+   ]
+  },
+  "P:ship-wreck": {
+   "pack": "Kenney Pirate Kit 2.1 (CC0)",
+   "count": 4,
+   "objects": [
+    "Z3_DreadjawArena_GiantWreck",
+    "Z3_Shipwreck_1",
+    "Z3_Shipwreck_3",
+    "Z3_Shipwreck_5"
+   ]
+  },
+  "Q:Fern_1": {
+   "pack": "Quaternius Stylized Nature MegaKit Standard (CC0)",
+   "count": 65,
+   "objects": [
+    "Z1_SeaPlants_01",
+    "Z1_SeaPlants_02",
+    "Z1_SeaPlants_03",
+    "Z1_SeaPlants_04",
+    "Z2_KitReef_03",
+    "Z2_KitReef_04",
+    "Z2_KitReef_05",
+    "Z2_KitReef_06",
+    "Z2_KitReef_07"
+   ]
+  },
+  "Q:Plant_1_Big": {
+   "pack": "Quaternius Stylized Nature MegaKit Standard (CC0)",
+   "count": 74,
+   "objects": [
+    "Z1_SeaPlants_01",
+    "Z1_SeaPlants_02",
+    "Z1_SeaPlants_03",
+    "Z1_SeaPlants_04",
+    "Z2_KitReef_03",
+    "Z2_KitReef_04",
+    "Z2_KitReef_05",
+    "Z2_KitReef_06",
+    "Z2_KitReef_07"
+   ]
+  },
+  "Q:Plant_7_Big": {
+   "pack": "Quaternius Stylized Nature MegaKit Standard (CC0)",
+   "count": 131,
+   "objects": [
+    "Z1_SeaPlants_01",
+    "Z1_SeaPlants_02",
+    "Z1_SeaPlants_03",
+    "Z1_SeaPlants_04",
+    "Z2_KitReef_03",
+    "Z2_KitReef_04",
+    "Z2_KitReef_05",
+    "Z2_KitReef_06",
+    "Z2_KitReef_07"
+   ]
+  },
+  "Q:Rock_Medium_1": {
+   "pack": "Quaternius Stylized Nature MegaKit Standard (CC0)",
+   "count": 27,
+   "objects": [
+    "Z1_KitRocks_01",
+    "Z1_KitRocks_02",
+    "Z1_KitRocks_03",
+    "Z1_KitRocks_04",
+    "Z2_KitReef_01",
+    "Z2_KitReef_02"
+   ]
+  },
+  "Q:Rock_Medium_2": {
+   "pack": "Quaternius Stylized Nature MegaKit Standard (CC0)",
+   "count": 28,
+   "objects": [
+    "Z1_KitRocks_01",
+    "Z1_KitRocks_02",
+    "Z1_KitRocks_03",
+    "Z1_KitRocks_04",
+    "Z2_KitReef_01",
+    "Z2_KitReef_02",
+    "Z2_KitReef_03"
+   ]
+  },
+  "Q:Rock_Medium_3": {
+   "pack": "Quaternius Stylized Nature MegaKit Standard (CC0)",
+   "count": 25,
+   "objects": [
+    "Z1_KitRocks_01",
+    "Z1_KitRocks_02",
+    "Z1_KitRocks_03",
+    "Z1_KitRocks_04",
+    "Z2_KitReef_01",
+    "Z2_KitReef_02"
+   ]
+  },
+  "W:boat-fishing-small": {
+   "pack": "Kenney Watercraft Pack 2.0 (CC0)",
+   "count": 3,
+   "objects": [
+    "Hub_HarborLife",
+    "Z1_SmallBoatWrecks"
+   ]
+  },
+  "W:boat-sail-a": {
+   "pack": "Kenney Watercraft Pack 2.0 (CC0)",
+   "count": 2,
+   "objects": [
+    "Hub_HarborLife"
+   ]
+  },
+  "W:buoy": {
+   "pack": "Kenney Watercraft Pack 2.0 (CC0)",
+   "count": 6,
+   "objects": [
+    "Hub_HarborLife"
+   ]
+  },
+  "W:buoy-flag": {
+   "pack": "Kenney Watercraft Pack 2.0 (CC0)",
+   "count": 4,
+   "objects": [
+    "Hub_HarborLife"
+   ]
+  }
+ }
+}

@@ -31,6 +31,21 @@ python tools/blender/verify_exports.py --root .
 (`python` must have `bpy==5.3.0`, e.g. a venv with `pip install bpy==5.3.0`, or run the script inside Blender 5.x
 via Scripting → Run Script after setting `ROOT` at the top.)
 
+## Third-party CC0 models
+
+Vendored in `assets/thirdparty/` (sources, licenses and zip SHA-256 in `assets/thirdparty/README.md`), loaded by
+`tools/blender/thirdparty.py`, merged into chunk meshes ≤ 8 000 tris, and tinted per zone (Zone 3 darker).
+Per-model usage counts: `assets/manifest/thirdparty_usage.json`. Fish (Quaternius) appear only in the renders
+(`RENDER_FishSchools`); in game they will be spawned at runtime from the rigged FBX.
+
+| Pack | Used for |
+|---|---|
+| Kenney Pirate Kit | palms, shore rocks, moored rowboats, cargo (barrels/crates/chests/cannons/masts), Zone 3 shipwrecks, arena giant wreck |
+| Kenney Watercraft | fishing/sail boats, harbor buoys, Zone 1 sunken fishing boat |
+| Kenney Nature Kit | island bushes/flowers, statue ruins (Zone 2 ruin sites, Zone 3 sunken-kingdom statues) |
+| Quaternius Stylized Nature MegaKit | seabed rocks, sea plants (Zone 1–2) |
+| Quaternius Animated Fish | render-only fish schools (Fish1–3, Manta ray, Dolphin; Shark/Whale not used) |
+
 ## Layout (Roblox coordinates, studs, water surface Y = 0, deeper zones toward −Z)
 
 | Area | Roblox Z range | Seabed Y | Contents |
@@ -64,11 +79,14 @@ code in a later milestone). Depth labels are fictional game scale.
 ## Budgets (internal targets, Bible §15)
 
 Every exported mesh ≤ 10 000 triangles (largest ≈ 8 000). Scatter props are merged into chunks to keep the
-asset count low. Total ≈ 185 000 triangles (161 objects, largest mesh ≈ 8.1k) for the whole world blockout including seabed tiles.
+asset count low. Total ≈ 361 000 triangles (191 exported objects, largest mesh ≈ 8.1k) for the whole world including seabed tiles.
+The CC0 kit props are the bulk of the increase; stream/LOD settings in Studio should be checked in playtest.
 
 ## Known limitations
 
-- Blockout quality only: flat-shaded primitives, solid colours, no textures/UVs tuned, no interiors.
+- Mixed quality: hub buildings, coral, kelp, arches, pillars, altars, ribcage and stations are original procedural
+  blockout; palms, shore/reef rocks, sea plants, boats, wrecks, cargo debris and statue ruins are CC0 kit models.
+- No interiors. Kenney models use a shared `colormap.png` texture (embedded in FBX/GLB).
 - No mobs, no Dreadjaw model, no NPC rigs (those are separate assets; NPC positions are in `world_layout.json`).
 - Importer scale, vertex/material colour import, and collision fidelity are NOT verified in Studio.
 - M1 gameplay still uses the small runtime blockout in `src/server/World.luau`; the Blender world is not wired into

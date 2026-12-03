@@ -1,6 +1,23 @@
-# Asset manifest (M1)
+# Asset manifest
 
-No Blender assets were produced in M1. All visuals are runtime-created Roblox primitives (placeholders),
+World blockout (Blender) assets are documented in `docs/WORLD_BLOCKOUT.md`; third-party CC0 models used there are
+listed below. In-game M1 visuals are still the runtime primitives in the table at the end.
+
+## Third-party models (CC0 1.0)
+
+| Pack | Author | License | Files in repo | Per-model usage |
+|---|---|---|---|---|
+| Pirate Kit 2.1 | Kenney | CC0 | `assets/thirdparty/kenney_pirate_kit/` | `assets/manifest/thirdparty_usage.json` |
+| Watercraft Pack 2.0 | Kenney | CC0 | `assets/thirdparty/kenney_watercraft_kit/` | same |
+| Nature Kit 2.1 | Kenney | CC0 | `assets/thirdparty/kenney_nature_kit/` | same |
+| Stylized Nature MegaKit (Standard) | Quaternius | CC0 | `assets/thirdparty/quaternius_stylized_nature_megakit/` | same |
+| Animated Fish Pack | Quaternius | CC0 | `assets/thirdparty/quaternius_animated_fish/` | render only |
+
+Sources and zip SHA-256: `assets/thirdparty/README.md`. Credit line for the game: "3D models: Kenney (kenney.nl), Quaternius (quaternius.com) — CC0".
+
+## M1 runtime placeholders
+
+No Blender assets are used by M1 game code. All visuals are runtime-created Roblox primitives (placeholders),
 defined in code so they are original and reproducible.
 
 | ID | Source | Export | Tris | Collision | Status |

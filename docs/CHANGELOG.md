@@ -1,5 +1,14 @@
 # CHANGELOG
 
+## world-blockout-0.2 — 2026-12-03 (branch `m1-prototype`)
+- Vendored 5 CC0 packs (only used files + original licenses) in `assets/thirdparty/` with source/SHA-256 README.
+- New `tools/blender/thirdparty.py`: library loader, ground placement, chunk merge (≤8k tris), per-zone tint.
+- `build_world.py`: Kenney palms/rocks/greenery/harbor boats+buoys+cargo on the hub; Quaternius rocks and sea
+  plants in Zones 1–2; boat wrecks with cargo in Zone 1; statue ruin sites in Zone 2; Kenney shipwrecks, cargo
+  debris and sunken-kingdom statues in Zone 3; Kenney wreck as Dreadjaw arena giant wreck; render-only fish.
+- FBX export now embeds textures (`path_mode=COPY`). New `assets/manifest/thirdparty_usage.json`.
+- 191 objects, ≈361k tris, max mesh 8,068; export re-import check 20/20 PASS. Renders refreshed.
+
 ## world-blockout-0.1 — 2026-12-03 (branch `m1-prototype`)
 - Added `tools/blender/build_world.py` + `verify_exports.py` (bpy 5.3, headless) generating the full world
   blockout: Main Island hub, Zone 1 Sunlight Coast, Zone 2 Coral Garden, Zone 3 Shipwreck Graveyard, Dreadjaw arena.

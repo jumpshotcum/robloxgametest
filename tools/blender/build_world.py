@@ -22,6 +22,9 @@ if ROOT is set below).
 import bpy, bmesh, math, random, json, os, sys, time
 from mathutils import Vector, Matrix, noise
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import thirdparty as TP  # CC0 asset library (assets/thirdparty/, see README there)
+
 SEED = 20261203
 WATER_Z = 0.0
 ROOT = None  # set when running inside Blender UI, e.g. r"C:\dev\robloxgametest"
@@ -226,6 +229,7 @@ def tris_of(ob):
 
 
 # ----------------------------------------------------------------------------- terrain
+Z3_TINT = (0.50, 0.58, 0.70)  # deep-water mood for CC0 kit models in Zone 3
 ARENA_C = (0.0, 1730.0)
 ARENA_R = 105.0
 
@@ -550,27 +554,52 @@ def build_hub(cols, P, layout):
             mb.cyl(P["wood"], M((bx, yy, -8)), seg=6, r1=0.4, r2=0.4, depth=20)
     mb.build("Hub_Docks", C, (0, 0, 0))
 
-    # palms around the beach ring + rocks
-    mb = MB()
-    count = 0
-    while count < 34:
+    # palms around the beach ring (Kenney Pirate Kit, CC0)
+    items = []
+    while len(items) < 40:
         a = rng.uniform(0, 6.28)
-        r = rng.uniform(95, 135)
+        r = rng.uniform(92, 135)
         x, y = math.cos(a) * r, math.sin(a) * r
         if abs(x) < 14 and y > 90:
             continue
         z = island_h(x, y)
         if 2.5 < z < 17:
-            palm(mb, P, (x, y, z - 0.3), rng)
-            count += 1
-    mb.build("Hub_Palms", C)
-    mb = MB()
-    for k in range(26):
+            key = rng.choice(["P:palm-detailed-bend", "P:palm-detailed-straight", "P:palm-bend", "P:palm-straight"])
+            items.append((key, TP.grounded(key, x, y, island_h, s=rng.uniform(3.2, 4.2), yaw=rng.uniform(0, 6.28), sink=0.03)))
+    TP.stamp("Hub_Palms", C, items)
+    # shore rocks
+    items = []
+    for k in range(30):
         a = rng.uniform(0, 6.28)
-        r = rng.uniform(150, 185)
+        r = rng.uniform(140, 185)
         x, y = math.cos(a) * r, math.sin(a) * r
-        rock(mb, P, (x, y, island_h(x, y)), rng.uniform(4, 10), rng)
-    mb.build("Hub_ShoreRocks", C)
+        key = rng.choice(["P:rocks-sand-a", "P:rocks-sand-b", "P:rocks-sand-c", "P:rocks-a", "P:rocks-b"])
+        items.append((key, TP.grounded(key, x, y, island_h, s=rng.uniform(2.2, 3.6), yaw=rng.uniform(0, 6.28), sink=0.25)))
+    TP.stamp("Hub_ShoreRocks", C, items)
+    # island greenery (bushes/flowers on the grass ring, away from buildings)
+    items = []
+    while len(items) < 70:
+        a = rng.uniform(0, 6.28)
+        r = rng.uniform(60, 92)
+        x, y = math.cos(a) * r, math.sin(a) * r
+        if abs(x) < 14 and y > 50:
+            continue
+        key = rng.choice(["N:plant_bushLarge", "N:plant_bushDetailed", "N:plant_bush", "N:flower_redA", "N:flower_yellowA", "N:flower_purpleA", "N:grass_large", "P:grass-plant"])
+        sc = 3.0 if key.startswith("P:") else rng.uniform(7, 11)
+        items.append((key, TP.grounded(key, x, y, island_h, s=sc, yaw=rng.uniform(0, 6.28), sink=0.05)))
+    TP.stamp("Hub_Greenery", C, items)
+    # harbor life: moored boats, buoys, cargo on the docks
+    items = []
+    for bx, side in ((-40, -1), (40, 1)):
+        for k, (key, s) in enumerate((("P:boat-row-small", 3.0), ("W:boat-fishing-small", 3.2), ("W:boat-sail-a", 3.0))):
+            items.append((key, TP.xform((bx + side * 7.5, 128 + k * 11, -0.9), yaw=rng.uniform(-0.15, 0.15), s=s)))
+        for k in range(5):
+            key = rng.choice(["P:barrel", "P:crate", "P:crate-bottles", "P:barrel"])
+            items.append((key, TP.xform((bx + rng.uniform(-1.6, 1.6), 126 + k * 6 + rng.uniform(-1, 1), 2.3), yaw=rng.uniform(0, 6.28), s=2.4)))
+    for k in range(10):
+        a = -0.9 + k * 0.2
+        items.append(("W:buoy" if k % 3 else "W:buoy-flag", TP.xform((math.sin(a) * 120, 170 + math.cos(a) * 20, -0.8), s=2.6)))
+    TP.stamp("Hub_HarborLife", C, items)
 
 
 # ----------------------------------------------------------------------------- zones
@@ -630,9 +659,20 @@ def build_zone1(cols, P, layout):
     surface_station("Station_Z1_Buoy", C, P, 170, 430, layout, "station_z1")
     avoid = [(170, 430, 25), (0, 160, 40)]
     rocks = scatter_points(rng, 170, 200, 690, min_d=10, avoid=avoid)
-    chunked("Z1_Rocks", C, rocks, lambda mb, p: rock(mb, P, (p[0], p[1], seabed_h(*p) - 0.5), rng.uniform(3, 9), rng))
+    chunked("Z1_Rocks", C, rocks[:100], lambda mb, p: rock(mb, P, (p[0], p[1], seabed_h(*p) - 0.5), rng.uniform(3, 9), rng))
+    items = []
+    for x, y in rocks[100:]:
+        key = rng.choice(["Q:Rock_Medium_1", "Q:Rock_Medium_2", "Q:Rock_Medium_3", "P:rocks-sand-a", "P:rocks-sand-b", "P:rocks-sand-c"])
+        sc = rng.uniform(1.4, 3.2) if key.startswith("Q:") else rng.uniform(1.6, 2.8)
+        items.append((key, TP.grounded(key, x, y, seabed_h, s=sc, yaw=rng.uniform(0, 6.28), sink=0.2)))
+    TP.stamp("Z1_KitRocks", C, items, tint=(0.95, 0.95, 1.0))
     grass = scatter_points(rng, 480, 170, 700, avoid=avoid)
-    chunked("Z1_Seagrass", C, grass, lambda mb, p: seagrass(mb, P, (p[0], p[1], seabed_h(*p)), rng))
+    chunked("Z1_Seagrass", C, grass[:360], lambda mb, p: seagrass(mb, P, (p[0], p[1], seabed_h(*p)), rng))
+    items = []
+    for x, y in grass[360:]:
+        key = rng.choice(["Q:Plant_7_Big", "Q:Plant_7_Big", "Q:Plant_1_Big", "Q:Fern_1"])
+        items.append((key, TP.grounded(key, x, y, seabed_h, s=rng.uniform(1.8, 3.2), yaw=rng.uniform(0, 6.28), sink=0.05)))
+    TP.stamp("Z1_SeaPlants", C, items, tint=(0.75, 0.95, 0.85))
     # landmark rock formations (navigation)
     for i, (x, y) in enumerate([(-230, 300), (250, 600), (-90, 640), (90, 320), (-260, 560), (240, 250)]):
         mb = MB()
@@ -651,8 +691,19 @@ def build_zone1(cols, P, layout):
         mb.cube(P["glow_teal"], M((x, y, z + 4.0), (0.4, 0.4, 0), (0.6, 0.6, 0.6)))
     mb.build("Z1_QuestFragmentCairns", C)
     zone_markers(layout, "quest_fragment_z1", frag, lambda x, y: seabed_h(x, y) + 2)
-    # wooden rowboat wreck (small landmark, not a boss)
-    shipwreck("Z1_SmallBoatWreck", C, P, (-150, 520, seabed_h(-150, 520)), 18, 6, 3, random.Random(SEED + 13), masts=0)
+    # small boat wrecks (landmarks) with scattered cargo
+    items = [
+        ("P:boat-row-large", TP.grounded("P:boat-row-large", -150, 520, seabed_h, s=4.0, yaw=0.6, sink=0.25, tilt=(0.25, 0.4))),
+        ("W:boat-fishing-small", TP.grounded("W:boat-fishing-small", 210, 330, seabed_h, s=3.6, yaw=2.2, sink=0.3, tilt=(0.1, -0.5))),
+        ("P:boat-row-small", TP.grounded("P:boat-row-small", -40, 610, seabed_h, s=3.0, yaw=4.0, sink=0.2, tilt=(0.0, 2.9))),
+    ]
+    r13 = random.Random(SEED + 13)
+    for cx, cy in ((-150, 520), (210, 330), (-40, 610)):
+        for k in range(4):
+            key = r13.choice(["P:barrel", "P:crate", "P:bottle-large", "P:crate-bottles"])
+            x, y = cx + r13.uniform(-12, 12), cy + r13.uniform(-12, 12)
+            items.append((key, TP.grounded(key, x, y, seabed_h, s=2.4, yaw=r13.uniform(0, 6.28), sink=0.25, tilt=(r13.uniform(-0.6, 0.6), r13.uniform(-0.6, 0.6)))))
+    TP.stamp("Z1_SmallBoatWrecks", C, items, props={"salvage_kind": "wreck"})
 
 
 def build_zone2(cols, P, layout):
@@ -666,6 +717,14 @@ def build_zone2(cols, P, layout):
     chunked("Z2_Kelp", C, kelps, lambda mb, p: kelp(mb, P, (p[0], p[1], seabed_h(*p)), rng, rng.uniform(14, 30)))
     rocks = scatter_points(rng, 50, 740, 1310, min_d=20, avoid=avoid)
     chunked("Z2_ReefRocks", C, rocks, lambda mb, p: rock(mb, P, (p[0], p[1], seabed_h(*p) - 1), rng.uniform(6, 16), rng, squash=0.9))
+    items = []
+    for x, y in scatter_points(rng, 45, 740, 1310, min_d=15, avoid=avoid):
+        key = rng.choice(["Q:Rock_Medium_1", "Q:Rock_Medium_2", "Q:Rock_Medium_3"])
+        items.append((key, TP.grounded(key, x, y, seabed_h, s=rng.uniform(2.5, 5.0), yaw=rng.uniform(0, 6.28), sink=0.2)))
+    for x, y in scatter_points(rng, 150, 740, 1310, avoid=avoid):
+        key = rng.choice(["Q:Plant_7_Big", "Q:Plant_7_Big", "Q:Plant_1_Big", "Q:Fern_1"])
+        items.append((key, TP.grounded(key, x, y, seabed_h, s=rng.uniform(2.0, 4.0), yaw=rng.uniform(0, 6.28), sink=0.05)))
+    TP.stamp("Z2_KitReef", C, items, tint=(0.70, 0.88, 0.92))
     # rock arches / cave swim-throughs
     for i, (x, y) in enumerate([(-220, 860), (120, 1060), (-60, 1220), (240, 1250)]):
         mb = MB()
@@ -679,7 +738,7 @@ def build_zone2(cols, P, layout):
     # three ruin marker sites (Legacy of Neptune step 3)
     ruins = [(-120, 820), (200, 960), (-260, 1180)]
     for i, (x, y) in enumerate(ruins):
-        ruin_site("Z2_RuinSite_%d" % (i + 1), C, P, (x, y, seabed_h(x, y)), random.Random(SEED + 30 + i), P["ruin"])
+        ruin_site_kit("Z2_RuinSite_%d" % (i + 1), C, P, x, y, random.Random(SEED + 30 + i), scale=11, tint=(0.80, 0.92, 0.95))
     zone_markers(layout, "quest_ruin_z2", ruins, lambda x, y: seabed_h(x, y) + 3)
 
 
@@ -695,6 +754,30 @@ def ruin_site(name, col, P, loc, rng, stone):
     mb.cube(stone, M((0, 6, 12), (0, 0, 0.05), (18, 2.4, 2)))
     mb.cube(P["glow_teal"], M((0, 0, 2.2), (0, 0, 0.6), (1.2, 1.2, 1.2)))
     mb.build(name, col, loc)
+
+
+def ruin_site_kit(name, col, P, x, y, rng, scale=11, big=False, tint=None):
+    """Ruined temple ring from Kenney Nature Kit statues (CC0) + original glowing quest marker."""
+    items = []
+    n = 9 if big else 7
+    rad = scale * (2.4 if big else 1.9)
+    for k in range(n):
+        a = k / n * 6.283 + rng.uniform(-0.1, 0.1)
+        key = rng.choice(["N:statue_column", "N:statue_columnDamaged", "N:statue_columnDamaged", "N:statue_obelisk"])
+        px, py = x + math.cos(a) * rad, y + math.sin(a) * rad
+        tilt = (rng.uniform(-0.12, 0.12), rng.uniform(-0.12, 0.12))
+        items.append((key, TP.grounded(key, px, py, seabed_h, s=scale * rng.uniform(0.9, 1.2), yaw=rng.uniform(0, 6.28), sink=0.04, tilt=tilt)))
+    for k in range(3):  # fallen pieces
+        px, py = x + rng.uniform(-rad, rad) * 0.6, y + rng.uniform(-rad, rad) * 0.6
+        items.append(("N:statue_column", TP.grounded("N:statue_column", px, py, seabed_h, s=scale, yaw=rng.uniform(0, 6.28), sink=0.1, tilt=(1.45, 0.0))))
+    items.append(("N:statue_head", TP.grounded("N:statue_head", x + rad * 0.3, y - rad * 0.2, seabed_h, s=scale * (1.3 if big else 0.9), yaw=rng.uniform(0, 6.28), sink=0.12, tilt=(0.25, 0.1))))
+    items.append(("N:statue_ring", TP.grounded("N:statue_ring", x - rad * 0.35, y + rad * 0.25, seabed_h, s=scale * 0.8, yaw=rng.uniform(0, 6.28), sink=0.05)))
+    items.append(("N:statue_block", TP.grounded("N:statue_block", x, y, seabed_h, s=scale * 0.9, yaw=rng.uniform(0, 6.28), sink=0.3)))
+    obs = TP.stamp(name, col, items, props={"salvage_kind": "ruin"}, tint=tint)
+    mb = MB()
+    mb.cube(P["glow_teal"], M((0, 0, 0), (0.6, 0.6, 0.6), (1.4, 1.4, 1.4)))
+    mb.build(name + "_Marker", col, (x, y, seabed_h(x, y) + scale * 0.9 + 1.5), {"salvage_kind": "quest_marker"})
+    return obs
 
 
 def shipwreck(name, col, P, loc, L, W, D, rng, masts=2, roll=None, pitch=None, broken=0.12, mat=None):
@@ -766,9 +849,12 @@ def build_zone3(cols, P, layout):
     avoid = [(sx, sy, 35), (ARENA_C[0], ARENA_C[1], ARENA_R + 30)]
     # wrecks
     wrecks = [(-200, 1450), (90, 1520), (-250, 1650), (220, 1680), (-120, 1880), (180, 1880)]
+    kinds = ["P:ship-wreck", "P:ship-ghost", "P:ship-wreck", "P:ship-ghost", "P:ship-wreck", "P:ship-ghost"]
     for i, (x, y) in enumerate(wrecks):
-        L = rng.uniform(40, 70)
-        shipwreck("Z3_Shipwreck_%d" % (i + 1), C, P, (x, y, seabed_h(x, y)), L, L * 0.28, L * 0.14, random.Random(SEED + 50 + i), masts=rng.randint(1, 3))
+        rw = random.Random(SEED + 50 + i)
+        key = kinds[i]
+        tilt = (rw.uniform(-0.12, 0.12), rw.choice([-1, 1]) * rw.uniform(0.25, 0.55))
+        TP.stamp("Z3_Shipwreck_%d" % (i + 1), C, [(key, TP.grounded(key, x, y, seabed_h, s=rw.uniform(4.6, 6.2), yaw=rw.uniform(0, 6.28), sink=0.12, tilt=tilt, use="mean"))], props={"salvage_kind": "wreck"}, tint=Z3_TINT)
     # rock pillars
     pillars = scatter_points(rng, 45, 1360, 1940, min_d=25, avoid=avoid)
     chunked("Z3_RockPillars", C, pillars, lambda mb, p: mb.cyl(P["rock_dark"], M((p[0], p[1], seabed_h(*p) + 6), (rng.uniform(-0.15, 0.15), rng.uniform(-0.15, 0.15), rng.uniform(0, 6))), seg=6, r1=rng.uniform(3, 6), r2=rng.uniform(1, 3), depth=rng.uniform(14, 40), jitter=0.8, rng=rng))
@@ -790,7 +876,14 @@ def build_zone3(cols, P, layout):
             mb.cyl(P["metal"], M((x, y, z + 3), (0.3, 0, a)), seg=6, r1=0.4, r2=0.4, depth=7)
             mb.cyl(P["metal"], M((x, y, z + 0.6), (0, math.pi / 2, a)), seg=6, r1=0.4, r2=0.4, depth=5)
 
-    chunked("Z3_Debris", C, debris, deb)
+    chunked("Z3_Debris", C, debris[:30], deb)
+    items = []
+    for x, y in debris[30:]:
+        key = rng.choice(["P:barrel", "P:barrel", "P:crate", "P:crate-bottles", "P:cannon", "P:cannon-ball", "P:bottle-large", "P:chest", "P:mast"])
+        sc = 2.2 if key != "P:mast" else 3.0
+        tilt = (rng.uniform(-0.7, 0.7), rng.uniform(-0.7, 0.7)) if key != "P:mast" else (1.4, 0.0)
+        items.append((key, TP.grounded(key, x, y, seabed_h, s=sc, yaw=rng.uniform(0, 6.28), sink=0.25, tilt=tilt)))
+    TP.stamp("Z3_KitDebris", C, items, tint=Z3_TINT)
     # whale ribcage landmark
     mb = MB()
     wx, wy = -60, 1420
@@ -807,6 +900,7 @@ def build_zone3(cols, P, layout):
     kingdom = [(-280, 1560), (300, 1560), (-300, 1800)]
     for i, (x, y) in enumerate(kingdom):
         ruin_site("Z3_SunkenKingdom_%d" % (i + 1), C, P, (x, y, seabed_h(x, y)), random.Random(SEED + 70 + i), P["ruin_dark"])
+        ruin_site_kit("Z3_SunkenKingdomStatues_%d" % (i + 1), C, P, x + 4, y + 22, random.Random(SEED + 80 + i), scale=14, big=True, tint=Z3_TINT)
     zone_markers(layout, "quest_kingdom_z3", kingdom, lambda x, y: seabed_h(x, y) + 3)
     altars = [(-160, 1560), (150, 1610), (60, 1900)]
     mb = MB()
@@ -833,7 +927,8 @@ def build_arena(cols, P, layout, rng):
         mb.cyl(P["rock_dark"], M((x, y, seabed_h(x, y) + h / 2 - 4), (rng.uniform(-0.2, 0.2), rng.uniform(-0.2, 0.2), rng.uniform(0, 6))), seg=5, r1=rng.uniform(5, 8), r2=rng.uniform(1, 3), depth=h, jitter=1.0, rng=rng)
     mb.build("Z3_DreadjawArena_RimSpires", C)
     # giant wreck inside the arena edge (landmark/cover), original design
-    shipwreck("Z3_DreadjawArena_GiantWreck", C, P, (cx - 55, cy + 45, seabed_h(cx - 55, cy + 45)), 110, 26, 14, random.Random(SEED + 99), masts=2, roll=0.45, pitch=0.05, broken=0.2)
+    key = "P:ship-wreck"
+    TP.stamp("Z3_DreadjawArena_GiantWreck", C, [(key, TP.grounded(key, cx - 58, cy + 48, seabed_h, s=9.5, yaw=2.3, sink=0.15, tilt=(0.05, 0.5), use="mean"))], props={"salvage_kind": "wreck"}, tint=Z3_TINT)
     layout["arena_dreadjaw"] = {"center": to_roblox((cx, cy, -245)), "radius": ARENA_R, "floor_y": -245, "entrance_dir_deg": 58}
 
 
@@ -861,6 +956,27 @@ def zone_gates(cols, P, layout):
         "zone_1_to_2": {"plane_roblox_z": -705, "requires_dive_set": 2},
         "zone_2_to_3": {"plane_roblox_z": -1325, "requires_dive_set": 3},
     }
+
+
+# ----------------------------------------------------------------------------- ambient fish (render only)
+def fish_schools(col):
+    """Quaternius Animated Fish (CC0) placed as static schools for renders only. In game, fish are
+    spawned at runtime from the rigged FBX in assets/thirdparty/quaternius_animated_fish/."""
+    rng = random.Random(SEED + 300)
+    items = []
+    for cx, cy, cz, n, kinds in (
+        (-40, 470, -26, 26, [("F:Fish1", 0.32), ("F:Fish2", 0.28)]),
+        (-150, 930, -62, 30, [("F:Fish3", 0.30), ("F:Fish2", 0.28)]),
+        (-200, 1060, -70, 1, [("F:Manta_ray", 1.1)]),
+        (-120, 1480, -150, 18, [("F:Fish1", 0.30)]),
+        (60, 230, -6, 2, [("F:Dolphin", 0.9)]),
+    ):
+        yaw = rng.uniform(0, 6.28)
+        for k in range(n):
+            key, sc = rng.choice(kinds)
+            off = Vector((rng.gauss(0, 7), rng.gauss(0, 7), rng.gauss(0, 3))) if n > 2 else Vector((k * 14, 0, 0))
+            items.append((key, TP.xform((cx + off.x, cy + off.y, cz + off.z), yaw + rng.uniform(-0.2, 0.2), sc)))
+    return TP.stamp("RENDER_FishSchools", col, items)
 
 
 # ----------------------------------------------------------------------------- reference + water
@@ -933,7 +1049,8 @@ def export_group(objs, path_noext):
         use_mesh_modifiers=True,
         bake_space_transform=False,
         add_leaf_bones=False,
-        path_mode="AUTO",
+        path_mode="COPY",
+        embed_textures=True,
     )
     bpy.ops.export_scene.gltf(filepath=path_noext + ".glb", export_format="GLB", use_selection=True, export_yup=True, export_apply=True)
 
@@ -1079,6 +1196,7 @@ def main():
     do_render = "--no-render" not in args
     t0 = time.time()
     bpy.ops.wm.read_factory_settings(use_empty=True)
+    TP.init(root)
     sc = bpy.context.scene
     sc.unit_settings.system = "NONE"  # 1 BU = 1 stud
     P = palette()
@@ -1101,6 +1219,7 @@ def main():
     build_zone2(cols, P, layout)
     build_zone3(cols, P, layout)
     mannequin = r6_reference(ref, P)
+    fish_schools(rend)
     water = water_plane(rend, P)
     print("built in", round(time.time() - t0, 1), "s")
 
@@ -1136,6 +1255,8 @@ def main():
         json.dump(layout, f, indent=2)
     with open(os.path.join(out_man, "world_objects.json"), "w") as f:
         json.dump({"seed": SEED, "blender": bpy.app.version_string, "objects": manifest}, f, indent=1)
+    with open(os.path.join(out_man, "thirdparty_usage.json"), "w") as f:
+        json.dump({"note": "CC0 third-party models placed in the world; see assets/thirdparty/README.md. RENDER_* objects are not exported.", "models": TP.usage_report()}, f, indent=1)
     total = sum(m["tris"] for m in manifest)
     biggest = max(manifest, key=lambda m: m["tris"])
     print("objects", len(manifest), "total tris", total, "max", biggest["object"], biggest["tris"])

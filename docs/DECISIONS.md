@@ -48,3 +48,12 @@ Format: ID — decision — rationale — status. Bible LOCKED rules are not cha
   `verify_exports.py`: 20 files, 0 failures. Studio import NOT VERIFIED. Third-party asset packs: none used yet;
   any future CC0 pack must be stored with its license under `assets/thirdparty/<pack>/` and listed in
   `assets/manifest/ASSET_MANIFEST.md`. — BLOCKOUT DONE, STUDIO IMPORT PENDING
+- **D-017 CC0 third-party models in the world blockout (owner request "kamu saja langsung yang gunakan").**
+  Owner asked for free web 3D assets. Chosen: CC0-only packs (Kenney Pirate/Watercraft/Nature, Quaternius
+  Stylized Nature MegaKit + Animated Fish), downloaded from their official CC0 releases on OpenGameArt after the
+  owner approved adding `opengameart.org` to the cloud environment (kenney.nl itself refuses automated downloads;
+  not bypassed). Rejected for now: Free3D (per-model licenses, many personal-use only), Meshy/Tripo (account + paid
+  plan needed for API and clean commercial rights; Tripo free tier not safe for commercial use). Bible "original
+  assets only" is interpreted as "no copied/ripped IP": CC0 public-domain kits are licensed and recorded per pack;
+  identity assets (Dreadjaw, Sea Urchin, NPCs, detector/shovel, ruins' quest markers, altars) stay original.
+  Shark/Whale fish models intentionally unused. — DONE (blockout only), OWNER REVIEW

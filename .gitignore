@@ -6,3 +6,4 @@
 /target/
 .DS_Store
 sourcemap.json
+*.blend1
