@@ -346,5 +346,28 @@
     "radius": 105.0,
     "floor_y": -245,
     "entrance_dir_deg": 58
+  },
+  "play_boundary": {
+    "min_xz": [
+      -700.0,
+      -2060.0
+    ],
+    "max_xz": [
+      700.0,
+      860.0
+    ],
+    "note": "players stay inside; invisible walls in World_PlayBoundary_InvisibleWalls (Transparency 1, CanCollide true)"
+  },
+  "ocean_extent": {
+    "min_xz": [
+      -2752.0,
+      -4112.0
+    ],
+    "max_xz": [
+      2752.0,
+      2912.0
+    ],
+    "margin_studs": 2048.0,
+    "note": "Terrain water/sand continues this far so the world edge is never visible from inside play_boundary"
   }
 }

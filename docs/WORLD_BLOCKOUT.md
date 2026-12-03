@@ -75,6 +75,16 @@ Dirt and cobble paths link every district (boulevard, harbor front, west/east st
 trails, lookout trail), with lanterns, flowers and signposts. The sea around the hub stays much larger than the
 island (seabed region X −640 … 640).
 
+### Play boundary and open ocean (0.4)
+
+- **Play boundary** (Roblox X −700 … 700, Z −2060 … +860): invisible walls `World_PlayBoundary_InvisibleWalls`
+  from Y −270 to +80. In Studio set `Transparency = 1`, `CanCollide = true`, `Anchored = true`.
+- **Open ocean** continues **2048 studs** beyond the boundary on every side (X −2752 … 2752, Z −4112 … +2912):
+  shallow sand floor (≈ −38) under water, so a player standing at the boundary never sees the end of the world
+  (Roblox default `StreamingTargetRadius` is 1024 studs). Included in the heightmap and, as a mesh alternative, in
+  `Seabed_OuterOcean_Tiles`. Render: `docs/renders/world_ocean_extent.png` (red line = play boundary).
+- Optional in Studio: `Lighting → Atmosphere` (Density ≈ 0.3, Haze ≈ 1) softens the far horizon further.
+
 Zone gates are marked by surface buoy lines at Z = −705 and −1325 (visual only; access is enforced by server
 code in a later milestone). Depth labels are fictional game scale.
 
@@ -85,12 +95,13 @@ code in a later milestone). Depth labels are fictional game scale.
    head 1.2). If not, change the importer's scale/unit setting until it matches, then use the same setting for all
    files. Record the setting in `docs/DECISIONS.md`.
 2. Import the prop groups (`MainIsland_Hub_Props`, `Zone1_Props`, `Zone2_Props`, `Zone3_Props`,
-   `Zone3_DreadjawArena`, `MainIsland_Terrain`). Keep "Anchored" on. World position is baked in the file, so
+   `Zone3_DreadjawArena`, `MainIsland_Terrain`, `World_PlayBoundary_InvisibleWalls`). Keep "Anchored" on. World position is baked in the file, so
    objects land in place relative to origin.
 3. **Seabed:** recommended path is Roblox **Terrain** (gives native water/swimming and cheap collision): Terrain
    Editor → Import → heightmap `seabed_heightmap_16bit.png`, region from `seabed_heightmap.json`
-   (min `[-640,-260,-2080]`, max `[640,40,800]`), material Sand; then fill Water from Y −260 to 0 over the play
-   area. The `Seabed_Zone*_Tiles` meshes are an alternative/visual reference only.
+   (min `[-2752,-260,-4112]`, max `[2752,40,2912]` → Position `(0, -110, -600)`, Size `(5504, 300, 7024)`),
+   material Sand; then Terrain Editor → Replace **Air → Water** over the same region up to Y 0 (only empty space
+   becomes water). If the importer refuses the image size (1376 × 1756 px), the heightmap can be split into tiles. The `Seabed_Zone*_Tiles` meshes are an alternative/visual reference only.
 4. Collision: rocks/wrecks/buildings → default; seagrass/kelp/coral clusters → set `CanCollide = false` for swim
    comfort (playtest).
 5. Do not publish. Save the place locally.

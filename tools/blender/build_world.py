@@ -135,6 +135,7 @@ def palette():
         "buoy_white": mat("buoy_white", (0.95, 0.95, 0.95)),
         "tank_yellow": mat("tank_yellow", (0.95, 0.78, 0.15), metal=0.3, rough=0.5),
         "water": mat("water_surface", (0.10, 0.45, 0.60), alpha=0.35, rough=0.05),
+        "boundary": mat("play_boundary", (0.9, 0.2, 0.2), alpha=0.15, rough=0.5),
         "river": mat("river_water", (0.18, 0.62, 0.72), alpha=0.85, rough=0.08),
         "path_dirt": mat("path_dirt", (0.72, 0.56, 0.36)),
         "path_cobble": mat("path_cobble", (0.74, 0.71, 0.64)),
@@ -271,6 +272,97 @@ def seabed_h(x, y):
     wall_top = -6 - 30 * max(0.0, n2(x, y, 0.02, 2)) - 8 * abs(n2(x, y, 0.07, 6))
     h = lerp(h, wall_top, e)
     return h
+
+
+# Playable area (Blender XY) and the surrounding open ocean. Players are kept inside PLAY_RECT by invisible walls;
+# the ocean (water + shallow sand floor) continues OCEAN_MARGIN studs beyond it in every direction so no player at
+# the boundary can see the end of the world (Roblox default StreamingTargetRadius is 1024 studs).
+PLAY_RECT = (-700.0, 700.0, -860.0, 2060.0)    # x0, x1, y0, y1
+OCEAN_MARGIN = 2048.0
+INNER_RECT = (-640.0, 640.0, -800.0, 2080.0)   # detailed seabed domain
+OCEAN_RECT = (-2752.0, 2752.0, -2912.0, 4112.0)  # PLAY_RECT + margin, on a 64-stud grid
+
+
+def outer_floor(x, y):
+    return -38.0 + 8.0 * n2(x, y, 0.003, 31) + 3.0 * n2(x, y, 0.02, 33)
+
+
+def world_h(x, y):
+    """Seabed height everywhere: detailed seabed inside INNER_RECT, blending into a shallow open-ocean floor."""
+    x0, x1, y0, y1 = INNER_RECT
+    cx, cy = min(max(x, x0), x1), min(max(y, y0), y1)
+    d = math.hypot(x - cx, y - cy)
+    if d >= 300:
+        return outer_floor(x, y)
+    return lerp(seabed_h(cx, cy), outer_floor(x, y), smoothstep(0, 300, d))
+
+
+def build_outer_ocean(col, P, res=64, tile=2048):
+    """Low-res open-ocean floor around the detailed seabed (mesh alternative to Terrain; render + reference)."""
+    ox0, ox1, oy0, oy1 = OCEAN_RECT
+
+    def covered(x, y):  # area already covered by the detailed Seabed_* tiles
+        return -640 <= x <= 640 and -800 <= y <= 2080 and not (abs(x) > 480 and y > 320)
+
+    objs = []
+    ty = oy0
+    while ty < oy1:
+        tx = ox0
+        while tx < ox1:
+            bm = bmesh.new()
+            vg = {}
+
+            def v(x, y):
+                k = (x, y)
+                if k not in vg:
+                    vg[k] = bm.verts.new((x, y, world_h(x, y)))
+                return vg[k]
+
+            x = tx
+            while x < min(tx + tile, ox1):
+                y = ty
+                while y < min(ty + tile, oy1):
+                    corners = [(x, y), (x + res, y), (x + res, y + res), (x, y + res)]
+                    if not all(covered(a, b) for a, b in corners):
+                        bm.faces.new([v(a, b) for a, b in corners])
+                    y += res
+                x += res
+            if bm.faces:
+                name = "OuterOcean_%+05d_%+05d" % (tx, ty)
+                me = bpy.data.meshes.new(name)
+                bm.to_mesh(me)
+                me.materials.append(P["sand_z1"])
+                ob = bpy.data.objects.new(name, me)
+                ob["salvage_kind"] = "outer_ocean_floor"
+                col.objects.link(ob)
+                objs.append(ob)
+            bm.free()
+            tx += tile
+        ty += tile
+    return objs
+
+
+def play_boundary(col, P, layout):
+    """Invisible walls (set Transparency = 1, CanCollide = true in Studio) around PLAY_RECT, seabed to above the surface."""
+    x0, x1, y0, y1 = PLAY_RECT
+    zb, zt, t = -270.0, 80.0, 4.0
+    mb = MB()
+    m = P["boundary"]
+    mb.cube(m, M(((x0 + x1) / 2, y0 - t / 2, (zb + zt) / 2), (0, 0, 0), (x1 - x0 + 2 * t, t, zt - zb)))
+    mb.cube(m, M(((x0 + x1) / 2, y1 + t / 2, (zb + zt) / 2), (0, 0, 0), (x1 - x0 + 2 * t, t, zt - zb)))
+    mb.cube(m, M((x0 - t / 2, (y0 + y1) / 2, (zb + zt) / 2), (0, 0, 0), (t, y1 - y0, zt - zb)))
+    mb.cube(m, M((x1 + t / 2, (y0 + y1) / 2, (zb + zt) / 2), (0, 0, 0), (t, y1 - y0, zt - zb)))
+    ob = mb.build("World_PlayBoundary_InvisibleWalls", col, (0, 0, 0), {"salvage_kind": "invisible_boundary"})
+    ox0, ox1, oy0, oy1 = OCEAN_RECT
+    layout["play_boundary"] = {
+        "min_xz": [x0, -y1], "max_xz": [x1, -y0],
+        "note": "players stay inside; invisible walls in World_PlayBoundary_InvisibleWalls (Transparency 1, CanCollide true)",
+    }
+    layout["ocean_extent"] = {
+        "min_xz": [ox0, -oy1], "max_xz": [ox1, -oy0], "margin_studs": OCEAN_MARGIN,
+        "note": "Terrain water/sand continues this far so the world edge is never visible from inside play_boundary",
+    }
+    return ob
 
 
 def zone_of(y):
@@ -1324,7 +1416,8 @@ def r6_reference(col, P):
 
 def water_plane(col, P):
     mb = MB()
-    mb.cube(P["water"], M((0, 640, -0.1), (0, 0, 0), (1400, 2900, 0.2)))
+    ox0, ox1, oy0, oy1 = OCEAN_RECT
+    mb.cube(P["water"], M(((ox0 + ox1) / 2, (oy0 + oy1) / 2, -0.1), (0, 0, 0), (ox1 - ox0, oy1 - oy0, 0.2)))
     return mb.build("RENDER_WaterSurface", col)
 
 
@@ -1385,9 +1478,9 @@ def export_group(objs, path_noext):
 
 
 def heightmap(path_png, meta_path):
-    """16-bit grayscale heightmap of seabed+island for Roblox Terrain import, 4 studs/pixel."""
+    """16-bit grayscale heightmap of seabed+island+open ocean for Roblox Terrain import, 4 studs/pixel."""
     step = 4
-    x0, x1, y0, y1 = -640, 640, -800, 2080
+    x0, x1, y0, y1 = (int(v) for v in OCEAN_RECT)
     w, h = (x1 - x0) // step, (y1 - y0) // step
     hmin, hmax = -260.0, 40.0
     img = bpy.data.images.new("heightmap", width=w, height=h, alpha=False, float_buffer=True, is_data=True)
@@ -1397,7 +1490,7 @@ def heightmap(path_png, meta_path):
         y = y0 + j * step
         for i in range(w):
             x = x0 + i * step
-            z = seabed_h(x, y)
+            z = world_h(x, y)
             if island_t(x, y) < 1.3:
                 z = max(z, island_h(x, y))
             v = (z - hmin) / (hmax - hmin)
@@ -1538,6 +1631,7 @@ def main():
     ref = coll("99_Reference_NoExport")
     rend = coll("98_RenderOnly_NoExport")
     layout = layout_base()
+    ocean = coll("04_OuterOcean", top)
 
     build_island(cols, P)
     build_seabed(None, P, cols)
@@ -1547,6 +1641,9 @@ def main():
     build_zone1(cols, P, layout)
     build_zone2(cols, P, layout)
     build_zone3(cols, P, layout)
+    build_outer_ocean(ocean, P)
+    boundary = play_boundary(ocean, P, layout)
+    boundary.hide_render = True
     mannequin = r6_reference(ref, P)
     fish_schools(rend)
     water = water_plane(rend, P)
@@ -1571,6 +1668,8 @@ def main():
         "Seabed_Zone1_Tiles": list(cols["Z1"]["seabed"].objects),
         "Seabed_Zone2_Tiles": list(cols["Z2"]["seabed"].objects),
         "Seabed_Zone3_Tiles": list(cols["Z3"]["seabed"].objects),
+        "Seabed_OuterOcean_Tiles": [o for o in ocean.objects if o is not boundary],
+        "World_PlayBoundary_InvisibleWalls": [boundary],
     }
     manifest = []
     for gname, objs in groups.items():
@@ -1598,6 +1697,12 @@ def main():
         map_cam = cam("CAM_Map", (0, 640, 2900), (0, 640, 0), ortho=2920)
         map_cam.rotation_euler = (0, 0, math.pi / 2)
         render(os.path.join(out_ren, "world_overview_map.png"), map_cam, hide=[water])
+        ox0, ox1, oy0, oy1 = OCEAN_RECT
+        oc = cam("CAM_Ocean", (0, (oy0 + oy1) / 2, 4000), (0, (oy0 + oy1) / 2, 0), ortho=(oy1 - oy0) * 1.03)
+        oc.rotation_euler = (0, 0, math.pi / 2)
+        boundary.hide_render = False
+        render(os.path.join(out_ren, "world_ocean_extent.png"), oc)
+        boundary.hide_render = True
         for o in lbls:
             o.hide_render = True
         render(os.path.join(out_ren, "world_overview_3q.png"), cam("CAM_3Q", (-900, -700, 700), (0, 900, -120), lens=24), hide=[water])

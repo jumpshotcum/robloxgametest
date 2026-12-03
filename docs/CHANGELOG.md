@@ -1,5 +1,10 @@
 # CHANGELOG
 
+## world-blockout-0.4 — 2026-12-03 (branch `m1-prototype`)
+- Open ocean extended 2048 studs beyond the play area on every side (D-019); heightmap region X ±2752,
+  Z −4112 … +2912. New exports `Seabed_OuterOcean_Tiles` and `World_PlayBoundary_InvisibleWalls`.
+- New render `world_ocean_extent.png`; import guide updated (Terrain Replace Air → Water, invisible walls).
+
 ## world-blockout-0.3 — 2026-12-03 (branch `m1-prototype`)
 - Hub rebuilt as an original village (D-018): larger island, districts, river/lake/waterfall, bridges, farm,
   orchard, forest, paths, lighthouse; wider sea around the hub (seabed X ±640, Z to +800).

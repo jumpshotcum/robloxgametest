@@ -48,6 +48,22 @@
   "ok": true
  },
  {
+  "file": "Seabed_OuterOcean_Tiles.fbx",
+  "meshes": 12,
+  "tris": 17456,
+  "max_mesh_tris": 2048,
+  "height_studs": 39.254,
+  "ok": true
+ },
+ {
+  "file": "Seabed_OuterOcean_Tiles.glb",
+  "meshes": 12,
+  "tris": 17456,
+  "max_mesh_tris": 2048,
+  "height_studs": 39.254,
+  "ok": true
+ },
+ {
   "file": "Seabed_Zone1_Tiles.fbx",
   "meshes": 68,
   "tris": 38800,
@@ -93,6 +109,22 @@
   "tris": 24000,
   "max_mesh_tris": 800,
   "height_studs": 239.872,
+  "ok": true
+ },
+ {
+  "file": "World_PlayBoundary_InvisibleWalls.fbx",
+  "meshes": 1,
+  "tris": 48,
+  "max_mesh_tris": 48,
+  "height_studs": 350.0,
+  "ok": true
+ },
+ {
+  "file": "World_PlayBoundary_InvisibleWalls.glb",
+  "meshes": 1,
+  "tris": 48,
+  "max_mesh_tris": 48,
+  "height_studs": 350.0,
   "ok": true
  },
  {

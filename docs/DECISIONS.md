@@ -67,3 +67,10 @@ Format: ID — decision — rationale — status. Bible LOCKED rules are not cha
   NPC roles/positions changed only inside the hub (all Bible NPCs kept). Total ≈516k tris, max mesh 8,068;
   export re-import check 20/20 PASS. Studio import NOT VERIFIED; M1 runtime `World.luau` unchanged.
   — DONE (blockout only), OWNER REVIEW
+- **D-019 Wider ocean + play boundary (owner request: "perlebar lagi lautannya supaya cukup untuk 10 player itu
+  tidak kena render roblox").** Interpreted as: players must never see the end of the world. Play area is fenced
+  by invisible walls (Roblox X ±700, Z −2060 … +860; `World_PlayBoundary_InvisibleWalls`), and the ocean (Terrain
+  water over a shallow sand floor) continues 2048 studs beyond it on every side — twice Roblox's default
+  StreamingTargetRadius (1024). Heightmap now covers X ±2752, Z −4112 … +2912 (1376 × 1756 px, 4 studs/px).
+  Wall enforcement in game code is not added (M1 runtime world unchanged); the walls are scene geometry.
+  Studio import NOT VERIFIED. — DONE (blockout only), OWNER REVIEW

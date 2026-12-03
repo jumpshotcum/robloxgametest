@@ -1,17 +1,17 @@
 {
   "image": "seabed_heightmap_16bit.png",
   "pixel_size_studs": 4,
-  "width_px": 320,
-  "height_px": 720,
+  "width_px": 1376,
+  "height_px": 1756,
   "roblox_region_min": [
-    -640,
+    -2752,
     -260.0,
-    -2080
+    -4112
   ],
   "roblox_region_max": [
-    640,
+    2752,
     40.0,
-    800
+    2912
   ],
   "height_black": -260.0,
   "height_white": 40.0,

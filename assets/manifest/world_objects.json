@@ -4513,6 +4513,175 @@
     "rock_grey",
     "rock_dark"
    ]
+  },
+  {
+   "group": "Seabed_OuterOcean_Tiles",
+   "object": "OuterOcean_-2752_-2912",
+   "tris": 2048,
+   "size_studs_xyz_roblox": [
+    2048.0,
+    30.2,
+    2048.0
+   ],
+   "materials": [
+    "sand_sunlight"
+   ]
+  },
+  {
+   "group": "Seabed_OuterOcean_Tiles",
+   "object": "OuterOcean_-0704_-2912",
+   "tris": 2048,
+   "size_studs_xyz_roblox": [
+    2048.0,
+    35.5,
+    2048.0
+   ],
+   "materials": [
+    "sand_sunlight"
+   ]
+  },
+  {
+   "group": "Seabed_OuterOcean_Tiles",
+   "object": "OuterOcean_+1344_-2912",
+   "tris": 1408,
+   "size_studs_xyz_roblox": [
+    1408.0,
+    12.7,
+    2048.0
+   ],
+   "materials": [
+    "sand_sunlight"
+   ]
+  },
+  {
+   "group": "Seabed_OuterOcean_Tiles",
+   "object": "OuterOcean_-2752_-0864",
+   "tris": 2048,
+   "size_studs_xyz_roblox": [
+    2048.0,
+    35.2,
+    2048.0
+   ],
+   "materials": [
+    "sand_sunlight"
+   ]
+  },
+  {
+   "group": "Seabed_OuterOcean_Tiles",
+   "object": "OuterOcean_-0704_-0864",
+   "tris": 976,
+   "size_studs_xyz_roblox": [
+    2048.0,
+    37.1,
+    2048.0
+   ],
+   "materials": [
+    "sand_sunlight"
+   ]
+  },
+  {
+   "group": "Seabed_OuterOcean_Tiles",
+   "object": "OuterOcean_+1344_-0864",
+   "tris": 1408,
+   "size_studs_xyz_roblox": [
+    1408.0,
+    12.5,
+    2048.0
+   ],
+   "materials": [
+    "sand_sunlight"
+   ]
+  },
+  {
+   "group": "Seabed_OuterOcean_Tiles",
+   "object": "OuterOcean_-2752_+1184",
+   "tris": 2048,
+   "size_studs_xyz_roblox": [
+    2048.0,
+    33.9,
+    2048.0
+   ],
+   "materials": [
+    "sand_sunlight"
+   ]
+  },
+  {
+   "group": "Seabed_OuterOcean_Tiles",
+   "object": "OuterOcean_-0704_+1184",
+   "tris": 1656,
+   "size_studs_xyz_roblox": [
+    2048.0,
+    37.5,
+    2048.0
+   ],
+   "materials": [
+    "sand_sunlight"
+   ]
+  },
+  {
+   "group": "Seabed_OuterOcean_Tiles",
+   "object": "OuterOcean_+1344_+1184",
+   "tris": 1408,
+   "size_studs_xyz_roblox": [
+    1408.0,
+    12.8,
+    2048.0
+   ],
+   "materials": [
+    "sand_sunlight"
+   ]
+  },
+  {
+   "group": "Seabed_OuterOcean_Tiles",
+   "object": "OuterOcean_-2752_+3232",
+   "tris": 896,
+   "size_studs_xyz_roblox": [
+    2048.0,
+    11.5,
+    896.0
+   ],
+   "materials": [
+    "sand_sunlight"
+   ]
+  },
+  {
+   "group": "Seabed_OuterOcean_Tiles",
+   "object": "OuterOcean_-0704_+3232",
+   "tris": 896,
+   "size_studs_xyz_roblox": [
+    2048.0,
+    14.4,
+    896.0
+   ],
+   "materials": [
+    "sand_sunlight"
+   ]
+  },
+  {
+   "group": "Seabed_OuterOcean_Tiles",
+   "object": "OuterOcean_+1344_+3232",
+   "tris": 616,
+   "size_studs_xyz_roblox": [
+    1408.0,
+    10.8,
+    896.0
+   ],
+   "materials": [
+    "sand_sunlight"
+   ]
+  },
+  {
+   "group": "World_PlayBoundary_InvisibleWalls",
+   "object": "World_PlayBoundary_InvisibleWalls",
+   "tris": 48,
+   "size_studs_xyz_roblox": [
+    1408.0,
+    350.0,
+    2928.0
+   ],
+   "materials": [
+    "play_boundary"
+   ]
   }
  ]
 }
