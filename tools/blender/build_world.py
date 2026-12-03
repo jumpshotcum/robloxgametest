@@ -135,6 +135,7 @@ def palette():
         "buoy_white": mat("buoy_white", (0.95, 0.95, 0.95)),
         "tank_yellow": mat("tank_yellow", (0.95, 0.78, 0.15), metal=0.3, rough=0.5),
         "water": mat("water_surface", (0.10, 0.45, 0.60), alpha=0.35, rough=0.05),
+        "sand_outer": mat("sand_open_ocean", (0.42, 0.58, 0.62)),
         "boundary": mat("play_boundary", (0.9, 0.2, 0.2), alpha=0.15, rough=0.5),
         "river": mat("river_water", (0.18, 0.62, 0.72), alpha=0.85, rough=0.08),
         "path_dirt": mat("path_dirt", (0.72, 0.56, 0.36)),
@@ -331,7 +332,7 @@ def build_outer_ocean(col, P, res=64, tile=2048):
                 name = "OuterOcean_%+05d_%+05d" % (tx, ty)
                 me = bpy.data.meshes.new(name)
                 bm.to_mesh(me)
-                me.materials.append(P["sand_z1"])
+                me.materials.append(P["sand_outer"])
                 ob = bpy.data.objects.new(name, me)
                 ob["salvage_kind"] = "outer_ocean_floor"
                 col.objects.link(ob)
@@ -1700,9 +1701,18 @@ def main():
         ox0, ox1, oy0, oy1 = OCEAN_RECT
         oc = cam("CAM_Ocean", (0, (oy0 + oy1) / 2, 4000), (0, (oy0 + oy1) / 2, 0), ortho=(oy1 - oy0) * 1.03)
         oc.rotation_euler = (0, 0, math.pi / 2)
-        boundary.hide_render = False
-        render(os.path.join(out_ren, "world_ocean_extent.png"), oc)
-        boundary.hide_render = True
+        bx0, bx1, by0, by1 = PLAY_RECT
+        mb = MB()
+        red = mat("boundary_outline", (1.0, 0.15, 0.1), emission=3.0)
+        w = 36.0
+        for loc, sz in (
+            (((bx0 + bx1) / 2, by0), (bx1 - bx0 + w, w)), (((bx0 + bx1) / 2, by1), (bx1 - bx0 + w, w)),
+            ((bx0, (by0 + by1) / 2), (w, by1 - by0 + w)), ((bx1, (by0 + by1) / 2), (w, by1 - by0 + w)),
+        ):
+            mb.cube(red, M((loc[0], loc[1], 60), (0, 0, 0), (sz[0], sz[1], 2)))
+        outline = mb.build("RENDER_PlayBoundaryOutline", rend)
+        render(os.path.join(out_ren, "world_ocean_extent.png"), oc, hide=[water])
+        outline.hide_render = True
         for o in lbls:
             o.hide_render = True
         render(os.path.join(out_ren, "world_overview_3q.png"), cam("CAM_3Q", (-900, -700, 700), (0, 900, -120), lens=24), hide=[water])
